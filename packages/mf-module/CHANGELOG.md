@@ -1,5 +1,11 @@
 # Changelog
 
+# [2.15.0](https://github.com/VirtoCommerce/vc-shell/compare/v2.14.3...v2.15.0) (2026-11-30)
+
+### Features
+
+- **mf-module:** build a module's own Tailwind utilities (VCST-7093) (#428) ([77ecccb](https://github.com/VirtoCommerce/vc-shell/commit/77ecccb2650048d5a0d9bb39314825d9d3eb5e9c)), closes [#428](https://github.com/VirtoCommerce/vc-shell/issues/428)
+
 ## [2.14.3](https://github.com/VirtoCommerce/vc-shell/compare/v2.14.2...v2.14.3) (2026-11-27)
 
 **Note:** Version bump only for package @vc-shell/mf-module

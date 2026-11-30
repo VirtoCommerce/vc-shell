@@ -1,5 +1,9 @@
 # Changelog
 
+# [2.15.0](https://github.com/VirtoCommerce/vc-shell/compare/v2.14.3...v2.15.0) (2026-11-30)
+
+**Note:** Version bump only for package @vc-shell/config-generator
+
 ## [2.14.3](https://github.com/VirtoCommerce/vc-shell/compare/v2.14.2...v2.14.3) (2026-11-27)
 
 **Note:** Version bump only for package @vc-shell/config-generator

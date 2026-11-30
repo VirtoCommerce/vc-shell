@@ -6230,6 +6230,7 @@ __metadata:
     "@vc-shell/mf-config": "workspace:*"
     "@vc-shell/ts-config": "workspace:*"
     "@vitejs/plugin-vue": "npm:^5.2.3"
+    tailwindcss: "npm:^3.4.0"
     tsc-alias: "npm:^1.8.8"
     typescript: "npm:^5.8.3"
     vite: "npm:^6.4.6"

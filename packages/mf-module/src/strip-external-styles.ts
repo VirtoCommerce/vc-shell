@@ -31,6 +31,9 @@ export function stripExternalStyles(): Plugin {
       const isStyleFile = /\.(css|scss|sass|less|styl)$/.test(id) || /type=style/.test(id);
       if (!isStyleFile) return null;
 
+      // A virtual module (e.g. the module's Tailwind utilities) is made by this build, not taken from a dependency
+      if (id.startsWith("\0")) return null;
+
       // Normalize the incoming id to handle symlinked deps
       let normalizedId: string;
       try {

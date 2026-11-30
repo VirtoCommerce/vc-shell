@@ -5,6 +5,7 @@ import { federation } from "@module-federation/vite";
 import type { UserConfig } from "vite";
 import { REMOTE_SHARED } from "@vc-shell/mf-config";
 import { stripExternalStyles } from "./strip-external-styles";
+import { moduleTailwind } from "./module-tailwind";
 import type { DynamicModuleOptions } from "./types";
 import { viteBladePlugin } from "@vc-shell/config-generator";
 
@@ -15,7 +16,8 @@ export default function dynamicModuleConfiguration(
   const entry = options.entry ?? "./src/modules/index.ts";
   // A remote only needs remoteEntry.js. Without an index.html Vite has no build entry,
   // so build from the module entry unless the project ships its own page.
-  const hasHtmlEntry = fs.existsSync(path.resolve(options.root ?? process.cwd(), "index.html"));
+  const projectRoot = path.resolve(options.root ?? process.cwd());
+  const hasHtmlEntry = fs.existsSync(path.resolve(projectRoot, "index.html"));
   const base = process.env.APP_BASE_PATH || `/apps/${pkg.name}/`;
   const remoteName = options.remoteName ?? pkg.name;
 
@@ -34,6 +36,7 @@ export default function dynamicModuleConfiguration(
     base,
     plugins: [
       viteBladePlugin(),
+      moduleTailwind(entry, projectRoot),
       stripExternalStyles(),
       vue(),
       federation({

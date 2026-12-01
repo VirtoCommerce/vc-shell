@@ -1,5 +1,6 @@
 # Dependabot: security updates open as soon as a fix is published (repository setting "Dependabot security
-# updates"); version updates come weekly, minor and patch grouped into one PR. Majors only as security fixes.
+# updates"); version updates come weekly: minor and patch in one PR, majors in another. No ignore rules, so nothing
+# can hold back a security fix that needs a major version.
 version: 2
 updates:
   - package-ecosystem: npm
@@ -20,6 +21,6 @@ updates:
       minor-and-patch:
         applies-to: version-updates
         update-types: [minor, patch]
-    ignore:
-      - dependency-name: "*"
-        update-types: ["version-update:semver-major"]
+      major:
+        applies-to: version-updates
+        update-types: [major]

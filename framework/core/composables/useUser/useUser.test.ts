@@ -439,6 +439,8 @@ describe("hasAccessToken", () => {
   });
 
   it("is part of useUser()", () => {
+    // mounting needs performance.now(); beforeEach stubs performance with mark() only
+    vi.stubGlobal("performance", { mark: mockPerformanceMark, now: () => Date.now() });
     const Comp = defineComponent({
       setup() {
         expect(useUser().hasAccessToken.value).toBe(false);

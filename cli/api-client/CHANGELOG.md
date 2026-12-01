@@ -1,5 +1,11 @@
 # Changelog
 
+# [2.16.0](https://github.com/VirtoCommerce/vc-shell/compare/v2.15.0...v2.16.0) (2026-12-01)
+
+### Bug Fixes
+
+- **deps:** require cross-spawn ^7.1.2 (GHSA-ghv9-86vm-4v8m) (#431) ([03dce32](https://github.com/VirtoCommerce/vc-shell/commit/03dce32404f049a953adbcf54dd32ffa1cae9fae)), closes [#431](https://github.com/VirtoCommerce/vc-shell/issues/431)
+
 # [2.15.0](https://github.com/VirtoCommerce/vc-shell/compare/v2.14.3...v2.15.0) (2026-11-30)
 
 **Note:** Version bump only for package @vc-shell/api-client-generator

@@ -1,5 +1,9 @@
 # Changelog
 
+# [2.16.0](https://github.com/VirtoCommerce/vc-shell/compare/v2.15.0...v2.16.0) (2026-12-01)
+
+**Note:** Version bump only for package @vc-shell/ts-config
+
 # [2.15.0](https://github.com/VirtoCommerce/vc-shell/compare/v2.14.3...v2.15.0) (2026-11-30)
 
 **Note:** Version bump only for package @vc-shell/ts-config

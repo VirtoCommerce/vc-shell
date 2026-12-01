@@ -1,5 +1,12 @@
 # Changelog
 
+# [2.16.0](https://github.com/VirtoCommerce/vc-shell/compare/v2.15.0...v2.16.0) (2026-12-01)
+
+### Features
+
+- **auth:** sign-in code step for multi-factor authentication (#429) ([3074a3c](https://github.com/VirtoCommerce/vc-shell/commit/3074a3cc131af011795328302117d226cedf2a3b)), closes [#429](https://github.com/VirtoCommerce/vc-shell/issues/429)
+- **framework:** expose hasAccessToken in useUser (#430) ([ade47ab](https://github.com/VirtoCommerce/vc-shell/commit/ade47abfae8ec8b7718c28546b6d2fba47fcf2aa)), closes [#430](https://github.com/VirtoCommerce/vc-shell/issues/430) [#429](https://github.com/VirtoCommerce/vc-shell/issues/429) [#429](https://github.com/VirtoCommerce/vc-shell/issues/429) [#429](https://github.com/VirtoCommerce/vc-shell/issues/429)
+
 # [2.15.0](https://github.com/VirtoCommerce/vc-shell/compare/v2.14.3...v2.15.0) (2026-11-30)
 
 **Note:** Version bump only for package @vc-shell/framework

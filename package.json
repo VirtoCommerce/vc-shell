@@ -145,7 +145,7 @@
     "node": ">=22"
   },
   "dependencies": {
-    "cross-spawn": "^7.0.3",
+    "cross-spawn": "^7.1.2",
     "semver": "^7.7.4"
   },
   "lint-staged": {

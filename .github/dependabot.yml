@@ -1,14 +1,15 @@
-# Dependabot: security updates open as soon as a fix is published (repository setting "Dependabot security
-# updates"); version updates come weekly: minor and patch in one PR, majors in another. No ignore rules, so nothing
-# can hold back a security fix that needs a major version.
+# Dependabot opens PRs only for security fixes: the repository setting "Dependabot security updates" does that as
+# soon as a fix is published. Version updates are off (open-pull-requests-limit: 0); the file stays for the titles
+# and the grouping of security PRs. Dependabot reads GitHub's advisory database and only the default branch; the
+# nightly `yarn check:audit` (nightly-audit.yml) covers advisories npm knows first.
 version: 2
 updates:
   - package-ecosystem: npm
     directory: "/"
     schedule:
       interval: weekly
-      day: monday
-    open-pull-requests-limit: 5
+    # 0 turns version updates off; security updates don't count against it
+    open-pull-requests-limit: 0
     # Conventional titles for pr-title.yml: runtime dependencies "fix(deps): ...", dev ones "chore(deps-dev): ..."
     commit-message:
       prefix: fix
@@ -18,9 +19,3 @@ updates:
       security:
         applies-to: security-updates
         patterns: ["*"]
-      minor-and-patch:
-        applies-to: version-updates
-        update-types: [minor, patch]
-      major:
-        applies-to: version-updates
-        update-types: [major]

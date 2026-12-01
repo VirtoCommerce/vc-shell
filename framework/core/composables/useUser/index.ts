@@ -51,6 +51,11 @@ export interface IUserInternalAPI {
   getAccessToken: () => Promise<string | null>;
   isAuthenticated: ComputedRef<boolean>;
   authState: ComputedRef<AuthState>;
+  /**
+   * Whether the session holds an access token for the signed-in user, known without a request. A sign-in with
+   * an external provider or a second factor gets none; `getAccessToken()` then returns `null`.
+   */
+  hasAccessToken: ComputedRef<boolean>;
 }
 
 export interface UseUserReturn {
@@ -61,6 +66,11 @@ export interface UseUserReturn {
   loadUser: () => Promise<UserDetail>;
   signOut: () => Promise<void>;
   getAccessToken: () => Promise<string | null>;
+  /**
+   * Whether the session holds an access token for the signed-in user, known without a request. A sign-in with
+   * an external provider or a second factor gets none; `getAccessToken()` then returns `null`.
+   */
+  hasAccessToken: ComputedRef<boolean>;
 }
 
 /** @deprecated Use UseUserReturn instead */
@@ -164,13 +174,20 @@ async function fetchToken(params: Record<string, string>): Promise<TokenData | n
 export function _createInternalUserLogic(): IUserInternalAPI {
   const loading: Ref<boolean> = ref(false);
   const user: Ref<UserDetail | undefined> = ref();
-  const authData: Ref<TokenData | null> = ref(null);
+  // read now, so hasAccessToken is right on the first render after a reload
+  const authData: Ref<TokenData | null> = ref(readAuthData());
 
   const { storage: externalSignInStorage, signOut: externalSignOut } = useExternalProvider();
 
   const securityClient = new SecurityClient();
 
   const isAuthenticated = computed(() => user.value?.userName != null);
+  const hasAccessToken = computed(() => {
+    const data = authData.value;
+    if (!(data?.access_token ?? data?.token)) return false;
+    // a token stored for another user (left by an earlier session) is not this session's
+    return !data?.userName || !user.value?.userName || data.userName === user.value.userName;
+  });
   // False until the platform has answered about the session — see AuthState.
   const sessionResolved = ref(false);
   const authState = computed<AuthState>(() => {
@@ -318,7 +335,7 @@ export function _createInternalUserLogic(): IUserInternalAPI {
         performance.mark("vc:auth-start");
 
         // Only the user is loaded here. The access token is not part of the session check: its one consumer,
-        // the AI agent, asks getAccessToken() on every sign-in (it is shown only with a token) and when it
+        // the AI agent, reads hasAccessToken to decide whether it is shown and asks getAccessToken() when it
         // talks to the chatbot.
         const userDetail = await securityClient.getCurrentUser();
 
@@ -476,6 +493,7 @@ export function _createInternalUserLogic(): IUserInternalAPI {
     changeUserPassword,
     getLoginType,
     getAccessToken,
+    hasAccessToken,
   };
 }
 
@@ -497,5 +515,6 @@ export const useUser = (): UseUserReturn => {
     loadUser: internals.loadUser,
     signOut: internals.signOut,
     getAccessToken: internals.getAccessToken,
+    hasAccessToken: internals.hasAccessToken,
   };
 };

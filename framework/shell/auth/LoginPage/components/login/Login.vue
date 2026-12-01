@@ -246,6 +246,14 @@ async function verifyCode(code: string) {
   if (!(await twoFactor.verify(code))) return;
   // the code set the session cookie; the user is loaded as after any sign-in
   await loadUser();
+  if (!user.value) {
+    // the platform didn't answer with the user (a 5xx, a dropped connection): the used code can't be sent
+    // again, so the step ends and the password form says what happened
+    twoFactor.cancel();
+    form.password = "";
+    signInResult.value = { succeeded: false, error: formatTwoFactorError({}, t) };
+    return;
+  }
   await finishSignIn();
 }
 

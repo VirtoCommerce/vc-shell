@@ -49,6 +49,28 @@ describe("TwoFactorStep", () => {
     wrapper.unmount();
   });
 
+  it("keeps all six digits of a pasted code with a separator", async () => {
+    const wrapper = mountStep();
+    const input = wrapper.find("input");
+
+    // a native maxlength of 6 would cut "123 456" to "123 45" before the separator is removed
+    expect(input.attributes("maxlength")).not.toBe("6");
+    await input.setValue("123 456");
+
+    expect((input.element as HTMLInputElement).value).toBe("123456");
+    wrapper.unmount();
+  });
+
+  it("keeps at most six digits", async () => {
+    const wrapper = mountStep();
+    const input = wrapper.find("input");
+
+    await input.setValue("1234567");
+
+    expect((input.element as HTMLInputElement).value).toBe("123456");
+    wrapper.unmount();
+  });
+
   it("emits verify with the code", async () => {
     const wrapper = mountStep();
     await wrapper.find("input").setValue("123456");

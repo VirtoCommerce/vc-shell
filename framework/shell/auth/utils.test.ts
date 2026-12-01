@@ -142,6 +142,14 @@ describe("formatTwoFactorError", () => {
     expect(formatTwoFactorError({ code, status: 400 }, t)).toBe(key);
   });
 
+  it("reads a token issued without a second factor as the step being unavailable", () => {
+    expect(formatTwoFactorError({ code: "unexpected_response", status: 200 }, t)).toBe("LOGIN.MFA.ERRORS.UNAVAILABLE");
+  });
+
+  it("reads a refused password grant as wrong credentials", () => {
+    expect(formatTwoFactorError({ code: "invalid_grant", status: 400 }, t)).toBe("LOGIN.ERRORS.INVALID_CREDENTIALS");
+  });
+
   it("falls back to the status for an unknown code", () => {
     expect(formatTwoFactorError({ code: "something_else", status: 400 }, t)).toBe(
       'LOGIN.ERRORS.AUTH_WITH_CODE:{"code":400}',
@@ -161,6 +169,10 @@ describe("isRetryableTwoFactorError", () => {
   it("is true when the request failed without an answer or with a server error", () => {
     expect(isRetryableTwoFactorError({})).toBe(true);
     expect(isRetryableTwoFactorError({ status: 502 })).toBe(true);
+  });
+
+  it("is true for a throttled request", () => {
+    expect(isRetryableTwoFactorError({ status: 429 })).toBe(true);
   });
 
   it("is false for every answer a new code can't fix", () => {

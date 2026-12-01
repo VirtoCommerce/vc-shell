@@ -1,5 +1,5 @@
 import { computed, onScopeDispose, readonly, ref } from "vue";
-import { requestTwoFactorCode, verifyTwoFactorCode, type TwoFactorError } from "@shell/auth/sign-in/twoFactorSignIn";
+import { requestTwoFactorCode, verifyTwoFactorCode, type ITwoFactorError } from "@shell/auth/sign-in/twoFactorSignIn";
 import { isRetryableTwoFactorError } from "@shell/auth/utils";
 
 /**
@@ -10,7 +10,7 @@ export function useTwoFactorStep() {
   const active = ref(false);
   const token = ref<string>();
   const destination = ref<string>();
-  const error = ref<TwoFactorError>();
+  const error = ref<ITwoFactorError>();
   const codeResent = ref(false);
   const sending = ref(false);
   const verifying = ref(false);
@@ -48,7 +48,7 @@ export function useTwoFactorStep() {
     timer = setInterval(tick, 1000);
   }
 
-  async function begin(username: string, password: string): Promise<TwoFactorError | undefined> {
+  async function begin(username: string, password: string): Promise<ITwoFactorError | undefined> {
     cancel();
     sending.value = true;
     try {

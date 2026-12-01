@@ -175,6 +175,9 @@ const acceptInvitation = async () => {
     const result = await signIn(props.userName, form.password);
     if (result.succeeded) {
       router.push("/");
+    } else if ("requiresTwoFactor" in result && result.requiresTwoFactor) {
+      // the password is set; the sign-in needs the emailed code, which the login page asks for
+      router.push({ name: "Login" });
     }
   } else {
     form.errors = result.errors as string[];

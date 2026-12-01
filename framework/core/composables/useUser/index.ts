@@ -22,6 +22,8 @@ export interface TokenData {
   access_token: string | null;
   refresh_token: string | null;
   expires_at: number | null;
+  /** The user the token was issued to; absent in tokens stored by earlier versions */
+  userName?: string;
 }
 
 const AUTH_STORAGE_KEY = "vc_auth_data";
@@ -252,6 +254,11 @@ export function _createInternalUserLogic(): IUserInternalAPI {
       // Load current user info
       const userInfo = await securityClient.getCurrentUser();
       if (userInfo) {
+        if (authData.value && userInfo.userName) {
+          // the token belongs to this user: another session in this browser must not pick it up
+          authData.value = { ...authData.value, userName: userInfo.userName };
+          storeAuthData(authData.value);
+        }
         user.value = userInfo;
         sessionResolved.value = true;
         return result;
@@ -310,12 +317,18 @@ export function _createInternalUserLogic(): IUserInternalAPI {
         loading.value = true;
         performance.mark("vc:auth-start");
 
-        // Only the user is loaded here. The access token is not part of the session check — its one
-        // consumer (the AI agent's tokenGetter) asks getAccessToken() itself when it needs it.
+        // Only the user is loaded here. The access token is not part of the session check: its one consumer,
+        // the AI agent, asks getAccessToken() on every sign-in (it is shown only with a token) and when it
+        // talks to the chatbot.
         const userDetail = await securityClient.getCurrentUser();
 
         user.value = userDetail;
         sessionResolved.value = true;
+        if (!userDetail?.userName) {
+          // nobody is signed in: a stored token is left from a session that ended without a 401
+          clearAuthData();
+          authData.value = null;
+        }
         performance.mark("vc:auth-done");
         logger.debug("User details loaded:", user.value);
       } catch (e: any) {
@@ -392,6 +405,13 @@ export function _createInternalUserLogic(): IUserInternalAPI {
     // Load auth data from storage if not yet loaded
     if (!authData.value) {
       authData.value = readAuthData();
+    }
+
+    // a token stored for another user (left by an earlier session in this browser) is not this session's
+    const owner = authData.value?.userName;
+    if (owner && user.value?.userName && owner !== user.value.userName) {
+      clearAuthData();
+      authData.value = null;
     }
 
     // No auth data available

@@ -4,7 +4,7 @@
  * registers the `mfa` grant (which checks it).
  */
 
-export interface TwoFactorChallenge {
+export interface ITwoFactorChallenge {
   twoFactorToken: string;
   provider?: string;
   /** Masked address the code went to, e.g. `j•••h@acme.com` */
@@ -12,17 +12,17 @@ export interface TwoFactorChallenge {
   resendSecondsRemaining?: number;
 }
 
-export interface TwoFactorError {
+export interface ITwoFactorError {
   /** Error code of the platform or the module, e.g. `invalid_code` */
   code?: string;
   /** HTTP status; absent when the request could not be made */
   status?: number;
 }
 
-export type TwoFactorChallengeResult = { ok: true; challenge: TwoFactorChallenge } | ({ ok: false } & TwoFactorError);
-export type TwoFactorVerifyResult = { ok: true } | ({ ok: false } & TwoFactorError);
+export type TwoFactorChallengeResult = { ok: true; challenge: ITwoFactorChallenge } | ({ ok: false } & ITwoFactorError);
+export type TwoFactorVerifyResult = { ok: true } | ({ ok: false } & ITwoFactorError);
 
-interface ErrorBody {
+interface IErrorBody {
   errors?: { code?: string }[];
   code?: string;
   error?: string;
@@ -32,15 +32,15 @@ interface ErrorBody {
   resendSecondsRemaining?: number;
 }
 
-async function readBody(response: Response): Promise<ErrorBody | undefined> {
+async function readBody(response: Response): Promise<IErrorBody | undefined> {
   try {
-    return (await response.json()) as ErrorBody;
+    return (await response.json()) as IErrorBody;
   } catch {
     return undefined;
   }
 }
 
-function failure(status: number, body: ErrorBody | undefined): { ok: false } & TwoFactorError {
+function failure(status: number, body: IErrorBody | undefined): { ok: false } & ITwoFactorError {
   const code = body?.errors?.[0]?.code ?? body?.code ?? body?.error;
   return code ? { ok: false, code, status } : { ok: false, status };
 }

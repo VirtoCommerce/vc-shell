@@ -54,7 +54,6 @@
           name="code"
           inputmode="numeric"
           autocomplete="one-time-code"
-          maxlength="6"
           required
           autofocus
           :disabled="verifying"
@@ -136,7 +135,10 @@ const code = ref("");
 const isComplete = computed(() => /^\d{6}$/.test(code.value));
 
 function onInput(value: string | number | Date | null | undefined) {
-  const digits = String(value ?? "").replace(/\D/g, "");
+  // no native maxlength: it would cut a pasted "123 456" before the separator is removed
+  const digits = String(value ?? "")
+    .replace(/\D/g, "")
+    .slice(0, 6);
   if (digits !== code.value) code.value = digits;
 }
 

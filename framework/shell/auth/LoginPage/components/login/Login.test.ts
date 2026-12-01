@@ -259,6 +259,21 @@ describe("Login.vue", () => {
     expect(sharedRouterPushMock).toHaveBeenCalledWith("/orders/123");
   });
 
+  it("returns to the password form with an error when the user can't be loaded after the code", async () => {
+    const wrapper = mountLogin();
+    await signInRequiringCode(wrapper);
+    mockUser.value = undefined;
+
+    wrapper.findComponent({ name: "TwoFactorStep" }).vm.$emit("verify", "123456");
+    await flushPromises();
+
+    expect(mockUserMgmt.loadUser).toHaveBeenCalled();
+    expect(twoFactor.cancel).toHaveBeenCalled();
+    expect(sharedRouterPushMock).not.toHaveBeenCalled();
+    expect(wrapper.findComponent({ name: "TwoFactorStep" }).exists()).toBe(false);
+    expect(wrapper.text()).toContain("LOGIN.MFA.ERRORS.REQUEST_FAILED");
+  });
+
   it("stays on the step when the code is rejected", async () => {
     twoFactor.verify.mockResolvedValueOnce(false);
     const wrapper = mountLogin();

@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { mount, flushPromises } from "@vue/test-utils";
 import { ref, computed } from "vue";
-import { resetSharedAuthDependencyMocks } from "@shell/auth/_test-utils/shared-dependency-mocks";
+import { resetSharedAuthDependencyMocks, sharedRouterPushMock } from "@shell/auth/_test-utils/shared-dependency-mocks";
 import { authBaseStubs } from "@shell/auth/_test-utils/shared-stubs";
 import { createMockUserManagement } from "@shell/auth/_test-utils/shared-mock-factories";
 import Invite from "./Invite.vue";
@@ -89,5 +89,19 @@ describe("Invite.vue", () => {
     // The username token is what lets a manager store the generated password
     // against the right account, even though the field is disabled.
     expect(tokens).toEqual(["username", "new-password", "new-password"]);
+  });
+  it("sends the user to Login when the sign-in after the new password needs a code", async () => {
+    (mockUserMgmt.resetPasswordByToken as ReturnType<typeof vi.fn>).mockResolvedValue({ succeeded: true });
+    (mockUserMgmt.signIn as ReturnType<typeof vi.fn>).mockResolvedValue({ succeeded: false, requiresTwoFactor: true });
+    const wrapper = mountComponent();
+    await flushPromises();
+    // the button stays disabled until the stubbed fields validate: submit with Enter in the last field
+    const inputs = wrapper.findAll("input");
+    await inputs[inputs.length - 1].trigger("keyup.enter");
+    await flushPromises();
+
+    expect(mockUserMgmt.signIn).toHaveBeenCalled();
+    expect(sharedRouterPushMock).toHaveBeenCalledWith({ name: "Login" });
+    expect(sharedRouterPushMock).not.toHaveBeenCalledWith("/");
   });
 });

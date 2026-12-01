@@ -101,7 +101,7 @@ The composable reads from the singleton internal user logic (instantiated lazily
 
 Token data is stored in localStorage under `vc_auth_data` and survives page reloads.
 
-A new sign-in clears the stored token first, so a token never outlives the session it came with.
+A new sign-in clears the stored token first, and the token is stored with the user it was issued to: `getAccessToken()` drops a token that belongs to another user, and `loadUser()` drops it when the platform answers that nobody is signed in. A token never outlives the session it came with.
 
 **Second factor.** When the platform requires multi-factor authentication, the cookie login answers `requiresTwoFactor: true` and `signIn` returns that result with `succeeded: false`; phases 2 and 3 don't run. The framework login page then asks for the emailed code (see the LoginPage docs). Such a session has no OAuth token: `getAccessToken()` returns `null`.
 

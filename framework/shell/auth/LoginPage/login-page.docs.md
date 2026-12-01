@@ -136,6 +136,8 @@ Only platform endpoints are called; the shell does not use the module's own API.
 - **Wrong code**: the field is cleared and the step stays. Any other failure (too many wrong codes, an expired step, a locked account) leaves only "Back to sign in".
 - **Resend**: available after the countdown the module reports (30 s by default). It asks the platform again with the same password, which the page keeps in memory only while the step is open.
 - **Reloading the page** on the code step returns to the password form.
+- **Invitation and password reset**: when the sign-in after the new password needs a code, these pages send the user to the login page, which asks for it.
+- **Pasting a code** with spaces or dashes keeps its six digits.
 - **Which setting applies**: the page follows the global setting, as the platform's Backoffice sign-in does. Store, organization and user MFA modes apply to storefront sign-ins.
 - **Remember me** has no effect after a code: the platform's cookie sign-in endpoint takes no such option, so the session ends with the browser.
 - **No access token after a code**: the page doesn't request a bearer token (that would need a second code). `getAccessToken()` returns `null` for such a session, and the AI agent is hidden, as it is after a sign-in with an external provider.

@@ -164,6 +164,9 @@ const resetPassword = async () => {
       const loginResult = await signIn(props.userName, form.password);
       if (loginResult.succeeded) {
         router.push("/");
+      } else if ("requiresTwoFactor" in loginResult && loginResult.requiresTwoFactor) {
+        // the password is set; the sign-in needs the emailed code, which the login page asks for
+        router.push({ name: "Login" });
       } else {
         form.errors = ("error" in loginResult && [loginResult.error as string]) || [];
       }

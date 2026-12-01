@@ -561,6 +561,30 @@
       "INVALID_CREDENTIALS": "The login or password is incorrect.",
       "AUTH_WITH_CODE": "Authentication error (code: {code}).",
       "AUTH_GENERIC": "Authentication error: {detail}"
+    },
+    "MFA": {
+      "TITLE": "Enter the sign-in code",
+      "SUBTITLE": "We sent a code to {destination}.",
+      "SUBTITLE_NO_DESTINATION": "We sent a code to your email.",
+      "CODE": "Code",
+      "CODE_PLACEHOLDER": "Enter the 6-digit code",
+      "RESEND": "Resend code",
+      "RESEND_COUNTDOWN": "Resend code in {seconds} s",
+      "BACK": "Back to sign in",
+      "CODE_RESENT": "Code sent again.",
+      "REMEMBER_ME_IGNORED": "\"Remember me\" doesn't apply when you sign in with a code.",
+      "ERRORS": {
+        "INVALID_CODE": "That code didn't work. Check it and try again.",
+        "INVALID_TWO_FACTOR_TOKEN": "Your sign-in session has expired. Sign in again.",
+        "CODE_ATTEMPTS_EXCEEDED": "Too many incorrect codes. Wait a few minutes and sign in again.",
+        "LOCKED_OUT": "Your account has been locked. Contact your administrator.",
+        "TEMPORARY_LOCKED_OUT": "Your account has been temporarily locked. Please try again later.",
+        "SIGN_IN_NOT_ALLOWED": "You can't sign in with this account.",
+        "LOCKOUT_DISABLED": "This account can't sign in with a code. Contact your administrator.",
+        "PROVIDER_NOT_AVAILABLE": "We can't send a sign-in code to this account. Contact your administrator.",
+        "UNAVAILABLE": "A second sign-in step is required, but it isn't available. Contact your administrator.",
+        "REQUEST_FAILED": "We couldn't reach the server. Check your connection and try again."
+      }
     }
   },
   "FORGOT_PASSWORD": {

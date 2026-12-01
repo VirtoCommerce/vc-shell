@@ -1,4 +1,4 @@
-import { inject, provide } from "vue";
+import { computed, inject, provide, ref, watch } from "vue";
 import { createAiAgentService, type IAiAgentServiceInternal } from "@core/plugins/ai-agent/services/ai-agent-service";
 import { AiAgentServiceKey, LanguageServiceKey, ToolbarServiceKey } from "@framework/injection-keys";
 import type {
@@ -43,7 +43,21 @@ export interface ProvideAiAgentServiceOptions {
  */
 export function provideAiAgentService(options?: ProvideAiAgentServiceOptions): IAiAgentServiceInternal {
   const languageService = inject(LanguageServiceKey);
-  const { user, getAccessToken } = useUser();
+  const { user, getAccessToken, isAuthenticated } = useUser();
+  // The assistant needs the session's access token. A sign-in with a second factor or an external provider gets
+  // none, and then it isn't shown at all. Checked again on every sign-in; a stale answer is dropped.
+  const hasAccessToken = ref(false);
+  let tokenCheck = 0;
+  watch(
+    isAuthenticated,
+    async (signedIn) => {
+      const current = ++tokenCheck;
+      const token = signedIn ? await getAccessToken() : null;
+      if (current === tokenCheck) hasAccessToken.value = !!token;
+    },
+    { immediate: true },
+  );
+  const isAvailable = computed(() => isAuthenticated.value && hasAccessToken.value);
   const { openBlade } = useBlade();
   const { blades, activeBlade } = useBladeStack();
   const isEmbedded = options?.isEmbedded;
@@ -84,6 +98,7 @@ export function provideAiAgentService(options?: ProvideAiAgentServiceOptions): I
     },
     initialConfig: options?.config,
     isEmbedded,
+    availabilityGetter: () => isAvailable.value,
   });
 
   provide(AiAgentServiceKey, service);
@@ -101,6 +116,8 @@ export function provideAiAgentService(options?: ProvideAiAgentServiceOptions): I
           icon: AI_AGENT_TOOLBAR_BUTTON_ICON,
           title: AI_AGENT_TOOLBAR_BUTTON_TITLE,
           shortcut: hotkey.mod.i,
+          // live, not a snapshot: the toolbar keeps this object and reads it on every render and keypress
+          isVisible: isAvailable,
           clickHandler: () => {
             service.togglePanel();
           },

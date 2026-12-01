@@ -561,6 +561,30 @@
       "INVALID_CREDENTIALS": "L'identifiant ou le mot de passe est incorrect.",
       "AUTH_WITH_CODE": "Erreur d'authentification (code : {code}).",
       "AUTH_GENERIC": "Erreur d'authentification : {detail}"
+    },
+    "MFA": {
+      "TITLE": "Saisissez le code de connexion",
+      "SUBTITLE": "Nous avons envoyé un code à {destination}.",
+      "SUBTITLE_NO_DESTINATION": "Nous avons envoyé un code à votre adresse e-mail.",
+      "CODE": "Code",
+      "CODE_PLACEHOLDER": "Saisissez le code à 6 chiffres",
+      "RESEND": "Renvoyer le code",
+      "RESEND_COUNTDOWN": "Renvoyer le code dans {seconds} s",
+      "BACK": "Retour à la connexion",
+      "CODE_RESENT": "Code renvoyé.",
+      "REMEMBER_ME_IGNORED": "« Se souvenir de moi » ne s’applique pas à une connexion avec un code.",
+      "ERRORS": {
+        "INVALID_CODE": "Ce code n'est pas valide. Vérifiez-le et réessayez.",
+        "INVALID_TWO_FACTOR_TOKEN": "Votre session de connexion a expiré. Connectez-vous à nouveau.",
+        "CODE_ATTEMPTS_EXCEEDED": "Trop de codes incorrects. Patientez quelques minutes, puis reconnectez-vous.",
+        "LOCKED_OUT": "Votre compte a été verrouillé. Contactez votre administrateur.",
+        "TEMPORARY_LOCKED_OUT": "Votre compte a été temporairement verrouillé. Veuillez réessayer plus tard.",
+        "SIGN_IN_NOT_ALLOWED": "Vous ne pouvez pas vous connecter avec ce compte.",
+        "LOCKOUT_DISABLED": "Ce compte ne peut pas se connecter avec un code. Contactez votre administrateur.",
+        "PROVIDER_NOT_AVAILABLE": "Impossible d'envoyer un code de connexion à ce compte. Contactez votre administrateur.",
+        "UNAVAILABLE": "Une deuxième étape de connexion est requise, mais elle n’est pas disponible. Contactez votre administrateur.",
+        "REQUEST_FAILED": "Impossible de joindre le serveur. Vérifiez votre connexion et réessayez."
+      }
     }
   },
   "FORGOT_PASSWORD": {

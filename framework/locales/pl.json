@@ -561,6 +561,30 @@
       "INVALID_CREDENTIALS": "Login lub hasło jest nieprawidłowe.",
       "AUTH_WITH_CODE": "Błąd uwierzytelniania (kod: {code}).",
       "AUTH_GENERIC": "Błąd uwierzytelniania: {detail}"
+    },
+    "MFA": {
+      "TITLE": "Wprowadź kod logowania",
+      "SUBTITLE": "Wysłaliśmy kod na adres {destination}.",
+      "SUBTITLE_NO_DESTINATION": "Wysłaliśmy kod na Twój adres e-mail.",
+      "CODE": "Kod",
+      "CODE_PLACEHOLDER": "Wprowadź 6-cyfrowy kod",
+      "RESEND": "Wyślij kod ponownie",
+      "RESEND_COUNTDOWN": "Wyślij kod ponownie za {seconds} s",
+      "BACK": "Wróć do logowania",
+      "CODE_RESENT": "Kod wysłano ponownie.",
+      "REMEMBER_ME_IGNORED": "„Zapamiętaj mnie” nie działa przy logowaniu kodem.",
+      "ERRORS": {
+        "INVALID_CODE": "Kod jest nieprawidłowy. Sprawdź go i spróbuj ponownie.",
+        "INVALID_TWO_FACTOR_TOKEN": "Sesja logowania wygasła. Zaloguj się ponownie.",
+        "CODE_ATTEMPTS_EXCEEDED": "Zbyt wiele nieprawidłowych kodów. Odczekaj kilka minut i zaloguj się ponownie.",
+        "LOCKED_OUT": "Twoje konto zostało zablokowane. Skontaktuj się z administratorem.",
+        "TEMPORARY_LOCKED_OUT": "Twoje konto zostało tymczasowo zablokowane. Spróbuj ponownie później.",
+        "SIGN_IN_NOT_ALLOWED": "Nie możesz zalogować się na to konto.",
+        "LOCKOUT_DISABLED": "To konto nie może logować się kodem. Skontaktuj się z administratorem.",
+        "PROVIDER_NOT_AVAILABLE": "Nie możemy wysłać kodu logowania na to konto. Skontaktuj się z administratorem.",
+        "UNAVAILABLE": "Wymagany jest drugi krok logowania, ale jest niedostępny. Skontaktuj się z administratorem.",
+        "REQUEST_FAILED": "Nie udało się połączyć z serwerem. Sprawdź połączenie i spróbuj ponownie."
+      }
     }
   },
   "FORGOT_PASSWORD": {

@@ -1,4 +1,4 @@
-import { computed, defineComponent, h, provide, ref } from "vue";
+import { computed, defineComponent, h, isRef, provide, ref } from "vue";
 import { flushPromises, mount } from "@vue/test-utils";
 import { mountWithSetup } from "@framework/test-helpers";
 import { AiAgentServiceKey, LanguageServiceKey, ToolbarServiceKey } from "@framework/injection-keys";
@@ -16,6 +16,7 @@ const mocks = vi.hoisted(() => ({
   getAccessToken: vi.fn(),
   createAiAgentService: vi.fn(),
   registerToolbarItem: vi.fn(),
+  isAuthenticated: { value: true },
   currentUser: null as null | {
     id: string;
     userName: string;
@@ -30,6 +31,7 @@ vi.mock("@core/composables/useUser", () => ({
   useUser: () => ({
     user: ref(mocks.currentUser),
     getAccessToken: mocks.getAccessToken,
+    isAuthenticated: computed(() => mocks.isAuthenticated.value),
   }),
 }));
 
@@ -49,6 +51,8 @@ vi.mock("@core/plugins/ai-agent/services/ai-agent-service", () => ({
 }));
 
 import { createAiAgentToolbarButton, provideAiAgentService, useAiAgent } from "./useAiAgent";
+
+mocks.isAuthenticated = ref(true);
 
 function createMockService() {
   return {
@@ -186,6 +190,7 @@ describe("provideAiAgentService", () => {
     mocks.currentUser = null;
     mocks.blades = [];
     mocks.activeBlade = undefined;
+    mocks.isAuthenticated.value = true;
   });
 
   it("registers global toolbar button by default and wires click handler", () => {
@@ -207,6 +212,63 @@ describe("provideAiAgentService", () => {
 
     toolbarItem.clickHandler();
     expect(service.togglePanel).toHaveBeenCalledTimes(1);
+  });
+
+  it("the global toolbar button shows once the session's access token is confirmed", async () => {
+    mountWithAiAgentProvider();
+    const [toolbarItem] = mocks.registerToolbarItem.mock.calls[0];
+    expect(isRef(toolbarItem.isVisible)).toBe(true);
+
+    await flushPromises();
+
+    expect(toolbarItem.isVisible.value).toBe(true);
+  });
+
+  it("the global toolbar button is hidden while the session has no access token", async () => {
+    mocks.getAccessToken.mockResolvedValue(null);
+    mountWithAiAgentProvider();
+    await flushPromises();
+
+    const [toolbarItem] = mocks.registerToolbarItem.mock.calls[0];
+    expect(toolbarItem.isVisible.value).toBe(false);
+  });
+
+  it("the global toolbar button is hidden while signed out, without asking for a token", async () => {
+    mocks.isAuthenticated.value = false;
+    mountWithAiAgentProvider();
+    await flushPromises();
+
+    const [toolbarItem] = mocks.registerToolbarItem.mock.calls[0];
+    expect(toolbarItem.isVisible.value).toBe(false);
+    expect(mocks.getAccessToken).not.toHaveBeenCalled();
+  });
+
+  it("checks the token again after each sign-in", async () => {
+    mocks.isAuthenticated.value = false;
+    mountWithAiAgentProvider();
+    const [toolbarItem] = mocks.registerToolbarItem.mock.calls[0];
+
+    mocks.getAccessToken.mockResolvedValue(null);
+    mocks.isAuthenticated.value = true;
+    await flushPromises();
+    expect(toolbarItem.isVisible.value).toBe(false);
+
+    mocks.isAuthenticated.value = false;
+    await flushPromises();
+    mocks.getAccessToken.mockResolvedValue("token");
+    mocks.isAuthenticated.value = true;
+    await flushPromises();
+    expect(toolbarItem.isVisible.value).toBe(true);
+  });
+
+  it("passes the session's availability to the service", async () => {
+    mountWithAiAgentProvider();
+    const { availabilityGetter } = mocks.createAiAgentService.mock.calls[0][0];
+    await flushPromises();
+
+    expect(availabilityGetter()).toBe(true);
+    mocks.isAuthenticated.value = false;
+    expect(availabilityGetter()).toBe(false);
   });
 
   it("skips toolbar registration when addGlobalToolbarButton is false", () => {

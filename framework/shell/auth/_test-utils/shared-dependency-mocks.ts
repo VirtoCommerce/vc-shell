@@ -29,6 +29,7 @@ vi.mock("vee-validate", async (importOriginal) => {
     useIsFormDirty: () => sharedFormIsDirty,
     useForm: () => ({
       validateField: sharedValidateFieldMock,
+      validate: async () => ({ valid: true }),
       errors: ref({}),
     }),
     Field: {

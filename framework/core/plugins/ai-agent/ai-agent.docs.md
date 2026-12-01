@@ -18,6 +18,8 @@ The AI agent plugin embeds an external chatbot via an iframe panel that slides i
 - Embed an AI assistant chatbot panel into your vc-shell application with automatic blade context passing
 - When NOT to use: if you don't have an AI agent backend -- the plugin silently skips when no `APP_AI_AGENT_URL` is set
 
+The assistant needs the session's access token, which it passes to the chatbot. Only a password sign-in without a second factor gets one. After a sign-in with an external provider (SSO: Microsoft Entra ID, Google and others) or with a second factor (multi-factor authentication) the session has none, and the toolbar button, its `mod+i` shortcut and the panel are hidden, and `openPanel()` / `togglePanel()` do nothing. An open panel closes if the token goes away.
+
 ## Installation / Registration
 
 ```typescript

@@ -561,6 +561,30 @@
       "INVALID_CREDENTIALS": "O login ou a senha estão incorretos.",
       "AUTH_WITH_CODE": "Erro de autenticação (código: {code}).",
       "AUTH_GENERIC": "Erro de autenticação: {detail}"
+    },
+    "MFA": {
+      "TITLE": "Digite o código de acesso",
+      "SUBTITLE": "Enviamos um código para {destination}.",
+      "SUBTITLE_NO_DESTINATION": "Enviámos um código para o seu e-mail.",
+      "CODE": "Código",
+      "CODE_PLACEHOLDER": "Digite o código de 6 dígitos",
+      "RESEND": "Reenviar código",
+      "RESEND_COUNTDOWN": "Reenviar código em {seconds} s",
+      "BACK": "Voltar ao login",
+      "CODE_RESENT": "Código reenviado.",
+      "REMEMBER_ME_IGNORED": "«Lembrar de mim» não se aplica ao entrar com um código.",
+      "ERRORS": {
+        "INVALID_CODE": "O código é inválido. Verifique-o e tente novamente.",
+        "INVALID_TWO_FACTOR_TOKEN": "Sua sessão de login expirou. Faça login novamente.",
+        "CODE_ATTEMPTS_EXCEEDED": "Muitos códigos incorretos. Aguarde alguns minutos e faça login novamente.",
+        "LOCKED_OUT": "Sua conta foi bloqueada. Entre em contato com o administrador.",
+        "TEMPORARY_LOCKED_OUT": "Sua conta foi bloqueada temporariamente. Tente novamente mais tarde.",
+        "SIGN_IN_NOT_ALLOWED": "Não pode iniciar sessão com esta conta.",
+        "LOCKOUT_DISABLED": "Esta conta não pode fazer login com um código. Entre em contato com o administrador.",
+        "PROVIDER_NOT_AVAILABLE": "Não é possível enviar um código de acesso para esta conta. Entre em contato com o administrador.",
+        "UNAVAILABLE": "É necessário um segundo passo de início de sessão, mas não está disponível. Contacte o administrador.",
+        "REQUEST_FAILED": "Não foi possível contactar o servidor. Verifique a ligação e tente novamente."
+      }
     }
   },
   "FORGOT_PASSWORD": {

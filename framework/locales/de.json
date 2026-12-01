@@ -561,6 +561,30 @@
       "INVALID_CREDENTIALS": "Anmeldename oder Passwort ist falsch.",
       "AUTH_WITH_CODE": "Authentifizierungsfehler (Code: {code}).",
       "AUTH_GENERIC": "Authentifizierungsfehler: {detail}"
+    },
+    "MFA": {
+      "TITLE": "Anmeldecode eingeben",
+      "SUBTITLE": "Wir haben einen Code an {destination} gesendet.",
+      "SUBTITLE_NO_DESTINATION": "Wir haben einen Code an Ihre E-Mail-Adresse gesendet.",
+      "CODE": "Code",
+      "CODE_PLACEHOLDER": "6-stelligen Code eingeben",
+      "RESEND": "Code erneut senden",
+      "RESEND_COUNTDOWN": "Code erneut senden in {seconds} s",
+      "BACK": "Zurück zur Anmeldung",
+      "CODE_RESENT": "Code erneut gesendet.",
+      "REMEMBER_ME_IGNORED": "„Angemeldet bleiben“ gilt nicht bei der Anmeldung mit einem Code.",
+      "ERRORS": {
+        "INVALID_CODE": "Der Code ist ungültig. Prüfen Sie ihn und versuchen Sie es erneut.",
+        "INVALID_TWO_FACTOR_TOKEN": "Ihre Anmeldesitzung ist abgelaufen. Melden Sie sich erneut an.",
+        "CODE_ATTEMPTS_EXCEEDED": "Zu viele falsche Codes. Warten Sie einige Minuten und melden Sie sich erneut an.",
+        "LOCKED_OUT": "Ihr Konto wurde gesperrt. Wenden Sie sich an Ihren Administrator.",
+        "TEMPORARY_LOCKED_OUT": "Ihr Konto wurde vorübergehend gesperrt. Bitte versuchen Sie es später erneut.",
+        "SIGN_IN_NOT_ALLOWED": "Mit diesem Konto können Sie sich nicht anmelden.",
+        "LOCKOUT_DISABLED": "Dieses Konto kann sich nicht mit einem Code anmelden. Wenden Sie sich an Ihren Administrator.",
+        "PROVIDER_NOT_AVAILABLE": "An dieses Konto kann kein Anmeldecode gesendet werden. Wenden Sie sich an Ihren Administrator.",
+        "UNAVAILABLE": "Ein zweiter Anmeldeschritt ist erforderlich, aber nicht verfügbar. Wenden Sie sich an Ihren Administrator.",
+        "REQUEST_FAILED": "Der Server ist nicht erreichbar. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut."
+      }
     }
   },
   "FORGOT_PASSWORD": {

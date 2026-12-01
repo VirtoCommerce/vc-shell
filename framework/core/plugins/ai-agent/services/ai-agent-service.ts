@@ -1,4 +1,4 @@
-import { ref, computed, watch, type ShallowRef } from "vue";
+import { ref, computed, watch, type ComputedRef, type ShallowRef } from "vue";
 import { createLogger } from "@core/utilities";
 import type {
   IAiAgentService,
@@ -35,6 +35,8 @@ export interface CreateAiAgentServiceOptions {
   initialConfig?: Partial<IAiAgentConfig>;
   /** Whether the app is running in embedded mode (inside OneShell iframe) */
   isEmbedded?: boolean;
+  /** Whether the assistant may be shown; the panel stays closed while it returns false. Default: always. */
+  availabilityGetter?: () => boolean;
 }
 
 /**
@@ -56,6 +58,8 @@ export interface IAiAgentServiceInternal extends IAiAgentService {
     suggestions?: ISuggestion[],
     bladeId?: string,
   ) => void;
+  /** @internal Whether the assistant may be shown (see `availabilityGetter`) */
+  isAvailable: ComputedRef<boolean>;
 }
 
 /**
@@ -70,6 +74,7 @@ export function createAiAgentService(options: CreateAiAgentServiceOptions): IAiA
     navigateToBlade,
     initialConfig,
     isEmbedded = false,
+    availabilityGetter = () => true,
   } = options;
 
   const config = ref<IAiAgentConfig>({ ...DEFAULT_AI_AGENT_CONFIG, ...initialConfig });
@@ -146,9 +151,21 @@ export function createAiAgentService(options: CreateAiAgentServiceOptions): IAiA
   );
 
   // Panel control — delegate to parent in embedded mode
-  const openPanel = () => (isEmbedded ? transport.sendToParent({ type: "AI_TOGGLE_PANEL" }) : panel.open());
+  const isAvailable = computed(availabilityGetter);
+  // the session lost what the assistant needs (its access token): it closes rather than stay open and broken
+  watch(isAvailable, (available) => {
+    if (!available && panel.isOpen.value) panel.close();
+  });
+
+  const openPanel = () => {
+    if (!isAvailable.value) return;
+    return isEmbedded ? transport.sendToParent({ type: "AI_TOGGLE_PANEL" }) : panel.open();
+  };
   const closePanel = () => (isEmbedded ? transport.sendToParent({ type: "AI_TOGGLE_PANEL" }) : panel.close());
-  const togglePanel = () => (isEmbedded ? transport.sendToParent({ type: "AI_TOGGLE_PANEL" }) : panel.toggle());
+  const togglePanel = () => {
+    if (!isAvailable.value) return;
+    return isEmbedded ? transport.sendToParent({ type: "AI_TOGGLE_PANEL" }) : panel.toggle();
+  };
 
   // _setIframeRef with pending context check
   const _setIframeRef = (iframe: HTMLIFrameElement | null) => {
@@ -191,6 +208,7 @@ export function createAiAgentService(options: CreateAiAgentServiceOptions): IAiA
     totalItemsCount: contextManager.totalItemsCount,
 
     // Panel control
+    isAvailable,
     openPanel,
     closePanel,
     togglePanel,

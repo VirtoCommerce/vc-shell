@@ -561,6 +561,30 @@
       "INVALID_CREDENTIALS": "ログインまたはパスワードが正しくありません。",
       "AUTH_WITH_CODE": "認証エラー (コード: {code})。",
       "AUTH_GENERIC": "認証エラー: {detail}"
+    },
+    "MFA": {
+      "TITLE": "サインインコードを入力",
+      "SUBTITLE": "{destination} にコードを送信しました。",
+      "SUBTITLE_NO_DESTINATION": "メールアドレスにコードを送信しました。",
+      "CODE": "コード",
+      "CODE_PLACEHOLDER": "6 桁のコードを入力",
+      "RESEND": "コードを再送信",
+      "RESEND_COUNTDOWN": "{seconds} 秒後にコードを再送信できます",
+      "BACK": "サインインに戻る",
+      "CODE_RESENT": "コードを再送信しました。",
+      "REMEMBER_ME_IGNORED": "コードでサインインする場合、「ログイン状態を保持する」は適用されません。",
+      "ERRORS": {
+        "INVALID_CODE": "コードが正しくありません。確認してもう一度お試しください。",
+        "INVALID_TWO_FACTOR_TOKEN": "サインインのセッションが期限切れになりました。もう一度サインインしてください。",
+        "CODE_ATTEMPTS_EXCEEDED": "誤ったコードの入力が多すぎます。数分待ってから、もう一度サインインしてください。",
+        "LOCKED_OUT": "アカウントがロックされています。管理者にお問い合わせください。",
+        "TEMPORARY_LOCKED_OUT": "アカウントが一時的にロックされています。後でもう一度お試しください。",
+        "SIGN_IN_NOT_ALLOWED": "このアカウントではサインインできません。",
+        "LOCKOUT_DISABLED": "このアカウントはコードでサインインできません。管理者にお問い合わせください。",
+        "PROVIDER_NOT_AVAILABLE": "このアカウントにはサインインコードを送信できません。管理者にお問い合わせください。",
+        "UNAVAILABLE": "2 段階目のサインインが必要ですが、利用できません。管理者に連絡してください。",
+        "REQUEST_FAILED": "サーバーに接続できませんでした。接続を確認して、もう一度お試しください。"
+      }
     }
   },
   "FORGOT_PASSWORD": {

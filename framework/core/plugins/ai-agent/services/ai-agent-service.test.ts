@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { nextTick } from "vue";
+import { nextTick, ref } from "vue";
 import { flushPromises } from "@vue/test-utils";
 import { createAiAgentService } from "./ai-agent-service";
 
@@ -111,5 +111,79 @@ describe("createAiAgentService", () => {
 
     const updateCall = postMessageSpy.mock.calls.find((call) => call[0]?.type === "UPDATE_CONTEXT");
     expect(updateCall).toBeUndefined();
+  });
+});
+
+describe("createAiAgentService - availability", () => {
+  const baseOptions = {
+    userGetter: () => ({ id: "user-1", userName: "admin" }),
+    bladeGetter: () => null,
+    localeGetter: () => "en",
+    initialConfig: { url: "https://chat.example.com", allowedOrigins: ["https://chat.example.com"] },
+  };
+
+  it("is available by default", () => {
+    const service = createAiAgentService(baseOptions);
+    expect(service.isAvailable.value).toBe(true);
+    service._stopListening();
+  });
+
+  it("openPanel does nothing while unavailable", () => {
+    const service = createAiAgentService({ ...baseOptions, availabilityGetter: () => false });
+
+    service.openPanel();
+
+    expect(service.isOpen.value).toBe(false);
+    service._stopListening();
+  });
+
+  it("togglePanel does nothing while unavailable", () => {
+    const service = createAiAgentService({ ...baseOptions, availabilityGetter: () => false });
+
+    service.togglePanel();
+
+    expect(service.isOpen.value).toBe(false);
+    service._stopListening();
+  });
+
+  it("closes an open panel when availability turns false", async () => {
+    const available = ref(true);
+    const service = createAiAgentService({ ...baseOptions, availabilityGetter: () => available.value });
+    service.openPanel();
+    expect(service.isOpen.value).toBe(true);
+
+    available.value = false;
+    await nextTick();
+
+    expect(service.isOpen.value).toBe(false);
+    service._stopListening();
+  });
+
+  it("asks the parent to toggle in embedded mode only while available", () => {
+    // jsdom has no parent frame (window.parent === window): stand in for the host window
+    const parentPost = vi.fn();
+    const parentGetter = vi
+      .spyOn(window, "parent", "get")
+      .mockReturnValue({ postMessage: parentPost } as unknown as Window);
+    const available = ref(true);
+    const service = createAiAgentService({
+      ...baseOptions,
+      initialConfig: { ...baseOptions.initialConfig, parentOrigin: "https://host.example.com" },
+      isEmbedded: true,
+      availabilityGetter: () => available.value,
+    });
+
+    // the service announces itself to the host on creation; only the toggles count here
+    const toggles = () => parentPost.mock.calls.filter(([message]) => message?.type === "AI_TOGGLE_PANEL").length;
+
+    service.togglePanel();
+    expect(toggles()).toBe(1);
+
+    available.value = false;
+    service.togglePanel();
+    expect(toggles()).toBe(1);
+
+    parentGetter.mockRestore();
+    service._stopListening();
   });
 });

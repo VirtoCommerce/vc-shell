@@ -561,6 +561,30 @@
       "INVALID_CREDENTIALS": "登录名或密码不正确。",
       "AUTH_WITH_CODE": "身份验证错误（代码：{code}）。",
       "AUTH_GENERIC": "身份验证错误：{detail}"
+    },
+    "MFA": {
+      "TITLE": "输入登录验证码",
+      "SUBTITLE": "我们已将验证码发送至 {destination}。",
+      "SUBTITLE_NO_DESTINATION": "我们已向您的邮箱发送了验证码。",
+      "CODE": "验证码",
+      "CODE_PLACEHOLDER": "输入 6 位验证码",
+      "RESEND": "重新发送验证码",
+      "RESEND_COUNTDOWN": "{seconds} 秒后可重新发送验证码",
+      "BACK": "返回登录",
+      "CODE_RESENT": "已重新发送验证码。",
+      "REMEMBER_ME_IGNORED": "使用验证码登录时，“记住我”不生效。",
+      "ERRORS": {
+        "INVALID_CODE": "验证码无效，请检查后重试。",
+        "INVALID_TWO_FACTOR_TOKEN": "登录会话已过期，请重新登录。",
+        "CODE_ATTEMPTS_EXCEEDED": "错误的验证码过多，请等待几分钟后重新登录。",
+        "LOCKED_OUT": "您的账户已被锁定，请联系管理员。",
+        "TEMPORARY_LOCKED_OUT": "您的账户已被暂时锁定，请稍后再试。",
+        "SIGN_IN_NOT_ALLOWED": "无法使用此帐户登录。",
+        "LOCKOUT_DISABLED": "此账户无法使用验证码登录，请联系管理员。",
+        "PROVIDER_NOT_AVAILABLE": "无法向此账户发送登录验证码。请联系管理员。",
+        "UNAVAILABLE": "需要第二步登录验证，但该功能不可用。请联系管理员。",
+        "REQUEST_FAILED": "无法连接到服务器。请检查网络连接后重试。"
+      }
     }
   },
   "FORGOT_PASSWORD": {

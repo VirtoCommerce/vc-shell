@@ -304,3 +304,87 @@ describe("cleanup", () => {
     });
   });
 });
+
+// ── hasAccessToken ─────────────────────────────────────────────────────────────
+
+describe("signIn() - previous session's token", () => {
+  const stored = (token: string) =>
+    JSON.stringify({ access_token: token, token, refresh_token: null, expires_at: null });
+
+  it("clears the stored token before the cookie login", async () => {
+    localStorageStore["vc_auth_data"] = stored("old");
+    mockLogin.mockImplementationOnce(async () => {
+      // the old token must already be gone when the platform is asked
+      expect(localStorageStore["vc_auth_data"]).toBeUndefined();
+      return { succeeded: false, requiresTwoFactor: true };
+    });
+
+    const logic = _createInternalUserLogic();
+    await logic.signIn("u", "p");
+
+    expect(mockLogin).toHaveBeenCalledTimes(1);
+    expect(localStorageStore["vc_auth_data"]).toBeUndefined();
+    expect(await logic.getAccessToken()).toBeNull();
+  });
+});
+
+// ── stored token belongs to one user ─────────────────────────────────────────
+
+describe("getAccessToken() - token of another session", () => {
+  const stored = (token: string, userName?: string) =>
+    JSON.stringify({ access_token: token, token, refresh_token: null, expires_at: null, userName });
+
+  it("drops a token stored for another user", async () => {
+    localStorageStore["vc_auth_data"] = stored("a-token", "user-a");
+    mockGetCurrentUser.mockResolvedValueOnce({ userName: "user-b" });
+    const logic = _createInternalUserLogic();
+    await logic.loadUser();
+
+    expect(await logic.getAccessToken()).toBeNull();
+    expect(localStorageStore["vc_auth_data"]).toBeUndefined();
+  });
+
+  it("keeps the token of the signed-in user", async () => {
+    localStorageStore["vc_auth_data"] = stored("b-token", "user-b");
+    mockGetCurrentUser.mockResolvedValueOnce({ userName: "user-b" });
+    const logic = _createInternalUserLogic();
+    await logic.loadUser();
+
+    expect(await logic.getAccessToken()).toBe("b-token");
+  });
+
+  it("keeps a token stored before tokens named their user", async () => {
+    localStorageStore["vc_auth_data"] = stored("legacy");
+    mockGetCurrentUser.mockResolvedValueOnce({ userName: "user-b" });
+    const logic = _createInternalUserLogic();
+    await logic.loadUser();
+
+    expect(await logic.getAccessToken()).toBe("legacy");
+  });
+
+  it("loadUser clears a stored token when the platform says nobody is signed in", async () => {
+    localStorageStore["vc_auth_data"] = stored("a-token", "user-a");
+    mockGetCurrentUser.mockResolvedValueOnce({});
+    const logic = _createInternalUserLogic();
+
+    await logic.loadUser();
+
+    expect(localStorageStore["vc_auth_data"]).toBeUndefined();
+    expect(await logic.getAccessToken()).toBeNull();
+  });
+
+  it("signIn stores the token with the user it was issued to", async () => {
+    mockLogin.mockResolvedValueOnce({ succeeded: true });
+    mockGetCurrentUser.mockResolvedValueOnce({ userName: "seller@vc.com" });
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response(JSON.stringify({ access_token: "new", expires_in: 3600 }), { status: 200 })),
+    );
+
+    const logic = _createInternalUserLogic();
+    await logic.signIn("seller@vc.com", "secret");
+
+    expect(JSON.parse(localStorageStore["vc_auth_data"]).userName).toBe("seller@vc.com");
+    vi.unstubAllGlobals();
+  });
+});

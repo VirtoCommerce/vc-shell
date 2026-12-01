@@ -2,13 +2,29 @@
   <VcAuthLayout
     :logo="customization.logo"
     :background="background"
-    :title="title || $t('LOGIN.TITLE')"
-    :subtitle="subtitle || $t('LOGIN.SUBTITLE')"
+    :title="twoFactor.active.value ? $t('LOGIN.MFA.TITLE') : title || $t('LOGIN.TITLE')"
+    :subtitle="twoFactor.active.value ? '' : subtitle || $t('LOGIN.SUBTITLE')"
     class="vc-login-page"
   >
+    <!-- Sign-in code: the platform asked for a second factor after the password -->
+    <TwoFactorStep
+      v-if="twoFactor.active.value"
+      :destination="twoFactor.destination.value"
+      :error="twoFactorErrorMessage"
+      :is-final="twoFactor.isFinal.value"
+      :code-resent="twoFactor.codeResent.value"
+      :remember-me-ignored="form.rememberMe"
+      :resend-seconds-left="twoFactor.resendSecondsLeft.value"
+      :sending="twoFactor.sending.value"
+      :verifying="twoFactor.verifying.value || loading"
+      @verify="verifyCode"
+      @resend="twoFactor.resend"
+      @back="backToPassword"
+    />
+
     <!-- SSO Providers -->
     <div
-      v-if="loginProviders && loginProviders.length"
+      v-else-if="loginProviders && loginProviders.length"
       class="vc-login-page__providers"
     >
       <ExternalProviders :providers="loginProviders" />
@@ -23,13 +39,13 @@
 
     <!-- SSO-only error: no providers configured -->
     <VcHint
-      v-if="ssoOnly && providersLoaded && !loginProviders?.length"
+      v-if="ssoOnly && providersLoaded && !loginProviders?.length && !twoFactor.active.value"
       class="tw-mt-4 tw-text-danger-500"
     >
       {{ $t("LOGIN.SSO_NO_PROVIDERS_ERROR") }}
     </VcHint>
 
-    <template v-if="!ssoOnly">
+    <template v-if="!ssoOnly && !twoFactor.active.value">
       <VcForm
         class="tw-gap-5"
         @submit="login"
@@ -89,7 +105,7 @@
           class="tw-w-full"
           icon="lucide-log-in"
           :disabled="!isValid"
-          :loading="loading"
+          :loading="loading || twoFactor.sending.value"
           @click="login"
         >
           {{ $t("LOGIN.BUTTON") }}
@@ -133,7 +149,9 @@ import { useUserManagement } from "@core/composables/useUserManagement";
 import { ExternalSignInProviderInfo, SignInResult } from "@core/api/platform";
 import { default as ExternalProviders } from "@shell/auth/sign-in/external-providers.vue";
 import { useExternalProvider } from "@shell/auth/sign-in/useExternalProvider";
-import { resolveSafeRedirectPath, formatSignInError } from "@shell/auth/utils";
+import { resolveSafeRedirectPath, formatSignInError, formatTwoFactorError } from "@shell/auth/utils";
+import TwoFactorStep from "@shell/auth/LoginPage/components/login/_internal/TwoFactorStep.vue";
+import { useTwoFactorStep } from "@shell/auth/LoginPage/components/login/_internal/useTwoFactorStep";
 import { useI18n } from "vue-i18n";
 import { ExtensionPoint } from "@core/plugins/extension-points";
 import { createLogger } from "@core/utilities";
@@ -158,7 +176,11 @@ const router = useRouter();
 const { validateField } = useForm({ validateOnMount: false });
 const { uiSettings, loading: customizationLoading } = useSettings();
 const signInResult = ref({ succeeded: true }) as Ref<SignInResult & { status?: number; error?: any }>;
-const { signIn, loading, user } = useUserManagement();
+const { signIn, loading, user, loadUser } = useUserManagement();
+const twoFactor = useTwoFactorStep();
+const twoFactorErrorMessage = computed(() =>
+  twoFactor.error.value ? formatTwoFactorError(twoFactor.error.value, t) : undefined,
+);
 const { getProviders } = useExternalProvider();
 const isValid = useIsFormValid();
 const loginProviders = ref<ExternalSignInProviderInfo[]>();
@@ -181,7 +203,8 @@ const form = reactive({
 });
 
 const login = async () => {
-  if (!isValid.value) return;
+  // the code is being requested for this password: a second click would ask the platform again
+  if (!isValid.value || twoFactor.sending.value) return;
 
   signInResult.value.error = "";
   signInResult.value = (await signIn(form.username, form.password, form.rememberMe)) as SignInResult & {
@@ -189,14 +212,18 @@ const login = async () => {
     error?: any;
   };
 
-  if (signInResult.value.succeeded && user.value?.passwordExpired) {
-    await router.push({ name: "ChangePassword" });
+  if (signInResult.value.succeeded) {
+    await finishSignIn();
     return;
   }
 
-  if (signInResult.value.succeeded) {
-    const redirectTo = resolveSafeRedirectPath(takeRedirectAfterLogin());
-    await router.push(redirectTo);
+  // the password is right and the platform asks for the emailed code (an MFA module is installed and on)
+  if (signInResult.value.requiresTwoFactor) {
+    const error = await twoFactor.begin(form.username, form.password);
+    if (!error) return;
+    signInResult.value = { succeeded: false, error: formatTwoFactorError(error, t) };
+    form.password = "";
+    validateField("password");
     return;
   }
 
@@ -206,6 +233,35 @@ const login = async () => {
   form.password = "";
   validateField("password");
 };
+
+async function finishSignIn() {
+  if (user.value?.passwordExpired) {
+    await router.push({ name: "ChangePassword" });
+    return;
+  }
+  await router.push(resolveSafeRedirectPath(takeRedirectAfterLogin()));
+}
+
+async function verifyCode(code: string) {
+  if (!(await twoFactor.verify(code))) return;
+  // the code set the session cookie; the user is loaded as after any sign-in
+  await loadUser();
+  if (!user.value) {
+    // the platform didn't answer with the user (a 5xx, a dropped connection): the used code can't be sent
+    // again, so the step ends and the password form says what happened
+    twoFactor.cancel();
+    form.password = "";
+    signInResult.value = { succeeded: false, error: formatTwoFactorError({}, t) };
+    return;
+  }
+  await finishSignIn();
+}
+
+function backToPassword() {
+  twoFactor.cancel();
+  form.password = "";
+  signInResult.value = { succeeded: true };
+}
 
 const goToForgotPassword = () => {
   router.push({ name: "ForgotPassword" });

@@ -307,20 +307,11 @@ describe("cleanup", () => {
 
 // ── hasAccessToken ─────────────────────────────────────────────────────────────
 
-describe("hasAccessToken", () => {
+describe("signIn() - previous session's token", () => {
   const stored = (token: string) =>
     JSON.stringify({ access_token: token, token, refresh_token: null, expires_at: null });
 
-  it("is true when a stored token exists at creation", () => {
-    localStorageStore["vc_auth_data"] = stored("t");
-    expect(_createInternalUserLogic().hasAccessToken.value).toBe(true);
-  });
-
-  it("is false without stored auth data", () => {
-    expect(_createInternalUserLogic().hasAccessToken.value).toBe(false);
-  });
-
-  it("signIn clears a previous session's token before the cookie login", async () => {
+  it("clears the stored token before the cookie login", async () => {
     localStorageStore["vc_auth_data"] = stored("old");
     mockLogin.mockImplementationOnce(async () => {
       // the old token must already be gone when the platform is asked
@@ -333,15 +324,6 @@ describe("hasAccessToken", () => {
 
     expect(mockLogin).toHaveBeenCalledTimes(1);
     expect(localStorageStore["vc_auth_data"]).toBeUndefined();
-    expect(logic.hasAccessToken.value).toBe(false);
-  });
-
-  it("signOut makes hasAccessToken false", async () => {
-    localStorageStore["vc_auth_data"] = stored("t");
-    const logic = _createInternalUserLogic();
-
-    await logic.signOut();
-
-    expect(logic.hasAccessToken.value).toBe(false);
+    expect(await logic.getAccessToken()).toBeNull();
   });
 });

@@ -49,8 +49,6 @@ export interface IUserInternalAPI {
   getAccessToken: () => Promise<string | null>;
   isAuthenticated: ComputedRef<boolean>;
   authState: ComputedRef<AuthState>;
-  /** @internal Whether the session holds an access token. None after a sign-in with a second factor. */
-  hasAccessToken: ComputedRef<boolean>;
 }
 
 export interface UseUserReturn {
@@ -164,9 +162,7 @@ async function fetchToken(params: Record<string, string>): Promise<TokenData | n
 export function _createInternalUserLogic(): IUserInternalAPI {
   const loading: Ref<boolean> = ref(false);
   const user: Ref<UserDetail | undefined> = ref();
-  // read now, so hasAccessToken is right on the first render after a reload
-  const authData: Ref<TokenData | null> = ref(readAuthData());
-  const hasAccessToken = computed(() => !!(authData.value?.access_token ?? authData.value?.token));
+  const authData: Ref<TokenData | null> = ref(null);
 
   const { storage: externalSignInStorage, signOut: externalSignOut } = useExternalProvider();
 
@@ -460,7 +456,6 @@ export function _createInternalUserLogic(): IUserInternalAPI {
     changeUserPassword,
     getLoginType,
     getAccessToken,
-    hasAccessToken,
   };
 }
 

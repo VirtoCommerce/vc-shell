@@ -1,4 +1,4 @@
-import { computed, inject, provide } from "vue";
+import { computed, inject, provide, ref, watch } from "vue";
 import { createAiAgentService, type IAiAgentServiceInternal } from "@core/plugins/ai-agent/services/ai-agent-service";
 import { AiAgentServiceKey, LanguageServiceKey, ToolbarServiceKey } from "@framework/injection-keys";
 import type {
@@ -9,7 +9,7 @@ import type {
 } from "@core/plugins/ai-agent/types";
 import { createLogger } from "@core/utilities";
 import { hotkey } from "@core/composables/useKeyboardShortcuts";
-import { useUser, _sharedInternalUserLogic } from "@core/composables/useUser";
+import { useUser } from "@core/composables/useUser";
 import { useBlade } from "@core/composables/useBlade";
 import { useBladeStack } from "@core/blade-navigation";
 import {
@@ -43,9 +43,20 @@ export interface ProvideAiAgentServiceOptions {
  */
 export function provideAiAgentService(options?: ProvideAiAgentServiceOptions): IAiAgentServiceInternal {
   const languageService = inject(LanguageServiceKey);
-  const { user, getAccessToken } = useUser();
-  // the assistant needs the session's access token; a sign-in with a second factor gets none, and then it isn't shown
-  const { isAuthenticated, hasAccessToken } = _sharedInternalUserLogic();
+  const { user, getAccessToken, isAuthenticated } = useUser();
+  // The assistant needs the session's access token. A sign-in with a second factor or an external provider gets
+  // none, and then it isn't shown at all. Checked again on every sign-in; a stale answer is dropped.
+  const hasAccessToken = ref(false);
+  let tokenCheck = 0;
+  watch(
+    isAuthenticated,
+    async (signedIn) => {
+      const current = ++tokenCheck;
+      const token = signedIn ? await getAccessToken() : null;
+      if (current === tokenCheck) hasAccessToken.value = !!token;
+    },
+    { immediate: true },
+  );
   const isAvailable = computed(() => isAuthenticated.value && hasAccessToken.value);
   const { openBlade } = useBlade();
   const { blades, activeBlade } = useBladeStack();

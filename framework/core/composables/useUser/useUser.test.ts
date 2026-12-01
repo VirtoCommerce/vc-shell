@@ -44,7 +44,7 @@ vi.mock("@core/api/platform", () => ({
 }));
 
 // Import after mocks are registered
-import { _createInternalUserLogic, isAuthenticationFailure } from "./index";
+import { _createInternalUserLogic, isAuthenticationFailure, useUser } from "./index";
 
 // Use a single store reference accessible across tests for localStorage mock
 let localStorageStore: Record<string, string> = {};
@@ -386,5 +386,67 @@ describe("getAccessToken() - token of another session", () => {
 
     expect(JSON.parse(localStorageStore["vc_auth_data"]).userName).toBe("seller@vc.com");
     vi.unstubAllGlobals();
+  });
+});
+
+// ── hasAccessToken ─────────────────────────────────────────────────────────────
+
+describe("hasAccessToken", () => {
+  const stored = (token: string, userName?: string) =>
+    JSON.stringify({ access_token: token, token, refresh_token: null, expires_at: null, userName });
+
+  it("is true right away when a token is stored, without a request", () => {
+    localStorageStore["vc_auth_data"] = stored("t", "user-a");
+    const fetchSpy = vi.fn();
+    vi.stubGlobal("fetch", fetchSpy);
+
+    expect(_createInternalUserLogic().hasAccessToken.value).toBe(true);
+    expect(fetchSpy).not.toHaveBeenCalled();
+    vi.unstubAllGlobals();
+  });
+
+  it("is false without a stored token", () => {
+    expect(_createInternalUserLogic().hasAccessToken.value).toBe(false);
+  });
+
+  it("turns false when a sign-in clears the previous session's token", async () => {
+    localStorageStore["vc_auth_data"] = stored("old", "user-a");
+    mockLogin.mockResolvedValueOnce({ succeeded: false, requiresTwoFactor: true });
+    const logic = _createInternalUserLogic();
+
+    await logic.signIn("u", "p");
+
+    expect(logic.hasAccessToken.value).toBe(false);
+  });
+
+  it("is false for a token stored for another user", async () => {
+    localStorageStore["vc_auth_data"] = stored("a-token", "user-a");
+    mockGetCurrentUser.mockResolvedValueOnce({ userName: "user-b" });
+    const logic = _createInternalUserLogic();
+
+    await logic.loadUser();
+
+    expect(logic.hasAccessToken.value).toBe(false);
+  });
+
+  it("turns false on sign-out", async () => {
+    localStorageStore["vc_auth_data"] = stored("t", "user-a");
+    const logic = _createInternalUserLogic();
+
+    await logic.signOut();
+
+    expect(logic.hasAccessToken.value).toBe(false);
+  });
+
+  it("is part of useUser()", () => {
+    // mounting needs performance.now(); beforeEach stubs performance with mark() only
+    vi.stubGlobal("performance", { mark: mockPerformanceMark, now: () => Date.now() });
+    const Comp = defineComponent({
+      setup() {
+        expect(useUser().hasAccessToken.value).toBe(false);
+        return () => h("div");
+      },
+    });
+    mount(Comp).unmount();
   });
 });

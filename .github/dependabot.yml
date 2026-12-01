@@ -1,0 +1,25 @@
+# Dependabot: security updates open as soon as a fix is published (repository setting "Dependabot security
+# updates"); version updates come weekly, minor and patch grouped into one PR. Majors only as security fixes.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: "/"
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    # Conventional titles for pr-title.yml: runtime dependencies "fix(deps): ...", dev ones "chore(deps-dev): ..."
+    commit-message:
+      prefix: fix
+      prefix-development: chore
+      include: scope
+    groups:
+      security:
+        applies-to: security-updates
+        patterns: ["*"]
+      minor-and-patch:
+        applies-to: version-updates
+        update-types: [minor, patch]
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]

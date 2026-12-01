@@ -1,0 +1,77 @@
+# Runs the release audit gate (`yarn check:audit`) every night on main, so a new advisory on a dependency that is
+# already in the tree shows up before a release fails on it. Dependency review on PRs checks only the lockfile
+# diff and can't see those.
+#
+# While the audit fails, one issue stays open and its body shows the latest report (edited, not commented, so it
+# notifies once). The first clean run closes it. Nothing here blocks a merge.
+
+name: Nightly dependency audit
+
+on:
+  schedule:
+    - cron: "0 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: nightly-audit
+  cancel-in-progress: false
+
+env:
+  ISSUE_TITLE: "Nightly dependency audit: high or critical advisories in published packages"
+
+jobs:
+  audit:
+    name: Audit published packages
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup
+        uses: ./.github/actions/setup
+
+      - name: Audit runtime dependencies
+        id: audit
+        run: |
+          set -o pipefail
+          yarn check:audit 2>&1 | tee audit.log
+
+      - name: Open or update the audit issue
+        if: failure() && steps.audit.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          {
+            echo "\`yarn check:audit\` found high or critical advisories in the runtime dependencies of the published packages. A release fails until they are fixed."
+            echo
+            echo "Latest run: $RUN_URL"
+            echo
+            echo '```'
+            tail -c 60000 audit.log
+            echo '```'
+          } > issue.md
+          number=$(gh issue list --state open --limit 100 --json number,title \
+            --jq "map(select(.title == env.ISSUE_TITLE)) | .[0].number // empty")
+          if [ -n "$number" ]; then
+            gh issue edit "$number" --body-file issue.md
+          else
+            gh issue create --title "$ISSUE_TITLE" --body-file issue.md
+          fi
+
+      - name: Close the audit issue
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          number=$(gh issue list --state open --limit 100 --json number,title \
+            --jq "map(select(.title == env.ISSUE_TITLE)) | .[0].number // empty")
+          if [ -n "$number" ]; then
+            gh issue close "$number" --comment "The audit is clean again: $RUN_URL"
+          fi

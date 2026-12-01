@@ -561,6 +561,30 @@
       "INVALID_CREDENTIALS": "Brukernavnet eller passordet er feil.",
       "AUTH_WITH_CODE": "Autentiseringsfeil (kode: {code}).",
       "AUTH_GENERIC": "Autentiseringsfeil: {detail}"
+    },
+    "MFA": {
+      "TITLE": "Skriv inn påloggingskoden",
+      "SUBTITLE": "Vi har sendt en kode til {destination}.",
+      "SUBTITLE_NO_DESTINATION": "Vi har sendt en kode til e-postadressen din.",
+      "CODE": "Kode",
+      "CODE_PLACEHOLDER": "Skriv inn den 6-sifrede koden",
+      "RESEND": "Send koden på nytt",
+      "RESEND_COUNTDOWN": "Send koden på nytt om {seconds} s",
+      "BACK": "Tilbake til pålogging",
+      "CODE_RESENT": "Koden er sendt på nytt.",
+      "REMEMBER_ME_IGNORED": "«Husk meg» gjelder ikke når du logger på med en kode.",
+      "ERRORS": {
+        "INVALID_CODE": "Koden er ugyldig. Kontroller den og prøv igjen.",
+        "INVALID_TWO_FACTOR_TOKEN": "Påloggingsøkten er utløpt. Logg på igjen.",
+        "CODE_ATTEMPTS_EXCEEDED": "For mange feil koder. Vent noen minutter og logg på igjen.",
+        "LOCKED_OUT": "Kontoen din er låst. Kontakt administratoren.",
+        "TEMPORARY_LOCKED_OUT": "Kontoen din er midlertidig låst. Prøv igjen senere.",
+        "SIGN_IN_NOT_ALLOWED": "Du kan ikke logge på med denne kontoen.",
+        "LOCKOUT_DISABLED": "Denne kontoen kan ikke logge på med en kode. Kontakt administratoren.",
+        "PROVIDER_NOT_AVAILABLE": "Vi kan ikke sende en påloggingskode til denne kontoen. Kontakt administratoren.",
+        "UNAVAILABLE": "Et ekstra påloggingstrinn kreves, men det er ikke tilgjengelig. Kontakt administratoren.",
+        "REQUEST_FAILED": "Kunne ikke nå serveren. Kontroller tilkoblingen og prøv igjen."
+      }
     }
   },
   "FORGOT_PASSWORD": {

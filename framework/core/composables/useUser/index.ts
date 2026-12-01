@@ -49,6 +49,8 @@ export interface IUserInternalAPI {
   getAccessToken: () => Promise<string | null>;
   isAuthenticated: ComputedRef<boolean>;
   authState: ComputedRef<AuthState>;
+  /** @internal Whether the session holds an access token. None after a sign-in with a second factor. */
+  hasAccessToken: ComputedRef<boolean>;
 }
 
 export interface UseUserReturn {
@@ -162,7 +164,9 @@ async function fetchToken(params: Record<string, string>): Promise<TokenData | n
 export function _createInternalUserLogic(): IUserInternalAPI {
   const loading: Ref<boolean> = ref(false);
   const user: Ref<UserDetail | undefined> = ref();
-  const authData: Ref<TokenData | null> = ref(null);
+  // read now, so hasAccessToken is right on the first render after a reload
+  const authData: Ref<TokenData | null> = ref(readAuthData());
+  const hasAccessToken = computed(() => !!(authData.value?.access_token ?? authData.value?.token));
 
   const { storage: externalSignInStorage, signOut: externalSignOut } = useExternalProvider();
 
@@ -221,6 +225,9 @@ export function _createInternalUserLogic(): IUserInternalAPI {
       // A fresh sign-in starts a clean session: clear any prior expired flag so
       // real data-load errors surface again after re-authentication.
       resetSessionExpired();
+      // a token left by an earlier session must not outlive it: a sign-in with a second factor gets none
+      clearAuthData();
+      authData.value = null;
 
       // First do the standard login to set cookies/session
       const result = await securityClient.login({ userName: username, password, rememberMe } as LoginRequest);
@@ -453,6 +460,7 @@ export function _createInternalUserLogic(): IUserInternalAPI {
     changeUserPassword,
     getLoginType,
     getAccessToken,
+    hasAccessToken,
   };
 }
 

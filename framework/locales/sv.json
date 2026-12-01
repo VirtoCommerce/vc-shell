@@ -561,6 +561,30 @@
       "INVALID_CREDENTIALS": "Inloggningsnamnet eller lösenordet är felaktigt.",
       "AUTH_WITH_CODE": "Autentiseringsfel (kod: {code}).",
       "AUTH_GENERIC": "Autentiseringsfel: {detail}"
+    },
+    "MFA": {
+      "TITLE": "Ange inloggningskoden",
+      "SUBTITLE": "Vi har skickat en kod till {destination}.",
+      "SUBTITLE_NO_DESTINATION": "Vi har skickat en kod till din e-post.",
+      "CODE": "Kod",
+      "CODE_PLACEHOLDER": "Ange den 6-siffriga koden",
+      "RESEND": "Skicka koden igen",
+      "RESEND_COUNTDOWN": "Skicka koden igen om {seconds} s",
+      "BACK": "Tillbaka till inloggningen",
+      "CODE_RESENT": "Koden har skickats igen.",
+      "REMEMBER_ME_IGNORED": "”Kom ihåg mig” gäller inte när du loggar in med en kod.",
+      "ERRORS": {
+        "INVALID_CODE": "Koden är ogiltig. Kontrollera den och försök igen.",
+        "INVALID_TWO_FACTOR_TOKEN": "Din inloggningssession har gått ut. Logga in igen.",
+        "CODE_ATTEMPTS_EXCEEDED": "För många felaktiga koder. Vänta några minuter och logga in igen.",
+        "LOCKED_OUT": "Ditt konto har låsts. Kontakta administratören.",
+        "TEMPORARY_LOCKED_OUT": "Ditt konto har låsts tillfälligt. Försök igen senare.",
+        "SIGN_IN_NOT_ALLOWED": "Du kan inte logga in med det här kontot.",
+        "LOCKOUT_DISABLED": "Det här kontot kan inte logga in med en kod. Kontakta administratören.",
+        "PROVIDER_NOT_AVAILABLE": "Vi kan inte skicka en inloggningskod till det här kontot. Kontakta administratören.",
+        "UNAVAILABLE": "Ett andra inloggningssteg krävs, men det är inte tillgängligt. Kontakta administratören.",
+        "REQUEST_FAILED": "Det gick inte att nå servern. Kontrollera anslutningen och försök igen."
+      }
     }
   },
   "FORGOT_PASSWORD": {

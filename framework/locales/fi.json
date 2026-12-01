@@ -561,6 +561,30 @@
       "INVALID_CREDENTIALS": "Käyttäjätunnus tai salasana on väärä.",
       "AUTH_WITH_CODE": "Todennusvirhe (koodi: {code}).",
       "AUTH_GENERIC": "Todennusvirhe: {detail}"
+    },
+    "MFA": {
+      "TITLE": "Syötä kirjautumiskoodi",
+      "SUBTITLE": "Lähetimme koodin osoitteeseen {destination}.",
+      "SUBTITLE_NO_DESTINATION": "Lähetimme koodin sähköpostiisi.",
+      "CODE": "Koodi",
+      "CODE_PLACEHOLDER": "Syötä 6-numeroinen koodi",
+      "RESEND": "Lähetä koodi uudelleen",
+      "RESEND_COUNTDOWN": "Lähetä koodi uudelleen {seconds} s kuluttua",
+      "BACK": "Takaisin kirjautumiseen",
+      "CODE_RESENT": "Koodi lähetetty uudelleen.",
+      "REMEMBER_ME_IGNORED": "”Muista minut” ei ole käytössä, kun kirjaudut koodilla.",
+      "ERRORS": {
+        "INVALID_CODE": "Koodi ei kelpaa. Tarkista se ja yritä uudelleen.",
+        "INVALID_TWO_FACTOR_TOKEN": "Kirjautumisistuntosi on vanhentunut. Kirjaudu uudelleen.",
+        "CODE_ATTEMPTS_EXCEEDED": "Liian monta virheellistä koodia. Odota muutama minuutti ja kirjaudu uudelleen.",
+        "LOCKED_OUT": "Tilisi on lukittu. Ota yhteyttä järjestelmänvalvojaan.",
+        "TEMPORARY_LOCKED_OUT": "Tilisi on lukittu tilapäisesti. Yritä myöhemmin uudelleen.",
+        "SIGN_IN_NOT_ALLOWED": "Et voi kirjautua tällä tilillä.",
+        "LOCKOUT_DISABLED": "Tällä tilillä ei voi kirjautua koodilla. Ota yhteyttä järjestelmänvalvojaan.",
+        "PROVIDER_NOT_AVAILABLE": "Tälle tilille ei voi lähettää kirjautumiskoodia. Ota yhteyttä järjestelmänvalvojaan.",
+        "UNAVAILABLE": "Toinen kirjautumisvaihe vaaditaan, mutta se ei ole käytettävissä. Ota yhteyttä järjestelmänvalvojaan.",
+        "REQUEST_FAILED": "Palvelimeen ei saatu yhteyttä. Tarkista yhteys ja yritä uudelleen."
+      }
     }
   },
   "FORGOT_PASSWORD": {

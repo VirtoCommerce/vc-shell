@@ -561,6 +561,30 @@
       "INVALID_CREDENTIALS": "Il nome utente o la password non sono corretti.",
       "AUTH_WITH_CODE": "Errore di autenticazione (codice: {code}).",
       "AUTH_GENERIC": "Errore di autenticazione: {detail}"
+    },
+    "MFA": {
+      "TITLE": "Inserisci il codice di accesso",
+      "SUBTITLE": "Abbiamo inviato un codice a {destination}.",
+      "SUBTITLE_NO_DESTINATION": "Abbiamo inviato un codice al tuo indirizzo email.",
+      "CODE": "Codice",
+      "CODE_PLACEHOLDER": "Inserisci il codice a 6 cifre",
+      "RESEND": "Invia di nuovo il codice",
+      "RESEND_COUNTDOWN": "Invia di nuovo il codice tra {seconds} s",
+      "BACK": "Torna all'accesso",
+      "CODE_RESENT": "Codice inviato di nuovo.",
+      "REMEMBER_ME_IGNORED": "«Ricordami» non si applica all’accesso con un codice.",
+      "ERRORS": {
+        "INVALID_CODE": "Il codice non è valido. Controllalo e riprova.",
+        "INVALID_TWO_FACTOR_TOKEN": "La sessione di accesso è scaduta. Accedi di nuovo.",
+        "CODE_ATTEMPTS_EXCEEDED": "Troppi codici errati. Attendi qualche minuto e accedi di nuovo.",
+        "LOCKED_OUT": "Il tuo account è stato bloccato. Contatta l'amministratore.",
+        "TEMPORARY_LOCKED_OUT": "Il tuo account è stato bloccato temporaneamente. Riprova più tardi.",
+        "SIGN_IN_NOT_ALLOWED": "Non puoi accedere con questo account.",
+        "LOCKOUT_DISABLED": "Questo account non può accedere con un codice. Contatta l'amministratore.",
+        "PROVIDER_NOT_AVAILABLE": "Impossibile inviare un codice di accesso a questo account. Contatta l'amministratore.",
+        "UNAVAILABLE": "È richiesto un secondo passaggio di accesso, ma non è disponibile. Contatta l’amministratore.",
+        "REQUEST_FAILED": "Impossibile raggiungere il server. Controlla la connessione e riprova."
+      }
     }
   },
   "FORGOT_PASSWORD": {

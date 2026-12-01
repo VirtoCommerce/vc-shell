@@ -561,6 +561,30 @@
       "INVALID_CREDENTIALS": "שם המשתמש או הסיסמה שגויים.",
       "AUTH_WITH_CODE": "שגיאת אימות (קוד: {code}).",
       "AUTH_GENERIC": "שגיאת אימות: {detail}"
+    },
+    "MFA": {
+      "TITLE": "הזינו את קוד הכניסה",
+      "SUBTITLE": "שלחנו קוד אל {destination}.",
+      "SUBTITLE_NO_DESTINATION": "שלחנו קוד לכתובת הדוא״ל שלכם.",
+      "CODE": "קוד",
+      "CODE_PLACEHOLDER": "הזינו את הקוד בן 6 הספרות",
+      "RESEND": "שליחת הקוד מחדש",
+      "RESEND_COUNTDOWN": "שליחת הקוד מחדש בעוד {seconds} שנ׳",
+      "BACK": "חזרה לכניסה",
+      "CODE_RESENT": "הקוד נשלח שוב.",
+      "REMEMBER_ME_IGNORED": "האפשרות „לזכור אותי” לא חלה בכניסה עם קוד.",
+      "ERRORS": {
+        "INVALID_CODE": "הקוד שגוי. בדקו אותו ונסו שוב.",
+        "INVALID_TWO_FACTOR_TOKEN": "תוקף הכניסה פג. היכנסו שוב.",
+        "CODE_ATTEMPTS_EXCEEDED": "יותר מדי קודים שגויים. המתינו כמה דקות והיכנסו שוב.",
+        "LOCKED_OUT": "החשבון שלכם ננעל. פנו למנהל המערכת.",
+        "TEMPORARY_LOCKED_OUT": "החשבון שלכם ננעל זמנית. נסו שוב מאוחר יותר.",
+        "SIGN_IN_NOT_ALLOWED": "לא ניתן להיכנס עם חשבון זה.",
+        "LOCKOUT_DISABLED": "חשבון זה אינו יכול להיכנס עם קוד. פנו למנהל המערכת.",
+        "PROVIDER_NOT_AVAILABLE": "איננו יכולים לשלוח קוד כניסה לחשבון זה. פנו למנהל המערכת.",
+        "UNAVAILABLE": "נדרש שלב כניסה נוסף, אך הוא אינו זמין. פנו למנהל המערכת.",
+        "REQUEST_FAILED": "לא ניתן להתחבר לשרת. בדקו את החיבור ונסו שוב."
+      }
     }
   },
   "FORGOT_PASSWORD": {

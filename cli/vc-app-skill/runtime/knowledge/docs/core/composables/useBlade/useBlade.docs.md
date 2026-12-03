@@ -122,13 +122,13 @@ These are reactive `ComputedRef` values that reflect the current blade's state. 
 
 #### Action Methods (blade context required)
 
-| Method          | Signature                                     | Description                                                                                                                      |
-| --------------- | --------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| `closeSelf`     | `() => Promise<boolean>`                      | Close the current blade. Returns `true` if a guard prevented closure. Respects `onBeforeClose` guards.                           |
-| `closeChildren` | `(action: () => unknown) => Promise<boolean>` | Close all child blades, then run the action. The action is skipped when the user keeps a child open; resolves `true` when it ran |
-| `closeChildren` | `() => Promise<void>`                         | Close all child blades. Rejects with `BladeCloseCancelledError` if the user keeps one open (safety net for existing code)        |
-| `replaceWith`   | `(event: BladeOpenEvent) => Promise<void>`    | Replace the current blade with a different one in the same position (destroys the old blade)                                     |
-| `coverWith`     | `(event: BladeOpenEvent) => Promise<void>`    | Cover the current blade — hides it and opens a new blade on top. Closing the new blade reveals the hidden one.                   |
+| Method          | Signature                                             | Description                                                                                                                                                                 |
+| --------------- | ----------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `closeSelf`     | `(options?: { force?: boolean }) => Promise<boolean>` | Close the current blade. Returns `true` if a guard prevented closure. Respects `onBeforeClose` guards; `force: true` skips this blade's own guard (child blades still ask). |
+| `closeChildren` | `(action: () => unknown) => Promise<boolean>`         | Close all child blades, then run the action. The action is skipped when the user keeps a child open; resolves `true` when it ran                                            |
+| `closeChildren` | `() => Promise<void>`                                 | Close all child blades. Rejects with `BladeCloseCancelledError` if the user keeps one open (safety net for existing code)                                                   |
+| `replaceWith`   | `(event: BladeOpenEvent) => Promise<void>`            | Replace the current blade with a different one in the same position (destroys the old blade)                                                                                |
+| `coverWith`     | `(event: BladeOpenEvent) => Promise<void>`            | Cover the current blade — hides it and opens a new blade on top. Closing the new blade reveals the hidden one.                                                              |
 
 #### Communication Methods (blade context required)
 
@@ -611,7 +611,8 @@ onMounted(async () => {
 async function onSave() {
   await saveProduct(product.value);
   await callParent("reload");
-  await closeSelf();
+  // Saved, so nothing to lose: close without the unsaved-changes question
+  await closeSelf({ force: true });
 }
 
 onBeforeClose(async () => {

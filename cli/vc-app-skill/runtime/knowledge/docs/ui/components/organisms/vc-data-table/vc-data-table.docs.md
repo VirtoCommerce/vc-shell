@@ -1750,9 +1750,9 @@ These props apply only with `searchBar`.
 
 ### Filters
 
-| Prop            | Type                   | Default | Description                                                      |
-| --------------- | ---------------------- | ------- | ---------------------------------------------------------------- |
-| `globalFilters` | `GlobalFilterConfig[]` | --      | Global filter panel configuration (bar fields with `searchBar`). |
+| Prop            | Type                                       | Default | Description                                                                                                                                                     |
+| --------------- | ------------------------------------------ | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `globalFilters` | `(GlobalFilterConfig \| SearchBarField)[]` | --      | Global filter panel configuration (bar fields with `searchBar`). Search-bar shapes (`{ toggle: true }`, `{ number: true }`, custom) work with `searchBar` only. |
 
 ### State Persistence
 
@@ -1826,10 +1826,10 @@ These props apply only with `searchBar`.
 
 ### Row Interaction Events
 
-| Event        | Payload                                            | Description           |
-| ------------ | -------------------------------------------------- | --------------------- |
-| `row-click`  | `{ data: T, index: number, originalEvent: Event }` | Row clicked.          |
-| `row-action` | `{ action: TableAction, item: T, index: number }`  | Row action triggered. |
+| Event        | Payload                                            | Description                                                                                                                                     |
+| ------------ | -------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `row-click`  | `{ data: T, index: number, originalEvent: Event }` | Row clicked. Not emitted for a click into an editable cell (`edit-mode="cell"`) or on a control inside a cell: a button, link, field or switch. |
+| `row-action` | `{ action: TableAction, item: T, index: number }`  | Row action triggered.                                                                                                                           |
 
 ### Reorder Events
 

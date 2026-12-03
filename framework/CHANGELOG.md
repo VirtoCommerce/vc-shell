@@ -1,5 +1,17 @@
 # Changelog
 
+# [2.17.0](https://github.com/VirtoCommerce/vc-shell/compare/v2.16.0...v2.17.0) (2026-12-03)
+
+### Features
+
+- **framework:** force close for blades, typed toggle filters, extension entries without a component and static props for external widgets (VCST-7194) (#441) ([1cfeb77](https://github.com/VirtoCommerce/vc-shell/commit/1cfeb7761bb06b790f762dcfa03ce63c806d95b5)), closes [#441](https://github.com/VirtoCommerce/vc-shell/issues/441)
+
+### Bug Fixes
+
+- **deps:** bump the security group across 1 directory with 2 updates (#436) ([6b948b6](https://github.com/VirtoCommerce/vc-shell/commit/6b948b6413ce1e78fac16c6ef28630da11b8d0e8)), closes [#436](https://github.com/VirtoCommerce/vc-shell/issues/436) [#4482](https://github.com/VirtoCommerce/vc-shell/issues/4482) [#4461](https://github.com/VirtoCommerce/vc-shell/issues/4461) [#4467](https://github.com/VirtoCommerce/vc-shell/issues/4467) [#4477](https://github.com/VirtoCommerce/vc-shell/issues/4477) [#4361](https://github.com/VirtoCommerce/vc-shell/issues/4361) [nodejs/node#49182](https://github.com/nodejs/node/issues/49182) [#4357](https://github.com/VirtoCommerce/vc-shell/issues/4357) [#4358](https://github.com/VirtoCommerce/vc-shell/issues/4358) [#4176](https://github.com/VirtoCommerce/vc-shell/issues/4176) [#4359](https://github.com/VirtoCommerce/vc-shell/issues/4359) [#4482](https://github.com/VirtoCommerce/vc-shell/issues/4482) [#4471](https://github.com/VirtoCommerce/vc-shell/issues/4471) [#4462](https://github.com/VirtoCommerce/vc-shell/issues/4462) [#4461](https://github.com/VirtoCommerce/vc-shell/issues/4461) [#4467](https://github.com/VirtoCommerce/vc-shell/issues/4467) [#346](https://github.com/VirtoCommerce/vc-shell/issues/346) [#316](https://github.com/VirtoCommerce/vc-shell/issues/316) [#346](https://github.com/VirtoCommerce/vc-shell/issues/346) [#316](https://github.com/VirtoCommerce/vc-shell/issues/316) [#316](https://github.com/VirtoCommerce/vc-shell/issues/316)
+- **framework:** keep clicks in a cell and on the mobile toolbar to what was clicked (#442) ([0bac879](https://github.com/VirtoCommerce/vc-shell/commit/0bac87933f26fd60012e27cac93f59af2ba4c900)), closes [#442](https://github.com/VirtoCommerce/vc-shell/issues/442)
+- **vc-data-table:** keep VcStatus in a cell as wide as its text (#440) ([e195eae](https://github.com/VirtoCommerce/vc-shell/commit/e195eae22f9acf5c0ca6fd3525047e69b8ab6964)), closes [#440](https://github.com/VirtoCommerce/vc-shell/issues/440) [#422](https://github.com/VirtoCommerce/vc-shell/issues/422)
+
 # [2.16.0](https://github.com/VirtoCommerce/vc-shell/compare/v2.15.0...v2.16.0) (2026-12-01)
 
 ### Features

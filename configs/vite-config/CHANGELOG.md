@@ -1,5 +1,11 @@
 # Changelog
 
+# [2.17.0](https://github.com/VirtoCommerce/vc-shell/compare/v2.16.0...v2.17.0) (2026-12-03)
+
+### Bug Fixes
+
+- **deps:** fix the tar, ws and http-proxy-middleware advisories (#439) ([2360c63](https://github.com/VirtoCommerce/vc-shell/commit/2360c6363895d14a34e3a583a51183ee257c9443)), closes [#439](https://github.com/VirtoCommerce/vc-shell/issues/439) [#438](https://github.com/VirtoCommerce/vc-shell/issues/438) [#438](https://github.com/VirtoCommerce/vc-shell/issues/438)
+
 # [2.16.0](https://github.com/VirtoCommerce/vc-shell/compare/v2.15.0...v2.16.0) (2026-12-01)
 
 **Note:** Version bump only for package @vc-shell/config-generator

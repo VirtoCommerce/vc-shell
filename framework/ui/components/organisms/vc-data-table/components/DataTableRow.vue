@@ -260,11 +260,28 @@ const emit = defineEmits<{
 
 // Event handlers
 
+// A click on a selection control, or on a control inside a cell (button, link, field, switch),
+// is not a click on the row.
+const NOT_A_ROW_CLICK =
+  ".vc-data-table__selection-cell, .vc-table-composition__checkbox, .vc-radio-button, " +
+  "button, a[href], input, select, textarea, label, [role='button'], [role='link'], [role='switch'], " +
+  "[role='checkbox'], [role='menuitem'], [contenteditable='true']";
+
+const ancestors = (el: Element | null): Element[] => {
+  const list: Element[] = [];
+  for (let node = el; node; node = node.parentElement) list.push(node);
+  return list;
+};
+
 const handleRowClick = (event: MouseEvent) => {
-  // Skip row-click if click originated from a selection control (checkbox/radio)
-  const target = event.target as HTMLElement;
-  if (target?.closest(".vc-data-table__selection-cell, .vc-table-composition__checkbox, .vc-radio-button")) {
-    return;
+  const row = event.currentTarget as Element | null;
+  // From the event path: the clicked element may already be re-rendered away by the time the row hears it
+  const path = event.composedPath?.() ?? [];
+  const nodes: EventTarget[] = path.length ? path : ancestors(event.target as Element | null);
+  for (const node of nodes) {
+    if (node === row) break;
+    // the built-in link cell has no action of its own: a click on it still opens the row
+    if (node instanceof Element && node.matches(NOT_A_ROW_CLICK) && !node.matches(".vc-table-cell-link")) return;
   }
   emit("click", event);
 };

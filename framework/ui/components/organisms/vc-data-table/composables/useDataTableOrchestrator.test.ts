@@ -399,6 +399,30 @@ describe("useDataTableOrchestrator", () => {
       }
     });
 
+    it("does not report a row click when the clicked text was already swapped for the editor", () => {
+      // In a browser the cell's click handler starts the edit, Vue re-renders before the row's
+      // handler runs, and the clicked element leaves the document; only the event path still
+      // holds the cell.
+      const options = cellEditOptions();
+      options.visibleColumns = computed(() => [editableCol]);
+      const { result, app } = withSetup(() => useDataTableOrchestrator<TestItem>(options));
+      const [a] = options.props.items as TestItem[];
+      const cell = document.createElement("td");
+      cell.setAttribute("data-column-id", "key");
+      const detached = document.createElement("span");
+      const event = new MouseEvent("click");
+      Object.defineProperty(event, "target", { value: detached });
+      Object.defineProperty(event, "composedPath", { value: () => [detached, cell] });
+
+      try {
+        result.handleCellClick(a, "key", 0, editableCol);
+        result.handleRowClick(a, 0, event);
+        expect(emitted(options, "row-click")).toHaveLength(0);
+      } finally {
+        app.unmount();
+      }
+    });
+
     it("ignores a second complete or cancel for a cell that is already closed", () => {
       const options = cellEditOptions();
       const { result, app } = withSetup(() => useDataTableOrchestrator<TestItem>(options));

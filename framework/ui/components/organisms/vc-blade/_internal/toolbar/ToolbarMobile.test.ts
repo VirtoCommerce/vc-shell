@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import { computed, nextTick, ref } from "vue";
 import { mount } from "@vue/test-utils";
 import type { IBladeToolbar } from "@core/types";
 import ToolbarMobile from "./ToolbarMobile.vue";
@@ -51,6 +52,24 @@ describe("ToolbarMobile", () => {
   it("shows more button when multiple items", () => {
     const wrapper = mountToolbar([createToolbarItem({ id: "1" }), createToolbarItem({ id: "2", title: "Delete" })]);
     expect(wrapper.find(".vc-blade-toolbar-mobile__pill-more").exists()).toBe(true);
+  });
+
+  it("disables the primary pill action when its item is disabled", async () => {
+    const handler = vi.fn();
+    const disabled = ref(true);
+    const wrapper = mountToolbar([
+      createToolbarItem({ clickHandler: handler, disabled: computed(() => disabled.value) }),
+    ]);
+    const action = wrapper.find(".vc-blade-toolbar-mobile__pill-action");
+    expect(action.attributes("disabled")).toBeDefined();
+    (action.element as HTMLButtonElement).dispatchEvent(new MouseEvent("click"));
+    expect(handler).not.toHaveBeenCalled();
+
+    disabled.value = false;
+    await nextTick();
+    expect(action.attributes("disabled")).toBeUndefined();
+    await action.trigger("click");
+    expect(handler).toHaveBeenCalledTimes(1);
   });
 
   it("calls clickHandler on primary pill action click", async () => {

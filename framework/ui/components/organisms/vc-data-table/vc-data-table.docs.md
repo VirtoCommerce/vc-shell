@@ -1750,9 +1750,9 @@ These props apply only with `searchBar`.
 
 ### Filters
 
-| Prop            | Type                   | Default | Description                                                      |
-| --------------- | ---------------------- | ------- | ---------------------------------------------------------------- |
-| `globalFilters` | `GlobalFilterConfig[]` | --      | Global filter panel configuration (bar fields with `searchBar`). |
+| Prop            | Type                                       | Default | Description                                                                                                                                                     |
+| --------------- | ------------------------------------------ | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `globalFilters` | `(GlobalFilterConfig \| SearchBarField)[]` | --      | Global filter panel configuration (bar fields with `searchBar`). Search-bar shapes (`{ toggle: true }`, `{ number: true }`, custom) work with `searchBar` only. |
 
 ### State Persistence
 

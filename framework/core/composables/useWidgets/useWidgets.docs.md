@@ -130,6 +130,17 @@ registerExternalWidget({
 });
 ```
 
+Static props for the widget component go in `props`; there is no need to wrap the component to pass them:
+
+```typescript
+registerExternalWidget({
+  id: "price-history",
+  targetBlades: ["ProductDetails"],
+  component: markRaw(PriceHistoryWidget),
+  props: { group: "retail" },
+});
+```
+
 A headless widget registered by blade name has no component to inject from, so its `onClick` and a function `disabled` receive `(blade, ctx)` too:
 
 ```typescript

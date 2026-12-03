@@ -55,6 +55,8 @@ const toolbar = ref<IBladeToolbar[]>([
 | `closeConfirmMessage` | `MaybeRefOrGetter<string>`        | —        | Custom unsaved changes message    |
 | `onRevert`            | `() => void \| Promise<void>`     | —        | Custom revert handler             |
 
+To close the blade after a delete (or any change that makes the edits moot) without the unsaved-changes question, call `useBlade().closeSelf({ force: true })` instead of `setBaseline()` followed by `closeSelf()`.
+
 ### Returns
 
 | Property        | Type                          | Description                                                                                                               |

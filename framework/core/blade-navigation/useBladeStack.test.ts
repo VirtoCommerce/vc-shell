@@ -311,6 +311,42 @@ describe("createBladeStack", () => {
       expect(stack.blades.value).toHaveLength(1);
     });
 
+    it("force closes without asking the blade's own guard", async () => {
+      const childId = stack.blades.value[1].id;
+      const guard = vi.fn(async () => true); // dirty: would prevent close
+
+      stack.registerBeforeClose(childId, guard);
+
+      const prevented = await stack.closeBlade(childId, { force: true });
+      expect(prevented).toBe(false);
+      expect(guard).not.toHaveBeenCalled();
+      expect(stack.blades.value).toHaveLength(1);
+    });
+
+    it("asks the guard when force is not set", async () => {
+      const childId = stack.blades.value[1].id;
+      const guard = vi.fn(async () => true);
+
+      stack.registerBeforeClose(childId, guard);
+
+      const prevented = await stack.closeBlade(childId, {});
+      expect(prevented).toBe(true);
+      expect(guard).toHaveBeenCalledOnce();
+      expect(stack.blades.value).toHaveLength(2);
+    });
+
+    it("force still asks the guards of child blades", async () => {
+      const parentId = stack.blades.value[1].id;
+      await stack.openBlade({ name: "ProductDetails", param: "p1", parentId });
+      const childGuard = vi.fn(async () => true);
+      stack.registerBeforeClose(stack.blades.value[2].id, childGuard);
+
+      const prevented = await stack.closeBlade(parentId, { force: true });
+      expect(prevented).toBe(true);
+      expect(childGuard).toHaveBeenCalledOnce();
+      expect(stack.blades.value).toHaveLength(3);
+    });
+
     it("calls onClose callback", async () => {
       const onClose = vi.fn();
 

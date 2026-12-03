@@ -73,7 +73,7 @@
     <!-- Global Filters Panel (separate, teleported to body) -->
     <GlobalFiltersPanel
       v-if="!searchBar && globalFilters?.length"
-      :filters="globalFilters"
+      :filters="panelFilters"
       :model-value="globalFilterValues"
       :show="showGlobalFiltersPanel"
       :anchor-ref="globalFiltersButtonEl"
@@ -502,6 +502,7 @@ import type {
   SearchBarSlotProps,
   SearchBarNotFoundSlotProps,
   SearchBarAppliedField,
+  GlobalFilterConfig,
 } from "@ui/components/organisms/vc-data-table/types";
 import { vLoading } from "@core/directives";
 import type { VirtualElement } from "@floating-ui/vue";
@@ -1168,6 +1169,8 @@ const handleRowMouseLeave = () => {};
 const showGlobalFiltersPanel = ref(false);
 const globalFilterValues = ref<Record<string, unknown>>({});
 const globalFiltersButtonRef = ref<InstanceType<typeof GlobalFiltersButton> | null>(null);
+// The panel has controls for column-filter shapes only; a search-bar shape (toggle, number, custom) shows its label alone
+const panelFilters = computed(() => (props.globalFilters ?? []) as GlobalFilterConfig[]);
 
 // floating-ui VirtualElement so the anchor resolves lazily on every position update.
 // `$el` is not reactive: when VcButton's `v-if="!bladeLoading"` swaps the DOM root,

@@ -62,6 +62,7 @@ function registerExternalWidgets() {
         {
           id: externalWidget.id,
           component: externalWidget.component,
+          props: externalWidget.props,
           isVisible: externalWidget.isVisible,
           title: externalWidget.title,
         },

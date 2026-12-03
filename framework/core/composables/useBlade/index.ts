@@ -27,7 +27,12 @@ export interface UseBladeReturn<TOptions = Record<string, unknown>> {
   // Navigation — works everywhere
   openBlade(event: BladeOpenEvent & { isWorkspace?: boolean }): Promise<void>;
   // Actions — runtime error outside blade context
-  closeSelf(): Promise<boolean>;
+  /**
+   * Closes this blade. Resolves to true when a guard kept it open. With `force: true` the
+   * blade's own before-close guard is skipped (no unsaved-changes question), for example
+   * right after a save or delete; child blades still ask.
+   */
+  closeSelf(options?: { force?: boolean }): Promise<boolean>;
   /**
    * Closes the child blades, then runs the action. If the user keeps a child open (unsaved
    * changes), the action does not run. Ask for confirmation inside the action, so the
@@ -196,9 +201,9 @@ export function useBlade<TOptions = Record<string, unknown>>(): UseBladeReturn<T
 
   // ── Actions ──────────────────────────────────────────────────────────────
 
-  async function closeSelf(): Promise<boolean> {
+  async function closeSelf(options?: { force?: boolean }): Promise<boolean> {
     if (!descriptor) requireContext("closeSelf()");
-    return bladeStack.closeBlade(descriptor!.value.id);
+    return bladeStack.closeBlade(descriptor!.value.id, options);
   }
 
   function closeChildren(action: () => unknown): Promise<boolean>;

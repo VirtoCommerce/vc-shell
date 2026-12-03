@@ -139,7 +139,13 @@ export type {
   FilterValue,
   GlobalFilterConfig,
 } from "@core/types/search-bar";
-import type { ColumnFilterConfig, FilterValue, GlobalFilterConfig, SearchBarView } from "@core/types/search-bar";
+import type {
+  ColumnFilterConfig,
+  FilterValue,
+  GlobalFilterConfig,
+  SearchBarField,
+  SearchBarView,
+} from "@core/types/search-bar";
 
 /**
  * VcColumn Props Interface — declarative column definition for VcDataTable.
@@ -492,8 +498,11 @@ export interface VcDataTableExtendedProps<T = any> extends VcDataTableProps<T> {
   infiniteScroll?: boolean;
   /** Distance in px from bottom to trigger load-more (default: 100) */
   infiniteScrollDistance?: number;
-  /** Global filter configurations shown in a separate panel (as chips and a Filters panel with `searchBar`) */
-  globalFilters?: GlobalFilterConfig[];
+  /**
+   * Global filter configurations shown in a separate panel (as chips and a Filters panel with `searchBar`).
+   * Search-bar shapes (`{ toggle: true }`, `{ number: true }`, custom) work with `searchBar` only.
+   */
+  globalFilters?: (GlobalFilterConfig | SearchBarField)[];
   /**
    * Show column visibility switcher in the toolbar.
    * - `true` / `'auto'` — declared VcColumns plus columns discovered from `items` keys

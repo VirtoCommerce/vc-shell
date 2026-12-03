@@ -1,6 +1,9 @@
 import type { Meta, StoryObj } from "@storybook/vue3-vite";
+import { expect, waitFor, within } from "storybook/test";
 import { defineComponent, h, ref } from "vue";
 import { VcDataTable, VcColumn, useCellRegistry } from "@ui/components/organisms/vc-data-table";
+import { VcStatus } from "@ui/components/atoms/vc-status";
+import { withDesktopView } from "../../../../../.storybook/decorators";
 
 const meta = {
   title: "Data Display/VcDataTable",
@@ -257,6 +260,56 @@ export const CellTypeHtml: Story = {
     </div>
   `,
   }),
+};
+
+/**
+ * Status Badge in a Body Slot
+ *
+ * `VcStatus` placed in a column's `#body` slot is as wide as its text. A status longer than the
+ * column is cut off with an ellipsis instead of growing the row.
+ */
+export const StatusInBodySlot: Story = {
+  decorators: [withDesktopView],
+  render: () => ({
+    components: { VcDataTable, VcColumn, VcStatus },
+    setup() {
+      const items = ref([
+        { id: 1, name: "Catalog", status: "Active", variant: "success" },
+        {
+          id: 2,
+          name: "Virtual catalog",
+          status: "Waiting for the nightly synchronization with the external system",
+          variant: "warning",
+        },
+      ]);
+
+      return { items };
+    },
+    template: `
+    <div style="height: 300px">
+      <VcDataTable :items="items">
+        <VcColumn id="name" field="name" title="Name" width="200px" />
+        <VcColumn id="status" field="status" title="Status" width="220px">
+          <template #body="{ data }">
+            <VcStatus :variant="data.variant">{{ data.status }}</VcStatus>
+          </template>
+        </VcColumn>
+      </VcDataTable>
+    </div>
+  `,
+  }),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const short = (await canvas.findByText("Active")).closest(".vc-status") as HTMLElement;
+    const long = canvas.getByText(/^Waiting for/).closest(".vc-status") as HTMLElement;
+    const cellWidth = (el: HTMLElement) => (el.closest(".vc-cell-renderer__body-slot") as HTMLElement).clientWidth;
+    // the short badge keeps its text width instead of filling the cell
+    await waitFor(() => expect(short.getBoundingClientRect().width).toBeLessThan(cellWidth(short) / 2));
+    // the long one stops at the cell edge and truncates
+    await expect(long.getBoundingClientRect().width).toBeLessThanOrEqual(cellWidth(long) + 1);
+    const text = [long, ...long.querySelectorAll<HTMLElement>("*")].find((el) => el.scrollWidth > el.clientWidth);
+    await expect(text).toBeDefined();
+  },
 };
 
 /**

@@ -208,8 +208,11 @@ export interface IBladeStack {
   openWorkspace(event: BladeOpenEvent): Promise<void>;
   /** Open a new blade as a child of the active blade */
   openBlade(event: BladeOpenEvent & { parentId?: string }): Promise<void>;
-  /** Close a blade by ID. Returns true if close was prevented by a guard. */
-  closeBlade(bladeId: string): Promise<boolean>;
+  /**
+   * Close a blade by ID. Returns true if close was prevented by a guard.
+   * `force` skips the blade's own before-close guard; its children's guards still run.
+   */
+  closeBlade(bladeId: string, options?: { force?: boolean }): Promise<boolean>;
   /** Replace the current active blade — destroys old, creates new at same position */
   replaceCurrentBlade(event: BladeOpenEvent & { parentId?: string }): Promise<void>;
   /** Cover the current blade — hides it and opens a new blade on top (closing reveals the hidden blade) */

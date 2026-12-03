@@ -3,8 +3,11 @@ import type { Component } from "vue";
 export interface ExtensionComponent {
   /** Unique identifier — used for replacement and removal */
   id: string;
-  /** Vue component to render */
-  component: Component;
+  /**
+   * Vue component to render. Omit it for an entry the host reads through `meta` only
+   * (for example a toolbar command); `<ExtensionPoint>` skips entries without one.
+   */
+  component?: Component;
   /** Props passed to the component via v-bind */
   props?: Record<string, unknown>;
   /** Sort order (lower = rendered first). Default: 0 */

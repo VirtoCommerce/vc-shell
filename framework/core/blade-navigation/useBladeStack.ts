@@ -95,11 +95,12 @@ export function createBladeStack(
 
   /**
    * Check guards for a list of blades (deepest first).
-   * Returns true if any guard prevented the close.
+   * Returns true if any guard prevented the close. `skipId` is a blade whose own guard is not asked.
    */
-  async function _checkGuards(bladesToClose: BladeDescriptor[]): Promise<boolean> {
+  async function _checkGuards(bladesToClose: BladeDescriptor[], skipId?: string): Promise<boolean> {
     // Reverse: check deepest blade first
     for (let i = bladesToClose.length - 1; i >= 0; i--) {
+      if (bladesToClose[i].id === skipId) continue;
       const guard = _beforeCloseGuards.get(bladesToClose[i].id);
       if (guard) {
         const prevented = await guard();
@@ -210,7 +211,7 @@ export function createBladeStack(
     return true;
   }
 
-  async function _closeBlade(bladeId: string): Promise<CloseOutcome> {
+  async function _closeBlade(bladeId: string, force = false): Promise<CloseOutcome> {
     const index = _blades.value.findIndex((b) => b.id === bladeId);
     if (index === -1) return "refused";
 
@@ -220,8 +221,8 @@ export function createBladeStack(
     // Everything from this blade onwards will be closed
     const bladesToClose = _blades.value.slice(index);
 
-    // Check guards (deepest first)
-    const prevented = await _checkGuards(bladesToClose);
+    // Check guards (deepest first); force skips this blade's own guard, children still ask
+    const prevented = await _checkGuards(bladesToClose, force ? bladeId : undefined);
     if (prevented) return "prevented";
 
     // Cleanup and fire onClose callbacks
@@ -371,8 +372,8 @@ export function createBladeStack(
     if (await _coverCurrentBlade(event)) _syncOpened("push");
   }
 
-  async function closeBlade(bladeId: string): Promise<boolean> {
-    const outcome = await _closeBlade(bladeId);
+  async function closeBlade(bladeId: string, options?: { force?: boolean }): Promise<boolean> {
+    const outcome = await _closeBlade(bladeId, options?.force);
     if (outcome === "closed") urlSink.replace();
     return outcome === "prevented";
   }

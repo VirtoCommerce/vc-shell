@@ -8,7 +8,7 @@
 
   <!-- Layout mode: wrapper with separator/gap -->
   <div
-    v-else-if="hasLayout && hasVisibleComponents"
+    v-else-if="hasLayout && renderedComponents.length"
     :class="wrapperClass"
     :style="wrapperStyle"
   >
@@ -18,7 +18,7 @@
     />
     <component
       :is="extension.component"
-      v-for="extension in visibleComponents"
+      v-for="extension in renderedComponents"
       :key="extension.id"
       v-bind="extension.props || {}"
     />
@@ -28,7 +28,7 @@
   <template v-else>
     <component
       :is="extension.component"
-      v-for="extension in visibleComponents"
+      v-for="extension in renderedComponents"
       :key="extension.id"
       v-bind="extension.props || {}"
     />
@@ -71,6 +71,9 @@ const visibleComponents = computed(() => {
 });
 
 const hasVisibleComponents = computed(() => visibleComponents.value.length > 0);
+
+// Entries without a component carry data for the host only (slot mode still gets them)
+const renderedComponents = computed(() => visibleComponents.value.filter((c) => c.component));
 
 const hasLayout = computed(() => props.separator || props.separatorClass || props.wrapperClass || props.gap);
 

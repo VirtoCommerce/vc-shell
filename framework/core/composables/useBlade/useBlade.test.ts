@@ -34,7 +34,15 @@ describe("useBlade() inside blade context", () => {
       descriptor: { id: "blade-x" },
     });
     await result.closeSelf();
-    expect(mockStack.closeBlade).toHaveBeenCalledWith("blade-x");
+    expect(mockStack.closeBlade).toHaveBeenCalledWith("blade-x", undefined);
+  });
+
+  it("closeSelf({ force: true }) passes force to bladeStack.closeBlade", async () => {
+    const { result, mockStack } = mountWithBladeContext(() => useBlade(), {
+      descriptor: { id: "blade-x" },
+    });
+    await result.closeSelf({ force: true });
+    expect(mockStack.closeBlade).toHaveBeenCalledWith("blade-x", { force: true });
   });
 
   it("closeChildren() calls bladeStack.closeChildren with own id", async () => {

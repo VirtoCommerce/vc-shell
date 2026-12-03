@@ -2,11 +2,12 @@
  * VcDataTable with `searchBar`: the VcSearchBar header. Real orchestrator, real header and real bar,
  * so the @filter payload (global + column merge) and the search timing are the shipped ones.
  */
-import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach, expectTypeOf } from "vitest";
 import { mount, type VueWrapper } from "@vue/test-utils";
 import { defineComponent, h, nextTick, onMounted, ref } from "vue";
 import VcDataTable from "./VcDataTable.vue";
-import type { GlobalFilterConfig } from "./types";
+import type { GlobalFilterConfig, VcDataTableExtendedProps } from "./types";
+import type { SearchBarField } from "@core/types/search-bar";
 import { registerExternalSearchFilters, unregisterExternalSearchFilters } from "@core/services/search-filters-service";
 import { BladeDescriptorKey } from "@core/blade-navigation/types";
 import {
@@ -221,10 +222,10 @@ describe("VcDataTable search bar header", () => {
   });
 
   it("a filter changed within the search pause keeps the typed text and searches it once", async () => {
-    const toggleFilters = [
+    const toggleFilters: VcDataTableExtendedProps["globalFilters"] = [
       ...globalFilters,
       { id: "overdue", label: "Overdue", filter: { toggle: true } },
-    ] as GlobalFilterConfig[];
+    ];
     const w = mountTable({ searchable: true, globalFilters: toggleFilters, searchDebounce: 300 });
     await w.find(".vc-search-bar__filters-main").trigger("click");
     const input = w.find(SEARCH);
@@ -539,5 +540,18 @@ describe("VcDataTable search bar header", () => {
   it("shows the empty state when nothing is set", () => {
     const w = mountTable({ searchable: true, globalFilters });
     expect(w.find(".mock-body").text()).toBe("COMPONENTS.ORGANISMS.VC_TABLE.EMPTY_TITLE");
+  });
+});
+
+describe("globalFilters prop type", () => {
+  it("accepts column-filter and search-bar shapes without a cast", () => {
+    const filters: VcDataTableExtendedProps["globalFilters"] = [
+      { id: "status", label: "Status", filter: { options: [{ value: "a", label: "A" }] } },
+      { id: "overdue", label: "Overdue", filter: { toggle: true } },
+      { id: "total", label: "Total", filter: { number: true, min: 0 } },
+    ];
+    expectTypeOf<GlobalFilterConfig[]>().toMatchTypeOf<NonNullable<VcDataTableExtendedProps["globalFilters"]>>();
+    expectTypeOf<SearchBarField[]>().toMatchTypeOf<NonNullable<VcDataTableExtendedProps["globalFilters"]>>();
+    expect(filters).toHaveLength(3);
   });
 });

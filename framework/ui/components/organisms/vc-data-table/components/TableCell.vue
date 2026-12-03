@@ -167,7 +167,6 @@ const contentStyle = computed(() => {
 
 .vc-table-composition__cell-content--truncate > .vc-status,
 .vc-table-composition__cell-content--line-clamp > .vc-status {
-  width: 100%;
   max-width: 100%;
 }
 

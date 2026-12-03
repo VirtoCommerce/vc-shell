@@ -1,8 +1,11 @@
 import type { Meta, StoryObj } from "@storybook/vue3-vite";
+import { expect, userEvent, waitFor, within } from "storybook/test";
 import { ref } from "vue";
 import { VcDataTable, VcColumn } from "@ui/components/organisms/vc-data-table";
 import { VcInput } from "@ui/components/molecules";
+import { VcButton } from "@ui/components/atoms";
 import { Product, mockProducts } from "./vc-data-table.stories.helpers";
+import { withDesktopView } from "../../../../../.storybook/decorators";
 
 const meta = {
   title: "Data Display/VcDataTable",
@@ -313,6 +316,63 @@ export const CellEditing: Story = {
     </div>
   `,
   }),
+};
+
+/**
+ * Cell editing next to a row click
+ *
+ * A click into an editable cell only opens its editor. A click elsewhere in the row reports
+ * `row-click`, except on a control inside a cell, such as a button.
+ */
+export const CellEditingWithRowClick: Story = {
+  decorators: [withDesktopView],
+  render: () => ({
+    components: { VcDataTable, VcColumn, VcInput, VcButton },
+    setup() {
+      const products = ref(mockProducts.slice(0, 3));
+      const rowClicks = ref(0);
+      const buttonClicks = ref(0);
+      return { products, rowClicks, buttonClicks };
+    },
+    template: `
+    <div style="height: 400px">
+      <p class="tw-mb-2 tw-text-sm">Row clicks: <span data-testid="row-clicks">{{ rowClicks }}</span>, button clicks: <span data-testid="button-clicks">{{ buttonClicks }}</span></p>
+      <VcDataTable :items="products" edit-mode="cell" @row-click="rowClicks++">
+        <VcColumn id="name" field="name" title="Name" :editable="true">
+          <template #editor="{ data, field, editorCallback }">
+            <VcInput :model-value="data[field]" @update:model-value="editorCallback" autofocus />
+          </template>
+        </VcColumn>
+        <VcColumn id="price" field="price" title="Price" type="money" />
+        <VcColumn id="actions" field="id" title="Actions">
+          <template #body>
+            <VcButton size="xs" @click="buttonClicks++">Details</VcButton>
+          </template>
+        </VcColumn>
+      </VcDataTable>
+    </div>
+  `,
+  }),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const rowClicks = () => canvas.getByTestId("row-clicks").textContent;
+    const [first] = mockProducts;
+
+    // editable cell: the editor opens, the row is not clicked
+    await userEvent.click(await canvas.findByText(first.name));
+    await waitFor(() => expect(canvasElement.querySelector("input")).not.toBeNull());
+    await expect(rowClicks()).toBe("0");
+
+    // read-only cell of the same row: a row click
+    const priceCell = canvasElement.querySelector('[data-column-id="price"]:not([role="columnheader"])') as HTMLElement;
+    await userEvent.click(priceCell);
+    await waitFor(() => expect(rowClicks()).toBe("1"));
+
+    // a button inside a cell: its own click only
+    await userEvent.click(canvas.getAllByRole("button", { name: "Details" })[0]);
+    await waitFor(() => expect(canvas.getByTestId("button-clicks").textContent).toBe("1"));
+    await expect(rowClicks()).toBe("1");
+  },
 };
 
 /**

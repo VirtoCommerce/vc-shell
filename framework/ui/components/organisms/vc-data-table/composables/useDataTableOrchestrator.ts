@@ -789,7 +789,13 @@ export function useDataTableOrchestrator<T extends Record<string, unknown>>(
   // a click on the row, which usually opens the record's blade
   const isEditableCellClick = (event: Event): boolean => {
     if (props.editMode !== "cell") return false;
-    const cell = (event.target as HTMLElement | null)?.closest?.("[data-column-id]");
+    // From the event path, not target.closest(): the cell's click handler starts the edit first,
+    // and by the time the row hears the click the clicked text has been swapped for the editor
+    // and is no longer in the document.
+    const path = event.composedPath?.() ?? [];
+    const cell = path.length
+      ? path.find((el): el is HTMLElement => el instanceof HTMLElement && el.hasAttribute("data-column-id"))
+      : (event.target as HTMLElement | null)?.closest?.("[data-column-id]");
     const columnId = cell?.getAttribute("data-column-id");
     if (!columnId) return false;
     const col = visibleColumns.value.find((c) => c.props.id === columnId);

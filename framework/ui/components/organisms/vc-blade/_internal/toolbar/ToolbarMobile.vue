@@ -77,6 +77,7 @@
           v-if="items[0]"
           class="vc-blade-toolbar-mobile__pill-action"
           :aria-label="resolveTitle(items[0])"
+          :disabled="isItemDisabled(items[0])"
           @click="handlePrimaryClick"
         >
           <VcIcon
@@ -148,8 +149,9 @@ function closeMenu() {
 }
 
 function handlePrimaryClick() {
-  if (props.items[0]) {
-    props.items[0].clickHandler?.();
+  const item = props.items[0];
+  if (item && !isItemDisabled(item)) {
+    item.clickHandler?.();
   }
 }
 
@@ -331,8 +333,13 @@ $touch-min: 44px;
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
 
-    &:active {
+    &:active:not(:disabled) {
       background: rgba(255, 255, 255, 0.12);
+    }
+
+    &:disabled {
+      cursor: not-allowed;
+      opacity: 0.5;
     }
 
     &:focus-visible {

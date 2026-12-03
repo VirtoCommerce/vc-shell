@@ -381,10 +381,9 @@ const handleCellBlur = (_payload: { row: number | undefined; field: string }) =>
       min-width: 0;
     }
 
-    // Common case for custom status-like cells (e.g. VcStatus in body slot):
-    // force the badge container to follow cell width so internal truncate can show ellipsis.
+    // VcStatus in a body slot: as wide as its text, never wider than the cell, so a long
+    // status still ends in an ellipsis. A forced width would stretch every badge.
     .vc-status {
-      width: 100% !important;
       max-width: 100% !important;
     }
 

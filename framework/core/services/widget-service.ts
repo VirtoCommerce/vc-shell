@@ -129,6 +129,8 @@ export interface IExternalWidgetRegistration {
   /** A function form receives the blade and the blade context. */
   isVisible?: WidgetVisibility;
   title?: string;
+  /** Static props passed to the widget component */
+  props?: Record<string, unknown>;
   /** @deprecated Use headless widgets via `useBladeWidgets()` instead */
   updateFunctionName?: string;
 }

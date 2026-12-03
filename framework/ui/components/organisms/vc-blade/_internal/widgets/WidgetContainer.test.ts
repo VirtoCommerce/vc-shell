@@ -76,6 +76,21 @@ describe("WidgetContainer", () => {
     expect(registerWidget).toHaveBeenCalledWith(expect.objectContaining({ id: "ext" }), "test-blade");
   });
 
+  it("passes the external widget's props on to the registered widget", () => {
+    mockExternalWidgets.push({
+      id: "ext",
+      component: StubWidgetComponent,
+      targetBlades: ["productdetails"],
+      props: { group: "prices" },
+    });
+
+    mountContainer({}, { bladeName: "ProductDetails" });
+    expect(registerWidget).toHaveBeenCalledWith(
+      expect.objectContaining({ id: "ext", props: { group: "prices" } }),
+      "test-blade",
+    );
+  });
+
   it("registers an external widget whose module loads after the blade opened", async () => {
     mountContainer({}, { bladeName: "ProductDetails" });
     expect(registerWidget).not.toHaveBeenCalled();

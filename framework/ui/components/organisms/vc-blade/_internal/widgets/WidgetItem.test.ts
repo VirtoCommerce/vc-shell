@@ -30,6 +30,15 @@ function mountItem(widget: IWidget, props: Record<string, unknown> = {}, service
 }
 
 describe("WidgetItem", () => {
+  it("passes the widget's props to its component", () => {
+    const Comp = defineComponent({
+      props: { group: { type: String, default: "" } },
+      setup: (p) => () => h("div", { class: "comp" }, p.group),
+    });
+    const wrapper = mountItem({ id: "w", component: Comp, props: { group: "prices" } });
+    expect(wrapper.find(".comp").text()).toBe("prices");
+  });
+
   it("shows a dot for a headless widget with alerts", () => {
     const widget = reactive<IWidget>({
       id: "w",

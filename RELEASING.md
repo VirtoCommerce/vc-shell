@@ -1,6 +1,6 @@
 # Releasing vc-shell
 
-Releases are cut from `main` via a GitHub Actions workflow. Only maintainers with repository admin (or the `vc-ci` bot) can trigger a release.
+Releases are cut from `main` via a GitHub Actions workflow; patches of an older minor from a support branch (see [Support releases](#support-releases)). Only maintainers with repository admin (or the `vc-ci` bot) can trigger a release.
 
 ## Workflow
 
@@ -96,6 +96,23 @@ PR previews (automatic, per commit, dist-tag `pr-<N>`) and prereleases (manual, 
 | CHANGELOG | Skipped                           | Skipped                                  |
 
 See [CONTRIBUTING.md — Testing PR Previews](./CONTRIBUTING.md#testing-pr-previews) for the PR flow.
+
+## Support releases
+
+A fix for an app that can't move to the current minor ships as a patch of its minor from a `support/<major>.<minor>` branch (`support/2.16` → `2.16.1`).
+
+1. Create the branch from the minor's last tag, once: `git push origin v2.16.0:refs/heads/support/2.16`. It has no workflow changes of its own, so cherry-pick the commit that added support releases if the tag predates it.
+2. Open pull requests against `support/2.16`. Cherry-pick fixes from `main` where they apply; `yarn check:audit` runs on release, so the branch needs the dependency fixes `main` got too.
+3. Actions → Publish → **Use workflow from** `support/2.16`, `release-type: patch`, `prerelease: none`.
+
+What differs from a release from `main`:
+
+- npm dist-tag `support-2.16`, not `latest`. Apps pin the minor: `"@vc-shell/framework": "~2.16.1"`.
+- The GitHub Release isn't marked Latest.
+- The changelog and the bump start from the last tag on the branch.
+- vc-docs isn't synced: it follows `main`.
+
+Only a minor older than the one on `main` gets a support branch. `main` takes the next patch of its own minor from the last tag it has, so `support/2.17` next to `main` on 2.17 would release the same version.
 
 ## Commit Convention
 

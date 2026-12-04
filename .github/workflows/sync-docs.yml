@@ -19,8 +19,30 @@ on:
         default: ""
 
 jobs:
-  sync:
+  # vc-docs follows main. A release from a support branch (support/2.16) carries older docs: its tag is not on main.
+  scope:
     if: ${{ github.event_name == 'workflow_dispatch' || !github.event.release.prerelease }}
+    runs-on: ubuntu-latest
+    outputs:
+      on-main: ${{ steps.check.outputs.on-main }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - id: check
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          if [[ "$EVENT_NAME" != release ]] || git merge-base --is-ancestor HEAD origin/main; then
+            echo "on-main=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Release ${GITHUB_REF_NAME} is not on main: docs are not synced."
+            echo "on-main=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  sync:
+    needs: scope
+    if: ${{ needs.scope.outputs.on-main == 'true' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7

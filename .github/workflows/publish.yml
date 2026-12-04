@@ -318,6 +318,10 @@ jobs:
         run: |
           VERSION=$(node -p "require('./framework/package.json').version")
           NPM_TAG=$(node -e "const m='$VERSION'.match(/-(alpha|beta|rc|next)/); console.log(m?m[1]:'latest')")
+          # a patch of an older minor must not become `latest`: support/2.16 publishes under `support-2.16`
+          if [[ "$NPM_TAG" == latest && "$GITHUB_REF_NAME" == support/* ]]; then
+            NPM_TAG="support-${GITHUB_REF_NAME#support/}"
+          fi
           echo "Version: $VERSION → npm tag: $NPM_TAG"
           echo "version=$VERSION" >> $GITHUB_OUTPUT
           echo "tag=$NPM_TAG" >> $GITHUB_OUTPUT

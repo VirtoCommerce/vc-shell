@@ -85,9 +85,20 @@ function createStableWriterOpts() {
   };
 }
 
+// A support branch (support/2.16) releases patches of an older minor: no GitHub "Latest" badge, and only the
+// tags it grew from count. See RELEASING.md, "Support releases".
+function isSupportBranch() {
+  try {
+    return execSync("git rev-parse --abbrev-ref HEAD", { encoding: "utf8" }).trim().startsWith("support/");
+  } catch {
+    return false;
+  }
+}
+
 function getLastStableTag() {
   try {
-    return execSync("git tag --sort=-v:refname", { encoding: "utf8" })
+    // --merged: a tag released from another branch is not where this one's changes start
+    return execSync("git tag --merged HEAD --sort=-v:refname", { encoding: "utf8" })
       .split("\n")
       .map((tag) => tag.trim())
       .find((tag) => /^v\d+\.\d+\.\d+$/.test(tag));
@@ -102,7 +113,7 @@ const lastStableTag = isPrerelease ? undefined : getLastStableTag();
 module.exports = {
   git: {
     requireCleanWorkingDir: true,
-    requireBranch: ["main"],
+    requireBranch: ["main", "support/*"],
     requireUpstream: true,
     requireCommits: isPrerelease,
     tagName: "v${version}",
@@ -119,6 +130,7 @@ module.exports = {
     release: !isPrerelease,
     releaseName: "v${version}",
     draft: false,
+    makeLatest: !isSupportBranch(),
   },
   plugins: {
     "@release-it/conventional-changelog": {

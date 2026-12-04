@@ -136,6 +136,7 @@ These are the module's cookie endpoints, the ones the platform's Back Office use
 - **Wrong code**: the field is cleared and the step stays. Any other failure (too many wrong codes, an expired step, a locked account) leaves only "Back to sign in".
 - **Resend**: available after the countdown the module reports (30 s by default). It asks the module again; the page keeps no password.
 - **Reloading the page** on the code step returns to the password form.
+- **Signing in again within the countdown** (back to the password form, a double click, a second tab) opens the code step without a new code: the one sent moments ago still works, and the countdown shows when another can be sent.
 - **Invitation and password reset**: when the sign-in after the new password needs a code, these pages send the user to the login page, which asks for it.
 - **Pasting a code** with spaces or dashes keeps its six digits.
 - **Which setting applies**: the page follows the global setting, as the platform's Backoffice sign-in does. Store, organization and user MFA modes apply to storefront sign-ins.

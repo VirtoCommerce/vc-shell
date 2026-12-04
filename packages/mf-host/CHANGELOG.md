@@ -1,5 +1,9 @@
 # Changelog
 
+## [2.16.2](https://github.com/VirtoCommerce/vc-shell/compare/v2.16.1...v2.16.2) (2026-12-04)
+
+**Note:** Version bump only for package @vc-shell/mf-host
+
 ## [2.16.1](https://github.com/VirtoCommerce/vc-shell/compare/v2.16.0...v2.16.1) (2026-12-04)
 
 **Note:** Version bump only for package @vc-shell/mf-host

@@ -222,10 +222,8 @@ describe("useTwoFactorStep", () => {
     await step.begin();
     vi.advanceTimersByTime(30_000);
     api.sendTwoFactorCode.mockResolvedValueOnce({
-      ok: false,
-      code: "resend_too_soon",
-      status: 200,
-      resendSecondsRemaining: 12,
+      ok: true,
+      challenge: { provider: "Email", destination: "j•••h@acme.com", resendSecondsRemaining: 12, alreadySent: true },
     });
 
     await step.resend();
@@ -233,6 +231,24 @@ describe("useTwoFactorStep", () => {
     expect(step.error.value).toBeUndefined();
     expect(step.codeResent.value).toBe(false);
     expect(step.resendSecondsLeft.value).toBe(12);
+  });
+
+  it("begin opens the step when a code was sent moments ago (signing in again within the interval)", async () => {
+    api.sendTwoFactorCode.mockResolvedValueOnce({
+      ok: true,
+      challenge: { provider: "Email", destination: "j•••h@acme.com", resendSecondsRemaining: 12, alreadySent: true },
+    });
+    const { step } = setup();
+
+    const error = await step.begin();
+
+    expect(error).toBeUndefined();
+    expect(step.active.value).toBe(true);
+    expect(step.destination.value).toBe("j•••h@acme.com");
+    expect(step.resendSecondsLeft.value).toBe(12);
+    expect(step.codeResent.value).toBe(false);
+    expect(await step.verify("123456")).toBe(true);
+    expect(api.verifyTwoFactorCode).toHaveBeenCalledWith("123456", "Email", false);
   });
 
   it("stops the countdown timer when the scope is disposed", async () => {

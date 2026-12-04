@@ -75,14 +75,13 @@ export function useTwoFactorStep() {
       const result = await sendTwoFactorCode(provider.value);
       if (current !== generation) return;
       if (!result.ok) {
-        // asked before the module's interval ended: wait out what is left, the step stays as it was
-        if (result.code === "resend_too_soon") startCountdown(result.resendSecondsRemaining);
-        else error.value = { code: result.code, status: result.status };
+        error.value = { code: result.code, status: result.status };
         return;
       }
       provider.value = result.challenge.provider ?? provider.value;
       destination.value = result.challenge.destination ?? destination.value;
-      codeResent.value = true;
+      // within the module's interval nothing was sent: the step only waits out what is left
+      codeResent.value = !result.challenge.alreadySent;
       startCountdown(result.challenge.resendSecondsRemaining);
     } finally {
       if (current === generation) sending.value = false;

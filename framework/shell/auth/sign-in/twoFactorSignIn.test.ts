@@ -63,16 +63,20 @@ describe("sendTwoFactorCode", () => {
     });
   });
 
-  it("returns the seconds left with resend_too_soon", async () => {
+  it("reads resend_too_soon as a code sent moments ago, still valid", async () => {
     fetchMock.mockResolvedValueOnce(
-      jsonResponse(200, { succeeded: false, error: { code: "resend_too_soon" }, resendSecondsRemaining: 12 }),
+      jsonResponse(200, {
+        succeeded: false,
+        error: { code: "resend_too_soon" },
+        provider: "Email",
+        providers: [{ name: "Email", destination: "j•••h@acme.com" }],
+        resendSecondsRemaining: 12,
+      }),
     );
 
-    expect(await sendTwoFactorCode("Email")).toEqual({
-      ok: false,
-      code: "resend_too_soon",
-      status: 200,
-      resendSecondsRemaining: 12,
+    expect(await sendTwoFactorCode()).toEqual({
+      ok: true,
+      challenge: { provider: "Email", destination: "j•••h@acme.com", resendSecondsRemaining: 12, alreadySent: true },
     });
   });
 

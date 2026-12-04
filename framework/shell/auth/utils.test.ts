@@ -142,8 +142,16 @@ describe("formatTwoFactorError", () => {
     expect(formatTwoFactorError({ code, status: 400 }, t)).toBe(key);
   });
 
-  it("reads a token issued without a second factor as the step being unavailable", () => {
-    expect(formatTwoFactorError({ code: "unexpected_response", status: 200 }, t)).toBe("LOGIN.MFA.ERRORS.UNAVAILABLE");
+  it("reads login_failed as a sign-in that has to start again", () => {
+    expect(formatTwoFactorError({ code: "login_failed", status: 200 }, t)).toBe(
+      "LOGIN.MFA.ERRORS.INVALID_TWO_FACTOR_TOKEN",
+    );
+  });
+
+  it("names an unknown code the module answered with HTTP 200", () => {
+    expect(formatTwoFactorError({ code: "something_else", status: 200 }, t)).toBe(
+      'LOGIN.ERRORS.AUTH_GENERIC:{"detail":"something_else"}',
+    );
   });
 
   it("reads a refused password grant as wrong credentials", () => {

@@ -42,9 +42,9 @@ const TWO_FACTOR_ERROR_KEYS: Record<string, string> = {
   sign_in_not_allowed: "SIGN_IN_NOT_ALLOWED",
   lockout_disabled: "LOCKOUT_DISABLED",
   mfa_provider_not_available: "PROVIDER_NOT_AVAILABLE",
+  // the module found no sign-in waiting for a code (the two-factor cookie is gone)
+  login_failed: "INVALID_TWO_FACTOR_TOKEN",
   two_factor_unavailable: "UNAVAILABLE",
-  // the password grant issued tokens although the cookie login asked for a code
-  unexpected_response: "UNAVAILABLE",
 };
 
 /** Message for a failed step of the sign-in code; codes without a message of their own read as a sign-in error. */
@@ -54,6 +54,8 @@ export function formatTwoFactorError(error: ITwoFactorError, t: TranslateFn): st
   if (error.code === "invalid_grant") return t("LOGIN.ERRORS.INVALID_CREDENTIALS");
   // no answer at all (offline, a dropped connection): the password was fine, the request wasn't
   if (error.status === undefined) return t("LOGIN.MFA.ERRORS.REQUEST_FAILED");
+  // the module refuses with HTTP 200 and a code: the code says more than the status
+  if (error.code && error.status === 200) return formatSignInError({ error: error.code }, t);
   return formatSignInError({ status: error.status }, t);
 }
 

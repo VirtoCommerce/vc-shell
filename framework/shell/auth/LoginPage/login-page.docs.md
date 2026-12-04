@@ -121,25 +121,24 @@ add({
 - **Public route**: This page must be accessible without authentication. The route should have `meta: { public: true }` or be excluded from authentication guards.
 - **SSO auto-detection**: The page fetches available providers asynchronously. If the API call fails or returns an empty list, only the credentials form is shown.
 - **Password expiry flow**: After successful login, if the API response indicates `passwordExpired`, the page redirects to the `ChangePassword` route (`router.push({ name: "ChangePassword" })`) instead of the main application. No `forced` query param is passed; wire that separately via route props if you need it.
-- **Remember me**: The "Remember me" checkbox asks the platform for a persistent session cookie instead of a browser-session one. It has no effect when the sign-in needs a code (see below); the code step says so when the box is checked.
+- **Remember me**: The "Remember me" checkbox asks the platform for a persistent session cookie instead of a browser-session one. It applies to a sign-in with a code too.
 
 ## Multi-factor Authentication
 
-With [vc-module-mfa](https://github.com/VirtoCommerce/vc-module-mfa) installed (platform 3.1101 or later) and `MultiFactorAuthentication.Enabled` on (Settings > Platform > Security), a correct password is answered with `requiresTwoFactor`, and the page continues with a code step instead of signing in. Apps need no changes: no extra route, no setup.
+With [vc-module-mfa](https://github.com/VirtoCommerce/vc-module-mfa) installed and `MultiFactorAuthentication.Enabled` on (Settings > Platform > Security), a correct password is answered with `requiresTwoFactor`, and the page continues with a code step instead of signing in. Apps need no changes: no extra route, no setup.
 
-1. The page asks the platform for a code with the password grant (`POST /connect/token`). The module emails the code and answers with a sign-in token and the masked address.
-2. The user enters the 6-digit code. The page checks it with the `mfa` grant on the cookie sign-in endpoint (`POST /api/platform/security/sign-in`), which signs the user in with the session cookie.
+1. The cookie login keeps the half-done sign-in in the platform's two-factor cookie. The page asks the module to email a code (`POST /api/mfa/signin/send`); the module answers with the masked address.
+2. The user enters the 6-digit code. The page checks it with `POST /api/mfa/signin/verify`, which signs the user in with the session cookie.
 3. The page loads the user and continues as after a password: `ChangePassword` when the password expired, otherwise the saved deep link.
 
-Only platform endpoints are called; the shell does not use the module's own API. Without the module, or with MFA off, the page signs in as before.
+These are the module's cookie endpoints, the ones the platform's Back Office uses, so the step works on any platform version the module supports. Without the module, or with MFA off, the page signs in as before.
 
 - **Wrong code**: the field is cleared and the step stays. Any other failure (too many wrong codes, an expired step, a locked account) leaves only "Back to sign in".
-- **Resend**: available after the countdown the module reports (30 s by default). It asks the platform again with the same password, which the page keeps in memory only while the step is open.
+- **Resend**: available after the countdown the module reports (30 s by default). It asks the module again; the page keeps no password.
 - **Reloading the page** on the code step returns to the password form.
 - **Invitation and password reset**: when the sign-in after the new password needs a code, these pages send the user to the login page, which asks for it.
 - **Pasting a code** with spaces or dashes keeps its six digits.
 - **Which setting applies**: the page follows the global setting, as the platform's Backoffice sign-in does. Store, organization and user MFA modes apply to storefront sign-ins.
-- **Remember me** has no effect after a code: the platform's cookie sign-in endpoint takes no such option, so the session ends with the browser.
 - **No access token after a code**: the page doesn't request a bearer token (that would need a second code). `getAccessToken()` returns `null` for such a session, and the AI agent is hidden, as it is after a sign-in with an external provider.
 - **Known limitation**: with the global setting off, a user whose own store or organization requires MFA signs in without a code, but the token request after the cookie sign-in makes the module email a code nobody enters.
 

@@ -2,16 +2,15 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { effectScope } from "vue";
 import { flushPromises } from "@vue/test-utils";
 
-const api = vi.hoisted(() => ({ requestTwoFactorCode: vi.fn(), verifyTwoFactorCode: vi.fn() }));
+const api = vi.hoisted(() => ({ sendTwoFactorCode: vi.fn(), verifyTwoFactorCode: vi.fn() }));
 vi.mock("@shell/auth/sign-in/twoFactorSignIn", () => api);
 
 import { useTwoFactorStep } from "./useTwoFactorStep";
 
-const challenge = (token: string, seconds = 30) => ({
+const challenge = (provider: string, seconds = 30) => ({
   ok: true,
   challenge: {
-    twoFactorToken: token,
-    provider: "Email",
+    provider,
     destination: "j•••h@acme.com",
     resendSecondsRemaining: seconds,
   },
@@ -25,7 +24,7 @@ function setup() {
 
 beforeEach(() => {
   vi.useFakeTimers();
-  api.requestTwoFactorCode.mockReset().mockResolvedValue(challenge("tk1"));
+  api.sendTwoFactorCode.mockReset().mockResolvedValue(challenge("Email"));
   api.verifyTwoFactorCode.mockReset().mockResolvedValue({ ok: true });
 });
 
@@ -37,10 +36,10 @@ describe("useTwoFactorStep", () => {
   it("begin shows the step with the masked destination and starts the countdown", async () => {
     const { step } = setup();
 
-    const error = await step.begin("seller@vc.com", "secret");
+    const error = await step.begin();
 
     expect(error).toBeUndefined();
-    expect(api.requestTwoFactorCode).toHaveBeenCalledWith("seller@vc.com", "secret");
+    expect(api.sendTwoFactorCode).toHaveBeenCalledWith();
     expect(step.active.value).toBe(true);
     expect(step.destination.value).toBe("j•••h@acme.com");
     expect(step.resendSecondsLeft.value).toBe(30);
@@ -49,10 +48,10 @@ describe("useTwoFactorStep", () => {
   });
 
   it("begin returns the error and stays inactive when the code can't be sent", async () => {
-    api.requestTwoFactorCode.mockResolvedValueOnce({ ok: false, code: "mfa_provider_not_available", status: 400 });
+    api.sendTwoFactorCode.mockResolvedValueOnce({ ok: false, code: "mfa_provider_not_available", status: 400 });
     const { step } = setup();
 
-    const error = await step.begin("u", "p");
+    const error = await step.begin();
 
     expect(error).toEqual({ code: "mfa_provider_not_available", status: 400 });
     expect(step.active.value).toBe(false);
@@ -60,30 +59,30 @@ describe("useTwoFactorStep", () => {
 
   it("resend is ignored while the countdown runs", async () => {
     const { step } = setup();
-    await step.begin("u", "p");
+    await step.begin();
 
     await step.resend();
 
-    expect(api.requestTwoFactorCode).toHaveBeenCalledTimes(1);
+    expect(api.sendTwoFactorCode).toHaveBeenCalledTimes(1);
   });
 
-  it("resend after the countdown replaces the token and reports the code as resent", async () => {
+  it("resend after the countdown asks the same provider and verifies with the one it answered", async () => {
     const { step } = setup();
-    await step.begin("u", "p");
+    await step.begin();
     vi.advanceTimersByTime(30_000);
-    api.requestTwoFactorCode.mockResolvedValueOnce(challenge("tk2"));
+    api.sendTwoFactorCode.mockResolvedValueOnce(challenge("Sms"));
 
     await step.resend();
     await step.verify("123456");
 
-    expect(api.requestTwoFactorCode).toHaveBeenLastCalledWith("u", "p");
+    expect(api.sendTwoFactorCode).toHaveBeenLastCalledWith("Email");
     expect(step.resendSecondsLeft.value).toBe(30);
-    expect(api.verifyTwoFactorCode).toHaveBeenCalledWith("tk2", "123456");
+    expect(api.verifyTwoFactorCode).toHaveBeenCalledWith("123456", "Sms", false);
   });
 
   it("reports the code as resent only after a successful resend", async () => {
     const { step } = setup();
-    await step.begin("u", "p");
+    await step.begin();
     expect(step.codeResent.value).toBe(false);
     vi.advanceTimersByTime(30_000);
 
@@ -92,20 +91,20 @@ describe("useTwoFactorStep", () => {
     expect(step.codeResent.value).toBe(true);
   });
 
-  it("verify sends the current token and the code", async () => {
+  it("verify sends the code with the provider and Remember me", async () => {
     const { step } = setup();
-    await step.begin("u", "p");
+    await step.begin(true);
 
     const ok = await step.verify("123456");
 
     expect(ok).toBe(true);
-    expect(api.verifyTwoFactorCode).toHaveBeenCalledWith("tk1", "123456");
+    expect(api.verifyTwoFactorCode).toHaveBeenCalledWith("123456", "Email", true);
   });
 
   it("invalid_code keeps the step usable", async () => {
     api.verifyTwoFactorCode.mockResolvedValueOnce({ ok: false, code: "invalid_code", status: 400 });
     const { step } = setup();
-    await step.begin("u", "p");
+    await step.begin();
 
     const ok = await step.verify("000000");
 
@@ -118,7 +117,7 @@ describe("useTwoFactorStep", () => {
   it("any other error is final", async () => {
     api.verifyTwoFactorCode.mockResolvedValueOnce({ ok: false, code: "code_attempts_exceeded", status: 400 });
     const { step } = setup();
-    await step.begin("u", "p");
+    await step.begin();
 
     await step.verify("000000");
     await step.verify("111111");
@@ -131,7 +130,7 @@ describe("useTwoFactorStep", () => {
     let resolve!: (value: { ok: true }) => void;
     api.verifyTwoFactorCode.mockReturnValueOnce(new Promise((r) => (resolve = r)));
     const { step } = setup();
-    await step.begin("u", "p");
+    await step.begin();
 
     const first = step.verify("123456");
     expect(step.verifying.value).toBe(true);
@@ -146,7 +145,7 @@ describe("useTwoFactorStep", () => {
   it("verify resets verifying after a thrown request", async () => {
     api.verifyTwoFactorCode.mockRejectedValueOnce(new Error("boom"));
     const { step } = setup();
-    await step.begin("u", "p");
+    await step.begin();
 
     const ok = await step.verify("123456");
 
@@ -161,7 +160,7 @@ describe("useTwoFactorStep", () => {
     let resolve!: (value: { ok: true }) => void;
     api.verifyTwoFactorCode.mockReturnValueOnce(new Promise((r) => (resolve = r)));
     const { step } = setup();
-    await step.begin("u", "p");
+    await step.begin();
 
     const pending = step.verify("123456");
     step.cancel();
@@ -175,11 +174,11 @@ describe("useTwoFactorStep", () => {
     let resolve!: (value: { ok: false; code: string; status: number }) => void;
     api.verifyTwoFactorCode.mockReturnValueOnce(new Promise((r) => (resolve = r)));
     const { step } = setup();
-    await step.begin("a", "pa");
+    await step.begin();
     const pending = step.verify("123456");
 
     step.cancel();
-    await step.begin("b", "pb");
+    await step.begin();
     resolve({ ok: false, code: "invalid_code", status: 400 });
     await pending;
 
@@ -187,9 +186,9 @@ describe("useTwoFactorStep", () => {
     expect(step.active.value).toBe(true);
   });
 
-  it("cancel clears challenge and credentials", async () => {
+  it("cancel clears the challenge", async () => {
     const { step } = setup();
-    await step.begin("first", "pw1");
+    await step.begin();
 
     step.cancel();
 
@@ -198,29 +197,47 @@ describe("useTwoFactorStep", () => {
     expect(await step.verify("123456")).toBe(false);
     expect(api.verifyTwoFactorCode).not.toHaveBeenCalled();
     await step.resend();
-    expect(api.requestTwoFactorCode).toHaveBeenCalledTimes(1);
+    expect(api.sendTwoFactorCode).toHaveBeenCalledTimes(1);
 
-    await step.begin("other", "pw2");
-    expect(api.requestTwoFactorCode).toHaveBeenLastCalledWith("other", "pw2");
+    await step.begin();
+    expect(api.sendTwoFactorCode).toHaveBeenCalledTimes(2);
   });
 
-  it("forgets the credentials after a successful code", async () => {
+  it("can't be used again after a successful code", async () => {
     const { step } = setup();
-    await step.begin("u", "p");
+    await step.begin();
     await step.verify("123456");
     vi.advanceTimersByTime(30_000);
 
     await step.resend();
 
     // the step stays on screen while the page leaves, but can't be used again
-    expect(api.requestTwoFactorCode).toHaveBeenCalledTimes(1);
+    expect(api.sendTwoFactorCode).toHaveBeenCalledTimes(1);
     expect(await step.verify("123456")).toBe(false);
     expect(api.verifyTwoFactorCode).toHaveBeenCalledTimes(1);
   });
 
+  it("resend_too_soon restarts the countdown without an error", async () => {
+    const { step } = setup();
+    await step.begin();
+    vi.advanceTimersByTime(30_000);
+    api.sendTwoFactorCode.mockResolvedValueOnce({
+      ok: false,
+      code: "resend_too_soon",
+      status: 200,
+      resendSecondsRemaining: 12,
+    });
+
+    await step.resend();
+
+    expect(step.error.value).toBeUndefined();
+    expect(step.codeResent.value).toBe(false);
+    expect(step.resendSecondsLeft.value).toBe(12);
+  });
+
   it("stops the countdown timer when the scope is disposed", async () => {
     const { step, scope } = setup();
-    await step.begin("u", "p");
+    await step.begin();
     expect(vi.getTimerCount()).toBe(1);
 
     scope.stop();

@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { requestTwoFactorCode, verifyTwoFactorCode } from "./twoFactorSignIn";
+import { sendTwoFactorCode, verifyTwoFactorCode } from "./twoFactorSignIn";
 
 const fetchMock = vi.fn();
 
@@ -16,105 +16,111 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe("requestTwoFactorCode", () => {
-  it("requests a code with the password grant and returns the challenge", async () => {
+describe("sendTwoFactorCode", () => {
+  it("asks the module to email a code and returns where it went", async () => {
     fetchMock.mockResolvedValueOnce(
-      jsonResponse(400, {
-        error: "invalid_grant",
-        errors: [{ code: "two_factor_required", description: "..." }],
-        twoFactorToken: "tk",
+      jsonResponse(200, {
+        succeeded: true,
+        error: null,
         provider: "Email",
-        providers: [
-          { name: "Sms", destination: "+1•••5" },
-          { name: "Email", destination: "j•••h@acme.com" },
-        ],
+        providers: [{ name: "Email", destination: "j•••h@acme.com" }],
         resendSecondsRemaining: 30,
+        twoFactorToken: null,
       }),
     );
 
-    const result = await requestTwoFactorCode("seller@vc.com", "secret");
+    const result = await sendTwoFactorCode();
 
     const [url, init] = fetchMock.mock.calls[0];
-    expect(url).toBe("/connect/token");
+    expect(url).toBe("/api/mfa/signin/send");
     expect(init.method).toBe("POST");
-    expect(init.headers["Content-Type"]).toBe("application/x-www-form-urlencoded");
-    const body = new URLSearchParams(init.body);
-    expect(Object.fromEntries(body)).toEqual({ grant_type: "password", username: "seller@vc.com", password: "secret" });
+    expect(init.headers["Content-Type"]).toBe("application/json");
+    expect(JSON.parse(init.body)).toEqual({ provider: null });
     expect(result).toEqual({
       ok: true,
-      challenge: { twoFactorToken: "tk", provider: "Email", destination: "j•••h@acme.com", resendSecondsRemaining: 30 },
+      challenge: { provider: "Email", destination: "j•••h@acme.com", resendSecondsRemaining: 30 },
     });
   });
 
-  it("reads the error code from errors[0].code, then code, then error", async () => {
-    fetchMock
-      .mockResolvedValueOnce(jsonResponse(400, { errors: [{ code: "lockout_disabled" }], code: "x", error: "y" }))
-      .mockResolvedValueOnce(jsonResponse(400, { code: "mfa_provider_not_available", error: "invalid_grant" }))
-      .mockResolvedValueOnce(jsonResponse(400, { error: "invalid_grant" }));
+  it("sends the provider it is given", async () => {
+    fetchMock.mockResolvedValueOnce(jsonResponse(200, { succeeded: true, provider: "Email" }));
 
-    expect(await requestTwoFactorCode("u", "p")).toEqual({ ok: false, code: "lockout_disabled", status: 400 });
-    expect(await requestTwoFactorCode("u", "p")).toEqual({
+    await sendTwoFactorCode("Email");
+
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({ provider: "Email" });
+  });
+
+  it("returns the module's error code from a 200 answer", async () => {
+    fetchMock.mockResolvedValueOnce(
+      jsonResponse(200, { succeeded: false, error: { code: "mfa_provider_not_available", description: "x" } }),
+    );
+
+    expect(await sendTwoFactorCode()).toEqual({
       ok: false,
       code: "mfa_provider_not_available",
-      status: 400,
+      status: 200,
+      resendSecondsRemaining: undefined,
     });
-    expect(await requestTwoFactorCode("u", "p")).toEqual({ ok: false, code: "invalid_grant", status: 400 });
   });
 
-  it("maps two_factor_unavailable to a failure", async () => {
-    fetchMock.mockResolvedValueOnce(jsonResponse(400, { errors: [{ code: "two_factor_unavailable" }] }));
+  it("returns the seconds left with resend_too_soon", async () => {
+    fetchMock.mockResolvedValueOnce(
+      jsonResponse(200, { succeeded: false, error: { code: "resend_too_soon" }, resendSecondsRemaining: 12 }),
+    );
 
-    expect(await requestTwoFactorCode("u", "p")).toEqual({ ok: false, code: "two_factor_unavailable", status: 400 });
+    expect(await sendTwoFactorCode("Email")).toEqual({
+      ok: false,
+      code: "resend_too_soon",
+      status: 200,
+      resendSecondsRemaining: 12,
+    });
   });
 
-  it("treats two_factor_required without a token as a failure", async () => {
-    fetchMock.mockResolvedValueOnce(jsonResponse(400, { errors: [{ code: "two_factor_required" }] }));
+  it("returns the status when the module isn't there", async () => {
+    fetchMock.mockResolvedValueOnce(new Response(null, { status: 404 }));
 
-    expect(await requestTwoFactorCode("u", "p")).toEqual({ ok: false, code: "two_factor_required", status: 400 });
-  });
-
-  it("maps a non-JSON error response to status-only failure", async () => {
-    fetchMock.mockResolvedValueOnce(new Response("<html>Bad gateway</html>", { status: 502 }));
-
-    expect(await requestTwoFactorCode("u", "p")).toEqual({ ok: false, status: 502 });
-  });
-
-  it("treats a 200 token response as unexpected", async () => {
-    fetchMock.mockResolvedValueOnce(jsonResponse(200, { access_token: "a" }));
-
-    expect(await requestTwoFactorCode("u", "p")).toEqual({ ok: false, code: "unexpected_response", status: 200 });
+    expect(await sendTwoFactorCode()).toEqual({ ok: false, status: 404, resendSecondsRemaining: undefined });
   });
 
   it("returns a failure without status when the request can't be made", async () => {
     fetchMock.mockRejectedValueOnce(new TypeError("Failed to fetch"));
 
-    expect(await requestTwoFactorCode("u", "p")).toEqual({ ok: false });
+    expect(await sendTwoFactorCode()).toEqual({ ok: false, resendSecondsRemaining: undefined });
   });
 });
 
 describe("verifyTwoFactorCode", () => {
-  it("verifies the code with the mfa grant on the cookie sign-in endpoint", async () => {
-    fetchMock.mockResolvedValueOnce(new Response(null, { status: 204 }));
+  it("checks the code with the provider and Remember me", async () => {
+    fetchMock.mockResolvedValueOnce(jsonResponse(200, { succeeded: true, error: null }));
 
-    const result = await verifyTwoFactorCode("tk", "123456");
+    const result = await verifyTwoFactorCode("123456", "Email", true);
 
     const [url, init] = fetchMock.mock.calls[0];
-    expect(url).toBe("/api/platform/security/sign-in");
+    expect(url).toBe("/api/mfa/signin/verify");
     expect(init.method).toBe("POST");
-    expect(init.headers["Content-Type"]).toBe("application/json");
-    expect(JSON.parse(init.body)).toEqual({ grant_type: "mfa", two_factor_token: "tk", code: "123456" });
+    expect(JSON.parse(init.body)).toEqual({ code: "123456", provider: "Email", rememberMe: true });
     expect(result).toEqual({ ok: true });
   });
 
   it("returns the error code of a rejected code", async () => {
-    fetchMock.mockResolvedValueOnce(jsonResponse(400, { errors: [{ code: "invalid_code" }] }));
+    fetchMock.mockResolvedValueOnce(jsonResponse(200, { succeeded: false, error: { code: "invalid_code" } }));
 
-    expect(await verifyTwoFactorCode("tk", "000000")).toEqual({ ok: false, code: "invalid_code", status: 400 });
+    expect(await verifyTwoFactorCode("000000", "Email", false)).toEqual({
+      ok: false,
+      code: "invalid_code",
+      status: 200,
+    });
+  });
+
+  it("returns the status of a server error", async () => {
+    fetchMock.mockResolvedValueOnce(new Response("oops", { status: 502 }));
+
+    expect(await verifyTwoFactorCode("123456", undefined, false)).toEqual({ ok: false, status: 502 });
   });
 
   it("returns a failure without status when the request can't be made", async () => {
     fetchMock.mockRejectedValueOnce(new TypeError("Failed to fetch"));
 
-    expect(await verifyTwoFactorCode("tk", "123456")).toEqual({ ok: false });
+    expect(await verifyTwoFactorCode("123456", "Email", false)).toEqual({ ok: false });
   });
 });

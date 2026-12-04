@@ -116,7 +116,7 @@ export interface Props {
   isFinal: boolean;
   codeResent: boolean;
   /** "Remember me" was checked: it has no effect on a sign-in with a code */
-  rememberMeIgnored: boolean;
+  rememberMeIgnored?: boolean;
   resendSecondsLeft: number;
   sending: boolean;
   verifying: boolean;

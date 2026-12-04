@@ -67,16 +67,7 @@ const globalStubs = {
   ExtensionPoint: { template: "<div />" },
   TwoFactorStep: {
     name: "TwoFactorStep",
-    props: [
-      "destination",
-      "error",
-      "isFinal",
-      "codeResent",
-      "rememberMeIgnored",
-      "resendSecondsLeft",
-      "sending",
-      "verifying",
-    ],
+    props: ["destination", "error", "isFinal", "codeResent", "resendSecondsLeft", "sending", "verifying"],
     emits: ["verify", "resend", "back"],
     template: "<div class='two-factor-step-stub' />",
   },
@@ -230,7 +221,7 @@ describe("Login.vue", () => {
 
     await signInRequiringCode(wrapper);
 
-    expect(twoFactor.begin).toHaveBeenCalledWith(expect.any(String), expect.any(String));
+    expect(twoFactor.begin).toHaveBeenCalledWith(false);
     expect(wrapper.findComponent({ name: "TwoFactorStep" }).exists()).toBe(true);
     expect(wrapper.text()).not.toContain("LOGIN.FORGOT_PASSWORD_BUTTON");
     expect(sharedRouterPushMock).not.toHaveBeenCalled();
@@ -309,13 +300,13 @@ describe("Login.vue", () => {
     expect(wrapper.text()).toContain("LOGIN.BUTTON");
   });
 
-  it("passes rememberMeIgnored when Remember me was checked", async () => {
+  it("passes Remember me to the code step, which applies it", async () => {
     const wrapper = mountLogin();
     await wrapper.find('[data-test-id="login-remember-me"] input[type="checkbox"]').setValue(true);
 
     await signInRequiringCode(wrapper);
 
-    expect(wrapper.findComponent({ name: "TwoFactorStep" }).props("rememberMeIgnored")).toBe(true);
+    expect(twoFactor.begin).toHaveBeenCalledWith(true);
   });
 
   it("ignores another sign-in while the code is being requested", async () => {

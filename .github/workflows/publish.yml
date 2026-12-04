@@ -276,6 +276,12 @@ jobs:
       - name: Install dependencies
         run: yarn install --immutable
 
+      # main, or support/<major>.<minor>.x with a stable patch: scripts/release-branch.ts
+      - name: Check the branch may run this release
+        env:
+          RELEASE_TYPE: ${{ inputs.release-type }}
+        run: yarn tsx scripts/release-branch.ts inputs
+
       - name: Preflight checks
         run: yarn check
 
@@ -317,11 +323,8 @@ jobs:
         id: npm-tag
         run: |
           VERSION=$(node -p "require('./framework/package.json').version")
-          NPM_TAG=$(node -e "const m='$VERSION'.match(/-(alpha|beta|rc|next)/); console.log(m?m[1]:'latest')")
-          # a patch of an older minor must not become `latest`: support/2.16 publishes under `support-2.16`
-          if [[ "$NPM_TAG" == latest && "$GITHUB_REF_NAME" == support/* ]]; then
-            NPM_TAG="support-${GITHUB_REF_NAME#support/}"
-          fi
+          # latest / alpha / beta / rc on main; support-2.16 on support/2.16.x, so an older patch never becomes latest
+          NPM_TAG=$(yarn tsx scripts/release-branch.ts npm-tag "$VERSION")
           echo "Version: $VERSION → npm tag: $NPM_TAG"
           echo "version=$VERSION" >> $GITHUB_OUTPUT
           echo "tag=$NPM_TAG" >> $GITHUB_OUTPUT

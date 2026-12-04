@@ -85,11 +85,12 @@ function createStableWriterOpts() {
   };
 }
 
-// A support branch (support/2.16) releases patches of an older minor: no GitHub "Latest" badge, and only the
-// tags it grew from count. See RELEASING.md, "Support releases".
+// A support branch (support/2.16.x) releases patches of an older minor: no GitHub "Latest" badge, and only the
+// tags it grew from count. scripts/release-branch.ts holds the rules. See RELEASING.md, "Support releases".
 function isSupportBranch() {
   try {
-    return execSync("git rev-parse --abbrev-ref HEAD", { encoding: "utf8" }).trim().startsWith("support/");
+    const branch = process.env.GITHUB_REF_NAME || execSync("git rev-parse --abbrev-ref HEAD", { encoding: "utf8" });
+    return /^support\/\d+\.\d+\.x$/.test(branch.trim());
   } catch {
     return false;
   }
@@ -113,7 +114,7 @@ const lastStableTag = isPrerelease ? undefined : getLastStableTag();
 module.exports = {
   git: {
     requireCleanWorkingDir: true,
-    requireBranch: ["main", "support/*"],
+    requireBranch: ["main", "support/*.x"],
     requireUpstream: true,
     requireCommits: isPrerelease,
     tagName: "v${version}",
@@ -152,6 +153,8 @@ module.exports = {
     },
   },
   hooks: {
+    // stops before the commit and tag when the version doesn't belong on this branch
+    "before:bump": "tsx scripts/release-branch.ts version ${version}",
     "before:release": "tsx scripts/release-hooks.ts before-release ${version}",
     // Build AFTER the version bump: buildInfo.ts inlines the version from
     // package.json at build time, so the bundle must be produced post-bump for

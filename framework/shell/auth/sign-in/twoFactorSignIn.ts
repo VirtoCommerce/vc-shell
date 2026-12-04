@@ -1,11 +1,11 @@
 /**
- * The second step of a password sign-in, through platform endpoints only. The platform asks for it when an
- * MFA module is installed and enabled; the module plugs into the password grant (which sends the code) and
- * registers the `mfa` grant (which checks it).
+ * The second step of a password sign-in. The platform's cookie login answers `requiresTwoFactor` when an MFA
+ * module is installed and enabled, and keeps the half-done sign-in in its two-factor cookie. The module's
+ * cookie endpoints finish it: `api/mfa/signin/send` emails the code, `api/mfa/signin/verify` checks it and
+ * sets the session cookie. They answer HTTP 200 with `error.code` when they refuse.
  */
 
 export interface ITwoFactorChallenge {
-  twoFactorToken: string;
   provider?: string;
   /** Masked address the code went to, e.g. `j•••h@acme.com` */
   destination?: string;
@@ -19,81 +19,72 @@ export interface ITwoFactorError {
   status?: number;
 }
 
-export type TwoFactorChallengeResult = { ok: true; challenge: ITwoFactorChallenge } | ({ ok: false } & ITwoFactorError);
+export type TwoFactorChallengeResult =
+  | { ok: true; challenge: ITwoFactorChallenge }
+  | ({ ok: false; resendSecondsRemaining?: number } & ITwoFactorError);
 export type TwoFactorVerifyResult = { ok: true } | ({ ok: false } & ITwoFactorError);
 
-interface IErrorBody {
-  errors?: { code?: string }[];
-  code?: string;
-  error?: string;
-  twoFactorToken?: string;
+interface IMfaBody {
+  succeeded?: boolean;
+  error?: { code?: string } | null;
   provider?: string;
   providers?: { name?: string; destination?: string }[];
-  resendSecondsRemaining?: number;
+  resendSecondsRemaining?: number | null;
 }
 
-async function readBody(response: Response): Promise<IErrorBody | undefined> {
-  try {
-    return (await response.json()) as IErrorBody;
-  } catch {
-    return undefined;
-  }
-}
+type Answer = { ok: true; body: IMfaBody } | ({ ok: false; body?: IMfaBody } & ITwoFactorError);
 
-function failure(status: number, body: IErrorBody | undefined): { ok: false } & ITwoFactorError {
-  const code = body?.errors?.[0]?.code ?? body?.code ?? body?.error;
-  return code ? { ok: false, code, status } : { ok: false, status };
-}
-
-/**
- * Checks the password again with the password grant. When the platform requires a second factor, the module
- * sends a code (at most once per its resend interval) and answers `two_factor_required` with a token for it.
- */
-export async function requestTwoFactorCode(username: string, password: string): Promise<TwoFactorChallengeResult> {
+async function post(url: string, payload: unknown): Promise<Answer> {
   let response: Response;
   try {
-    response = await fetch("/connect/token", {
+    response = await fetch(url, {
       method: "POST",
-      headers: { "Content-Type": "application/x-www-form-urlencoded", Accept: "application/json" },
-      body: new URLSearchParams({ grant_type: "password", username, password }).toString(),
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify(payload),
     });
   } catch {
     return { ok: false };
   }
 
-  if (response.ok) {
-    // tokens without a second factor: the platform no longer asks for one
-    return { ok: false, code: "unexpected_response", status: response.status };
+  let body: IMfaBody | undefined;
+  try {
+    body = (await response.json()) as IMfaBody;
+  } catch {
+    body = undefined;
   }
 
-  const body = await readBody(response);
-  const result = failure(response.status, body);
-  if (result.code !== "two_factor_required" || !body?.twoFactorToken) return result;
+  if (!response.ok || !body) return { ok: false, status: response.status };
+  const code = body.error?.code;
+  if (code || body.succeeded === false) return { ok: false, code, status: response.status, body };
+  return { ok: true, body };
+}
 
+/** Emails a code for the sign-in the cookie login started. Without a provider the module picks the default one. */
+export async function sendTwoFactorCode(provider?: string): Promise<TwoFactorChallengeResult> {
+  const answer = await post("/api/mfa/signin/send", { provider: provider ?? null });
+  if (!answer.ok) {
+    const { code, status, body } = answer;
+    return { ok: false, code, status, resendSecondsRemaining: body?.resendSecondsRemaining ?? undefined };
+  }
+
+  const { body } = answer;
   return {
     ok: true,
     challenge: {
-      twoFactorToken: body.twoFactorToken,
       provider: body.provider,
       destination: body.providers?.find((p) => p.name === body.provider)?.destination,
-      resendSecondsRemaining: body.resendSecondsRemaining,
+      resendSecondsRemaining: body.resendSecondsRemaining ?? undefined,
     },
   };
 }
 
-/** Checks the code with the `mfa` grant; on success the platform sets the session cookie. */
-export async function verifyTwoFactorCode(twoFactorToken: string, code: string): Promise<TwoFactorVerifyResult> {
-  let response: Response;
-  try {
-    response = await fetch("/api/platform/security/sign-in", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Accept: "application/json" },
-      body: JSON.stringify({ grant_type: "mfa", two_factor_token: twoFactorToken, code }),
-    });
-  } catch {
-    return { ok: false };
-  }
-
-  if (response.ok) return { ok: true };
-  return failure(response.status, await readBody(response));
+/** Checks the code; on success the platform sets the session cookie. */
+export async function verifyTwoFactorCode(
+  code: string,
+  provider: string | undefined,
+  rememberMe: boolean,
+): Promise<TwoFactorVerifyResult> {
+  const answer = await post("/api/mfa/signin/verify", { code, provider: provider ?? null, rememberMe });
+  if (answer.ok) return { ok: true };
+  return { ok: false, code: answer.code, status: answer.status };
 }

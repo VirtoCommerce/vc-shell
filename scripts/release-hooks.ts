@@ -110,7 +110,8 @@ async function consolidateStableChangelogs(version: string, stage: boolean): Pro
   const path = await import("node:path");
   const { default: conventionalChangelog } = await import("conventional-changelog");
 
-  const tagsResult = spawnSync("git", ["tag", "--sort=-v:refname"], {
+  // --merged: a tag released from another branch (main, a support branch) is not where these changes start
+  const tagsResult = spawnSync("git", ["tag", "--merged", "HEAD", "--sort=-v:refname"], {
     encoding: "utf8",
   });
   if (tagsResult.status !== 0) {

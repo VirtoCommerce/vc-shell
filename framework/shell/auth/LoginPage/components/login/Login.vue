@@ -13,7 +13,6 @@
       :error="twoFactorErrorMessage"
       :is-final="twoFactor.isFinal.value"
       :code-resent="twoFactor.codeResent.value"
-      :remember-me-ignored="form.rememberMe"
       :resend-seconds-left="twoFactor.resendSecondsLeft.value"
       :sending="twoFactor.sending.value"
       :verifying="twoFactor.verifying.value || loading"
@@ -219,7 +218,7 @@ const login = async () => {
 
   // the password is right and the platform asks for the emailed code (an MFA module is installed and on)
   if (signInResult.value.requiresTwoFactor) {
-    const error = await twoFactor.begin(form.username, form.password);
+    const error = await twoFactor.begin(form.rememberMe);
     if (!error) return;
     signInResult.value = { succeeded: false, error: formatTwoFactorError(error, t) };
     form.password = "";

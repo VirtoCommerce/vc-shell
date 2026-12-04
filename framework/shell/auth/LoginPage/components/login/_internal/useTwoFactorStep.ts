@@ -1,14 +1,14 @@
 import { computed, onScopeDispose, readonly, ref } from "vue";
-import { requestTwoFactorCode, verifyTwoFactorCode, type ITwoFactorError } from "@shell/auth/sign-in/twoFactorSignIn";
+import { sendTwoFactorCode, verifyTwoFactorCode, type ITwoFactorError } from "@shell/auth/sign-in/twoFactorSignIn";
 import { isRetryableTwoFactorError } from "@shell/auth/utils";
 
 /**
  * State of the sign-in code step that follows a password the platform answered with `requiresTwoFactor`.
- * The password is kept only to ask for another code, and forgotten when the step ends.
+ * The half-done sign-in lives in the platform's two-factor cookie, so the step keeps no password.
  */
 export function useTwoFactorStep() {
   const active = ref(false);
-  const token = ref<string>();
+  const provider = ref<string>();
   const destination = ref<string>();
   const error = ref<ITwoFactorError>();
   const codeResent = ref(false);
@@ -18,14 +18,14 @@ export function useTwoFactorStep() {
   // a code was accepted: the session exists and the page is on its way out
   const done = ref(false);
 
-  let credentials: { username: string; password: string } | undefined;
+  let rememberMe = false;
   // bumped by cancel(): an answer that arrives for an earlier step is dropped
   let generation = 0;
   let resendDeadline = 0;
   let timer: ReturnType<typeof setInterval> | undefined;
 
   const isFinal = computed(() => !!error.value && !isRetryableTwoFactorError(error.value));
-  const usable = () => active.value && !done.value && !isFinal.value && !!credentials && !!token.value;
+  const usable = () => active.value && !done.value && !isFinal.value;
 
   function stopCountdown() {
     if (timer) clearInterval(timer);
@@ -48,14 +48,14 @@ export function useTwoFactorStep() {
     timer = setInterval(tick, 1000);
   }
 
-  async function begin(username: string, password: string): Promise<ITwoFactorError | undefined> {
+  async function begin(remember = false): Promise<ITwoFactorError | undefined> {
     cancel();
     sending.value = true;
     try {
-      const result = await requestTwoFactorCode(username, password);
+      const result = await sendTwoFactorCode();
       if (!result.ok) return { code: result.code, status: result.status };
-      credentials = { username, password };
-      token.value = result.challenge.twoFactorToken;
+      rememberMe = remember;
+      provider.value = result.challenge.provider;
       destination.value = result.challenge.destination;
       active.value = true;
       startCountdown(result.challenge.resendSecondsRemaining);
@@ -67,19 +67,20 @@ export function useTwoFactorStep() {
 
   async function resend(): Promise<void> {
     if (!usable() || sending.value || verifying.value || resendSecondsLeft.value > 0) return;
-    const { username, password } = credentials!;
     const current = generation;
     error.value = undefined;
     codeResent.value = false;
     sending.value = true;
     try {
-      const result = await requestTwoFactorCode(username, password);
+      const result = await sendTwoFactorCode(provider.value);
       if (current !== generation) return;
       if (!result.ok) {
-        error.value = { code: result.code, status: result.status };
+        // asked before the module's interval ended: wait out what is left, the step stays as it was
+        if (result.code === "resend_too_soon") startCountdown(result.resendSecondsRemaining);
+        else error.value = { code: result.code, status: result.status };
         return;
       }
-      token.value = result.challenge.twoFactorToken;
+      provider.value = result.challenge.provider ?? provider.value;
       destination.value = result.challenge.destination ?? destination.value;
       codeResent.value = true;
       startCountdown(result.challenge.resendSecondsRemaining);
@@ -95,14 +96,13 @@ export function useTwoFactorStep() {
     codeResent.value = false;
     verifying.value = true;
     try {
-      const result = await verifyTwoFactorCode(token.value!, code);
+      const result = await verifyTwoFactorCode(code, provider.value, rememberMe);
       if (current !== generation) return false;
       if (!result.ok) {
         error.value = { code: result.code, status: result.status };
         return false;
       }
       done.value = true;
-      credentials = undefined;
       stopCountdown();
       return true;
     } catch {
@@ -118,10 +118,10 @@ export function useTwoFactorStep() {
     verifying.value = false;
     sending.value = false;
     stopCountdown();
-    credentials = undefined;
+    rememberMe = false;
     active.value = false;
     done.value = false;
-    token.value = undefined;
+    provider.value = undefined;
     destination.value = undefined;
     error.value = undefined;
     codeResent.value = false;

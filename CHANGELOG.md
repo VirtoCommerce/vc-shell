@@ -1,5 +1,11 @@
 # Changelog
 
+## [2.16.1](https://github.com/VirtoCommerce/vc-shell/compare/v2.16.0...v2.16.1) (2026-12-04)
+
+### Bug Fixes
+
+- **framework:** finish the MFA sign-in through the module's cookie endpoints (2.16) (#446) ([ca9a2e4](https://github.com/VirtoCommerce/vc-shell/commit/ca9a2e4335879691a745bc02de2fa661b7983336)), closes [#446](https://github.com/VirtoCommerce/vc-shell/issues/446) [vc-platform#3195](https://github.com/vc-platform/issues/3195) [#436](https://github.com/VirtoCommerce/vc-shell/issues/436) [#439](https://github.com/VirtoCommerce/vc-shell/issues/439) [#444](https://github.com/VirtoCommerce/vc-shell/issues/444) [#445](https://github.com/VirtoCommerce/vc-shell/issues/445)
+
 # [2.16.0](https://github.com/VirtoCommerce/vc-shell/compare/v2.15.0...v2.16.0) (2026-12-01)
 
 ### Features

@@ -10,6 +10,8 @@ export interface ITwoFactorChallenge {
   /** Masked address the code went to, e.g. `j•••h@acme.com` */
   destination?: string;
   resendSecondsRemaining?: number;
+  /** No code was sent now: one sent moments ago (`resend_too_soon`) is still valid */
+  alreadySent?: boolean;
 }
 
 export interface ITwoFactorError {
@@ -19,9 +21,7 @@ export interface ITwoFactorError {
   status?: number;
 }
 
-export type TwoFactorChallengeResult =
-  | { ok: true; challenge: ITwoFactorChallenge }
-  | ({ ok: false; resendSecondsRemaining?: number } & ITwoFactorError);
+export type TwoFactorChallengeResult = { ok: true; challenge: ITwoFactorChallenge } | ({ ok: false } & ITwoFactorError);
 export type TwoFactorVerifyResult = { ok: true } | ({ ok: false } & ITwoFactorError);
 
 interface IMfaBody {
@@ -59,23 +59,25 @@ async function post(url: string, payload: unknown): Promise<Answer> {
   return { ok: true, body };
 }
 
-/** Emails a code for the sign-in the cookie login started. Without a provider the module picks the default one. */
+function challenge(body: IMfaBody, alreadySent?: boolean): ITwoFactorChallenge {
+  return {
+    provider: body.provider,
+    destination: body.providers?.find((p) => p.name === body.provider)?.destination,
+    resendSecondsRemaining: body.resendSecondsRemaining ?? undefined,
+    ...(alreadySent ? { alreadySent } : {}),
+  };
+}
+
+/**
+ * Emails a code for the sign-in the cookie login started. Without a provider the module picks the default one.
+ * Within the module's resend interval (signing in again, a second tab) it sends none and answers `resend_too_soon`:
+ * the code sent moments ago is still valid, so that is a challenge too, as in the Back Office.
+ */
 export async function sendTwoFactorCode(provider?: string): Promise<TwoFactorChallengeResult> {
   const answer = await post("/api/mfa/signin/send", { provider: provider ?? null });
-  if (!answer.ok) {
-    const { code, status, body } = answer;
-    return { ok: false, code, status, resendSecondsRemaining: body?.resendSecondsRemaining ?? undefined };
-  }
-
-  const { body } = answer;
-  return {
-    ok: true,
-    challenge: {
-      provider: body.provider,
-      destination: body.providers?.find((p) => p.name === body.provider)?.destination,
-      resendSecondsRemaining: body.resendSecondsRemaining ?? undefined,
-    },
-  };
+  if (answer.ok) return { ok: true, challenge: challenge(answer.body) };
+  if (answer.code === "resend_too_soon" && answer.body) return { ok: true, challenge: challenge(answer.body, true) };
+  return { ok: false, code: answer.code, status: answer.status };
 }
 
 /** Checks the code; on success the platform sets the session cookie. */

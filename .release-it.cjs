@@ -85,9 +85,21 @@ function createStableWriterOpts() {
   };
 }
 
+// A support branch (support/2.16.x) releases patches of an older minor: no GitHub "Latest" badge, and only the
+// tags it grew from count. scripts/release-branch.ts holds the rules. See RELEASING.md, "Support releases".
+function isSupportBranch() {
+  try {
+    const branch = process.env.GITHUB_REF_NAME || execSync("git rev-parse --abbrev-ref HEAD", { encoding: "utf8" });
+    return /^support\/\d+\.\d+\.x$/.test(branch.trim());
+  } catch {
+    return false;
+  }
+}
+
 function getLastStableTag() {
   try {
-    return execSync("git tag --sort=-v:refname", { encoding: "utf8" })
+    // --merged: a tag released from another branch is not where this one's changes start
+    return execSync("git tag --merged HEAD --sort=-v:refname", { encoding: "utf8" })
       .split("\n")
       .map((tag) => tag.trim())
       .find((tag) => /^v\d+\.\d+\.\d+$/.test(tag));
@@ -102,7 +114,7 @@ const lastStableTag = isPrerelease ? undefined : getLastStableTag();
 module.exports = {
   git: {
     requireCleanWorkingDir: true,
-    requireBranch: ["main"],
+    requireBranch: ["main", "support/*.x"],
     requireUpstream: true,
     requireCommits: isPrerelease,
     tagName: "v${version}",
@@ -119,6 +131,7 @@ module.exports = {
     release: !isPrerelease,
     releaseName: "v${version}",
     draft: false,
+    makeLatest: !isSupportBranch(),
   },
   plugins: {
     "@release-it/conventional-changelog": {
@@ -140,6 +153,8 @@ module.exports = {
     },
   },
   hooks: {
+    // stops before the commit and tag when the version doesn't belong on this branch
+    "before:bump": "tsx scripts/release-branch.ts version ${version}",
     "before:release": "tsx scripts/release-hooks.ts before-release ${version}",
     // Build AFTER the version bump: buildInfo.ts inlines the version from
     // package.json at build time, so the bundle must be produced post-bump for

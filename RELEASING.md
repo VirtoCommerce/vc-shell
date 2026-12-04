@@ -99,20 +99,33 @@ See [CONTRIBUTING.md — Testing PR Previews](./CONTRIBUTING.md#testing-pr-previ
 
 ## Support releases
 
-A fix for an app that can't move to the current minor ships as a patch of its minor from a `support/<major>.<minor>` branch (`support/2.16` → `2.16.1`).
+A fix for an app that can't move to the current minor ships as a patch of its minor from a support branch.
 
-1. Create the branch from the minor's last tag, once: `git push origin v2.16.0:refs/heads/support/2.16`. It has no workflow changes of its own, so cherry-pick the commit that added support releases if the tag predates it.
-2. Open pull requests against `support/2.16`. Cherry-pick fixes from `main` where they apply; `yarn check:audit` runs on release, so the branch needs the dependency fixes `main` got too.
-3. Actions → Publish → **Use workflow from** `support/2.16`, `release-type: patch`, `prerelease: none`.
+### Branch names
 
-What differs from a release from `main`:
+Releases run only from `main` and from `support/<major>.<minor>.x`, e.g. `support/2.16.x`, the same convention as semantic-release maintenance branches and Angular's `17.3.x`. The name is a contract: the branch releases `2.16.x` and nothing else. Any other branch name stops the release.
+
+### Releasing a patch
+
+1. Create the branch from the minor's last tag, once: `git push origin v2.16.0:refs/heads/support/2.16.x`. If the tag predates support releases, cherry-pick the commit that added them first.
+2. Open pull requests against `support/2.16.x`. Cherry-pick fixes from `main` where they apply; `yarn check:audit` runs on release, so the branch needs the dependency fixes `main` got too.
+3. Actions → Publish → **Use workflow from** `support/2.16.x`, `release-type: auto` or `patch`, `prerelease: none`.
+
+### What the release checks
+
+`scripts/release-branch.ts` holds the rules; the workflow and release-it call it.
+
+- Before anything runs: the branch is `main` or `support/<major>.<minor>.x`; on a support branch only `auto`/`patch` and no prerelease.
+- Before the version commit and tag (release-it `before:bump`): on a support branch the version is `2.16.x`, a stable one, and below the npm `latest` of `@vc-shell/framework`. A branch cut from the wrong tag, or a patch that would outrank `main`, stops here, with nothing pushed.
+
+### What differs from a release from `main`
 
 - npm dist-tag `support-2.16`, not `latest`. Apps pin the minor: `"@vc-shell/framework": "~2.16.1"`.
 - The GitHub Release isn't marked Latest.
 - The changelog and the bump start from the last tag on the branch.
 - vc-docs isn't synced: it follows `main`.
 
-Only a minor older than the one on `main` gets a support branch. `main` takes the next patch of its own minor from the last tag it has, so `support/2.17` next to `main` on 2.17 would release the same version.
+Only a minor older than the one on `main` gets a support branch: the npm `latest` check stops `support/2.17.x` while `main` is on 2.17.
 
 ## Commit Convention
 

@@ -171,7 +171,7 @@
     "tiptap-markdown": "^0.9.0",
     "truncate-html": "^1.1.1",
     "vue-currency-input": "^3.0.5",
-    "vue-i18n": "^11.4.14",
+    "vue-i18n": "^11.4.22",
     "vue3-application-insights": "^1.1.0",
     "vue3-touch-events": "^4.1.8",
     "web-vitals": "^5.1.0"
@@ -205,7 +205,7 @@
     "@vitejs/plugin-vue": "^5.2.3",
     "@vue/test-utils": "^2.4.5",
     "cypress-signalr-mock": "^1.5.0",
-    "esbuild": "^0.28.1",
+    "esbuild": "^0.28.2",
     "jsdom": "^24.1.0",
     "postcss": "^8.4.32",
     "sass": "^1.87.0",

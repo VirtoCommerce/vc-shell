@@ -1,6 +1,6 @@
 {
   "name": "@vc-shell/ts-config",
-  "version": "2.17.0",
+  "version": "2.18.0",
   "main": "./tsconfig.json",
   "files": [
     "tsconfig.json"

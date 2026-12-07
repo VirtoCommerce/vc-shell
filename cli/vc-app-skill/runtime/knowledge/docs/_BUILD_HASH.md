@@ -1,1 +1,1 @@
-Synced from framework at commit 0bac87933 on 2026-12-03T17:18:12.475Z
+Synced from framework at commit af49fac22 on 2026-12-07T13:04:01.606Z

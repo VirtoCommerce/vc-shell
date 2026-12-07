@@ -27,7 +27,8 @@
       "SETTINGS": "Paramètres",
       "CHANGE_PASSWORD": "Changer le mot de passe",
       "PROFILE": "Profil",
-      "LOGOUT": "Se déconnecter"
+      "LOGOUT": "Se déconnecter",
+      "PASSKEYS": "Clés d'accès"
     },
     "DASHBOARD": {
       "GRID_LABEL": "Widgets du tableau de bord. Faites glisser un widget, ou sélectionnez-le et appuyez sur Entrée pour le déplacer avec les flèches.",
@@ -495,6 +496,36 @@
     "FILTERS": {
       "APPLY": "Appliquer les filtres",
       "RESET": "Réinitialiser"
+    },
+    "PASSKEYS": {
+      "TITLE": "Clés d'accès",
+      "DESCRIPTION": "Connectez-vous avec votre empreinte, votre visage ou le verrouillage de l'écran au lieu d'un mot de passe.",
+      "READ_ONLY": "Les méthodes de connexion ne peuvent pas être modifiées dans cette session (par exemple, quand vous agissez en tant qu'un autre utilisateur).",
+      "ADD": "Ajouter une clé d'accès",
+      "ADDED": "Clé d'accès ajoutée",
+      "EMPTY": "Vous n'avez pas encore de clé d'accès.",
+      "UNNAMED": "Clé d'accès sans nom",
+      "CREATED": "Créée le {date}",
+      "NAME": "Nom",
+      "RENAME": "Renommer",
+      "SAVE": "Enregistrer",
+      "CANCEL": "Annuler",
+      "DELETE": "Supprimer",
+      "DELETE_CONFIRM": "Supprimer la clé d'accès « {name} » ? Vous ne pourrez plus vous connecter avec elle.",
+      "LAST_KEY": "C'est votre seul moyen de connexion, il ne peut donc pas être supprimé",
+      "CLOSE": "Fermer",
+      "NOT_SUPPORTED": "Ce navigateur ne peut pas créer de clés d'accès.",
+      "STATES": {
+        "DEVICE_ONLY": "Sur l'appareil uniquement",
+        "BACKED_UP": "Sauvegardée",
+        "NOT_BACKED_UP": "Non sauvegardée"
+      },
+      "ERRORS": {
+        "LOAD_FAILED": "Vos clés d'accès n'ont pas pu être chargées. Réessayez plus tard.",
+        "ALREADY_REGISTERED": "Cet appareil possède déjà une clé d'accès pour votre compte.",
+        "SAVE_FAILED": "La clé d'accès n'a pas pu être enregistrée. Réessayez.",
+        "FAILED": "Une erreur s'est produite. Réessayez."
+      }
     }
   },
   "INVITATION": {
@@ -584,6 +615,13 @@
         "PROVIDER_NOT_AVAILABLE": "Impossible d'envoyer un code de connexion à ce compte. Contactez votre administrateur.",
         "UNAVAILABLE": "Une deuxième étape de connexion est requise, mais elle n’est pas disponible. Contactez votre administrateur.",
         "REQUEST_FAILED": "Impossible de joindre le serveur. Vérifiez votre connexion et réessayez."
+      }
+    },
+    "PASSKEY": {
+      "SIGN_IN": "Se connecter avec une clé d'accès",
+      "ERRORS": {
+        "NOT_RECOGNIZED": "Cette clé d'accès n'est pas reconnue. Essayez-en une autre ou connectez-vous avec votre mot de passe.",
+        "FAILED": "La connexion avec une clé d'accès a échoué. Réessayez ou connectez-vous avec votre mot de passe."
       }
     }
   },

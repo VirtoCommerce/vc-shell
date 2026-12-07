@@ -1,6 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/vue3-vite";
 import Login from "./Login.vue";
 import { mockPlatformApiFetch, patchUserManagement } from "@shell/_internal/_storybook-helpers";
+import { resetSignInMethods } from "@shell/auth/sign-in/passkeys";
+import { jsonResponse, useStoryFetch } from "../../../../../../.storybook/story-mocks";
 
 /** Login page with credentials form, SSO providers, and forgot-password navigation. */
 const meta = {
@@ -10,6 +12,8 @@ const meta = {
   decorators: [
     () => ({
       setup() {
+        // each story asks for the sign-in methods again
+        resetSignInMethods();
         mockPlatformApiFetch();
         patchUserManagement();
       },
@@ -50,4 +54,23 @@ export const SSOOnly: Story = {
     title: "Enterprise Login",
     subtitle: "Sign in with your organization account",
   },
+};
+
+/** The platform offers passkeys: "Sign in with a passkey" above the password form */
+export const WithPasskey: Story = {
+  decorators: [
+    () => ({
+      setup() {
+        useStoryFetch((url) =>
+          url.pathname === "/api/platform/security/sign-in-methods"
+            ? jsonResponse([
+                { name: "Password", kind: "Password" },
+                { name: "Passkey", kind: "Passkey" },
+              ])
+            : undefined,
+        );
+      },
+      template: "<story />",
+    }),
+  ],
 };

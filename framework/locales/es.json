@@ -27,7 +27,8 @@
       "SETTINGS": "Configuración",
       "CHANGE_PASSWORD": "Cambiar contraseña",
       "PROFILE": "Perfil",
-      "LOGOUT": "Cerrar sesión"
+      "LOGOUT": "Cerrar sesión",
+      "PASSKEYS": "Claves de acceso"
     },
     "DASHBOARD": {
       "GRID_LABEL": "Widgets del panel. Arrastre un widget, o selecciónelo y pulse Intro para reorganizarlo con las teclas de flecha.",
@@ -495,6 +496,36 @@
     "FILTERS": {
       "APPLY": "Aplicar filtros",
       "RESET": "Restablecer"
+    },
+    "PASSKEYS": {
+      "TITLE": "Claves de acceso",
+      "DESCRIPTION": "Inicie sesión con su huella, su rostro o el bloqueo de pantalla en lugar de una contraseña.",
+      "READ_ONLY": "Los métodos de inicio de sesión no se pueden cambiar en esta sesión (por ejemplo, mientras actúa como otro usuario).",
+      "ADD": "Añadir una clave de acceso",
+      "ADDED": "Clave de acceso añadida",
+      "EMPTY": "Todavía no tiene claves de acceso.",
+      "UNNAMED": "Clave de acceso sin nombre",
+      "CREATED": "Creada el {date}",
+      "NAME": "Nombre",
+      "RENAME": "Cambiar nombre",
+      "SAVE": "Guardar",
+      "CANCEL": "Cancelar",
+      "DELETE": "Eliminar",
+      "DELETE_CONFIRM": "¿Eliminar la clave de acceso «{name}»? Ya no podrá iniciar sesión con ella.",
+      "LAST_KEY": "Es su única forma de iniciar sesión, por lo que no se puede eliminar",
+      "CLOSE": "Cerrar",
+      "NOT_SUPPORTED": "Este navegador no puede crear claves de acceso.",
+      "STATES": {
+        "DEVICE_ONLY": "Solo en el dispositivo",
+        "BACKED_UP": "Con copia de seguridad",
+        "NOT_BACKED_UP": "Sin copia de seguridad"
+      },
+      "ERRORS": {
+        "LOAD_FAILED": "No se pudieron cargar sus claves de acceso. Inténtelo más tarde.",
+        "ALREADY_REGISTERED": "Este dispositivo ya tiene una clave de acceso para su cuenta.",
+        "SAVE_FAILED": "No se pudo guardar la clave de acceso. Inténtelo de nuevo.",
+        "FAILED": "Algo salió mal. Inténtelo de nuevo."
+      }
     }
   },
   "INVITATION": {
@@ -584,6 +615,13 @@
         "PROVIDER_NOT_AVAILABLE": "No podemos enviar un código a esta cuenta. Póngase en contacto con su administrador.",
         "UNAVAILABLE": "Se requiere un segundo paso de inicio de sesión, pero no está disponible. Póngase en contacto con su administrador.",
         "REQUEST_FAILED": "No se pudo conectar con el servidor. Compruebe su conexión e inténtelo de nuevo."
+      }
+    },
+    "PASSKEY": {
+      "SIGN_IN": "Iniciar sesión con una clave de acceso",
+      "ERRORS": {
+        "NOT_RECOGNIZED": "No se reconoce esta clave de acceso. Pruebe con otra o inicie sesión con su contraseña.",
+        "FAILED": "No se pudo iniciar sesión con una clave de acceso. Inténtelo de nuevo o inicie sesión con su contraseña."
       }
     }
   },

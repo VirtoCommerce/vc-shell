@@ -22,12 +22,29 @@
       @back="backToPassword"
     />
 
-    <!-- SSO Providers -->
+    <!-- SSO providers and a passkey -->
     <div
-      v-else-if="loginProviders && loginProviders.length"
+      v-else-if="loginProviders?.length || showPasskey"
       class="vc-login-page__providers"
     >
-      <ExternalProviders :providers="loginProviders" />
+      <ExternalProviders
+        v-if="loginProviders?.length"
+        :providers="loginProviders"
+      />
+
+      <VcButton
+        v-if="showPasskey"
+        variant="secondary"
+        class="vc-login-page__passkey tw-w-full"
+        :class="{ 'tw-mt-4': loginProviders?.length }"
+        icon="lucide-fingerprint"
+        data-test-id="login-passkey"
+        :loading="passkey.busy.value"
+        :disabled="loading || twoFactor.sending.value"
+        @click="signInWithPasskey"
+      >
+        {{ $t("LOGIN.PASSKEY.SIGN_IN") }}
+      </VcButton>
 
       <div
         v-if="!ssoOnly"
@@ -149,9 +166,15 @@ import { useUserManagement } from "@core/composables/useUserManagement";
 import { ExternalSignInProviderInfo, SignInResult } from "@core/api/platform";
 import { default as ExternalProviders } from "@shell/auth/sign-in/external-providers.vue";
 import { useExternalProvider } from "@shell/auth/sign-in/useExternalProvider";
-import { resolveSafeRedirectPath, formatSignInError, formatTwoFactorError } from "@shell/auth/utils";
+import {
+  resolveSafeRedirectPath,
+  formatSignInError,
+  formatTwoFactorError,
+  formatPasskeyError,
+} from "@shell/auth/utils";
 import TwoFactorStep from "@shell/auth/LoginPage/components/login/_internal/TwoFactorStep.vue";
 import { useTwoFactorStep } from "@shell/auth/LoginPage/components/login/_internal/useTwoFactorStep";
+import { usePasskeySignIn } from "@shell/auth/LoginPage/components/login/_internal/usePasskeySignIn";
 import { useI18n } from "vue-i18n";
 import { ExtensionPoint } from "@core/plugins/extension-points";
 import { createLogger } from "@core/utilities";
@@ -181,12 +204,16 @@ const twoFactor = useTwoFactorStep();
 const twoFactorErrorMessage = computed(() =>
   twoFactor.error.value ? formatTwoFactorError(twoFactor.error.value, t) : undefined,
 );
+const passkey = usePasskeySignIn();
+// SSO-only sign-in keeps to the organization's providers
+const showPasskey = computed(() => !props.ssoOnly && passkey.available.value);
 const { getProviders } = useExternalProvider();
 const isValid = useIsFormValid();
 const loginProviders = ref<ExternalSignInProviderInfo[]>();
 const providersLoaded = ref(false);
 
 onMounted(async () => {
+  void passkey.load();
   loginProviders.value = await getProviders();
   providersLoaded.value = true;
 });
@@ -252,6 +279,24 @@ async function verifyCode(code: string) {
     twoFactor.cancel();
     form.password = "";
     signInResult.value = { succeeded: false, error: formatTwoFactorError({}, t) };
+    return;
+  }
+  await finishSignIn();
+}
+
+async function signInWithPasskey() {
+  signInResult.value = { succeeded: true };
+  const result = await passkey.signIn();
+  // the user closed the browser's prompt
+  if (result === undefined) return;
+  if (result !== true) {
+    signInResult.value = { succeeded: false, error: formatPasskeyError(result, t) };
+    return;
+  }
+  // the passkey set the session cookie; the user is loaded as after any sign-in
+  await loadUser();
+  if (!user.value) {
+    signInResult.value = { succeeded: false, error: formatPasskeyError({}, t) };
     return;
   }
   await finishSignIn();

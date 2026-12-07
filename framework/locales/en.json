@@ -27,7 +27,8 @@
       "SETTINGS": "Settings",
       "CHANGE_PASSWORD": "Change password",
       "PROFILE": "Profile",
-      "LOGOUT": "Log Out"
+      "LOGOUT": "Log Out",
+      "PASSKEYS": "Passkeys"
     },
     "DASHBOARD": {
       "GRID_LABEL": "Dashboard widgets. Drag a widget, or focus one and press Enter to rearrange with the arrow keys.",
@@ -495,6 +496,36 @@
     "FILTERS": {
       "APPLY": "Apply filters",
       "RESET": "Reset"
+    },
+    "PASSKEYS": {
+      "TITLE": "Passkeys",
+      "DESCRIPTION": "Sign in with your fingerprint, face or screen lock instead of a password.",
+      "READ_ONLY": "Sign-in methods can't be changed in this session (for example, while you act as another user).",
+      "ADD": "Add a passkey",
+      "ADDED": "Passkey added",
+      "EMPTY": "You have no passkeys yet.",
+      "UNNAMED": "Unnamed passkey",
+      "CREATED": "Created {date}",
+      "NAME": "Name",
+      "RENAME": "Rename",
+      "SAVE": "Save",
+      "CANCEL": "Cancel",
+      "DELETE": "Delete",
+      "DELETE_CONFIRM": "Delete the passkey “{name}”? You won't be able to sign in with it any more.",
+      "LAST_KEY": "This is your only way to sign in, so it can't be deleted",
+      "CLOSE": "Close",
+      "NOT_SUPPORTED": "This browser can't create passkeys.",
+      "STATES": {
+        "DEVICE_ONLY": "Device only",
+        "BACKED_UP": "Backed up",
+        "NOT_BACKED_UP": "Not backed up"
+      },
+      "ERRORS": {
+        "LOAD_FAILED": "Your passkeys couldn't be loaded. Try again later.",
+        "ALREADY_REGISTERED": "This device already has a passkey for your account.",
+        "SAVE_FAILED": "The passkey couldn't be saved. Try again.",
+        "FAILED": "Something went wrong. Try again."
+      }
     }
   },
   "INVITATION": {
@@ -584,6 +615,13 @@
         "PROVIDER_NOT_AVAILABLE": "We can't send a sign-in code to this account. Contact your administrator.",
         "UNAVAILABLE": "A second sign-in step is required, but it isn't available. Contact your administrator.",
         "REQUEST_FAILED": "We couldn't reach the server. Check your connection and try again."
+      }
+    },
+    "PASSKEY": {
+      "SIGN_IN": "Sign in with a passkey",
+      "ERRORS": {
+        "NOT_RECOGNIZED": "This passkey isn't recognized. Try another one or sign in with your password.",
+        "FAILED": "We couldn't sign you in with a passkey. Try again or sign in with your password."
       }
     }
   },

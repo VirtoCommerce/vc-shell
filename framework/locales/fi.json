@@ -27,7 +27,8 @@
       "SETTINGS": "Asetukset",
       "CHANGE_PASSWORD": "Vaihda salasana",
       "PROFILE": "Profiili",
-      "LOGOUT": "Kirjaudu ulos"
+      "LOGOUT": "Kirjaudu ulos",
+      "PASSKEYS": "Pääsyavaimet"
     },
     "DASHBOARD": {
       "GRID_LABEL": "Koontinäytön pienoisohjelmat. Vedä pienoisohjelmaa tai valitse se ja paina Enter järjestääksesi sen nuolinäppäimillä.",
@@ -495,6 +496,36 @@
     "FILTERS": {
       "APPLY": "Käytä suodattimia",
       "RESET": "Nollaa"
+    },
+    "PASSKEYS": {
+      "TITLE": "Pääsyavaimet",
+      "DESCRIPTION": "Kirjaudu sormenjäljellä, kasvoilla tai näytön lukituksella salasanan sijaan.",
+      "READ_ONLY": "Kirjautumistapoja ei voi muuttaa tässä istunnossa (esimerkiksi toimiessasi toisena käyttäjänä).",
+      "ADD": "Lisää pääsyavain",
+      "ADDED": "Pääsyavain lisätty",
+      "EMPTY": "Sinulla ei ole vielä pääsyavaimia.",
+      "UNNAMED": "Nimetön pääsyavain",
+      "CREATED": "Luotu {date}",
+      "NAME": "Nimi",
+      "RENAME": "Nimeä uudelleen",
+      "SAVE": "Tallenna",
+      "CANCEL": "Peruuta",
+      "DELETE": "Poista",
+      "DELETE_CONFIRM": "Poistetaanko pääsyavain ”{name}”? Et voi enää kirjautua sillä.",
+      "LAST_KEY": "Tämä on ainoa kirjautumistapasi, joten sitä ei voi poistaa",
+      "CLOSE": "Sulje",
+      "NOT_SUPPORTED": "Tämä selain ei voi luoda pääsyavaimia.",
+      "STATES": {
+        "DEVICE_ONLY": "Vain laitteella",
+        "BACKED_UP": "Varmuuskopioitu",
+        "NOT_BACKED_UP": "Ei varmuuskopioitu"
+      },
+      "ERRORS": {
+        "LOAD_FAILED": "Pääsyavaimia ei voitu ladata. Yritä myöhemmin uudelleen.",
+        "ALREADY_REGISTERED": "Tällä laitteella on jo pääsyavain tilillesi.",
+        "SAVE_FAILED": "Pääsyavainta ei voitu tallentaa. Yritä uudelleen.",
+        "FAILED": "Jokin meni vikaan. Yritä uudelleen."
+      }
     }
   },
   "INVITATION": {
@@ -584,6 +615,13 @@
         "PROVIDER_NOT_AVAILABLE": "Tälle tilille ei voi lähettää kirjautumiskoodia. Ota yhteyttä järjestelmänvalvojaan.",
         "UNAVAILABLE": "Toinen kirjautumisvaihe vaaditaan, mutta se ei ole käytettävissä. Ota yhteyttä järjestelmänvalvojaan.",
         "REQUEST_FAILED": "Palvelimeen ei saatu yhteyttä. Tarkista yhteys ja yritä uudelleen."
+      }
+    },
+    "PASSKEY": {
+      "SIGN_IN": "Kirjaudu pääsyavaimella",
+      "ERRORS": {
+        "NOT_RECOGNIZED": "Tätä pääsyavainta ei tunnistettu. Kokeile toista tai kirjaudu salasanalla.",
+        "FAILED": "Kirjautuminen pääsyavaimella epäonnistui. Yritä uudelleen tai kirjaudu salasanalla."
       }
     }
   },

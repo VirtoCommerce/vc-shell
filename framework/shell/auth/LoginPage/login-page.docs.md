@@ -114,6 +114,7 @@ add({
 - **Inline error messages**: Displays error messages for invalid credentials and generic authentication errors directly in the form
 - **Forgot password link**: Navigates to the `ForgotPassword` route
 - **Sign-in code (multi-factor authentication)**: When the platform requires a second factor, the page asks for the code it emailed before signing in
+- **Passkeys**: When the platform offers passkeys, a "Sign in with a passkey" button signs in with the browser's passkey prompt
 
 ## Details
 
@@ -143,6 +144,22 @@ Only platform endpoints are called; the shell does not use the module's own API.
 - **No access token after a code**: the page doesn't request a bearer token (that would need a second code). `getAccessToken()` returns `null` for such a session, and the AI agent is hidden, as it is after a sign-in with an external provider.
 - **Known limitation**: with the global setting off, a user whose own store or organization requires MFA signs in without a code, but the token request after the cookie sign-in makes the module email a code nobody enters.
 
+## Passkeys
+
+With [vc-module-passkeys](https://github.com/VirtoCommerce/vc-module-passkeys) installed (platform 3.1107 or later), the page shows "Sign in with a passkey" next to the SSO providers. Apps need no changes.
+
+1. On mount the page asks the platform for its sign-in methods (`GET /api/platform/security/sign-in-methods`, anonymous). The button shows only when the list has `Passkey` and the browser supports passkeys.
+2. On click the page gets the WebAuthn options from the module (`POST /api/passkeys/request-options`) and opens the browser's passkey prompt.
+3. The page signs in with the `passkey` grant on the cookie sign-in endpoint (`POST /api/platform/security/sign-in`), loads the user and continues as after a password.
+
+The module's own API is called only when the platform lists the method. A passkey sign-in asks for no code: the passkey is already a second factor.
+
+- **Closing the prompt** shows nothing; the user can pick the password form instead.
+- **An unknown passkey** (deleted, or made for another site) reads "This passkey isn't recognized".
+- **`ssoOnly`** hides the button: an SSO-only page keeps to the organization's providers.
+- **Remember me** doesn't apply: the session ends with the browser, as after a code.
+- **Adding and managing passkeys** happens in the settings menu, under **Passkeys** (see [Passkeys](../../components/passkeys/passkeys.docs.md)). A passkey added in another app on the same platform (Admin Shell) works here too.
+
 ## Tips
 
 - The `ssoOnly` prop completely hides the username/password form. Use this when your organization requires all users to authenticate through a corporate identity provider.
@@ -154,5 +171,6 @@ Only platform endpoints are called; the shell does not use the module's own API.
 
 - **VcAuthLayout** - The underlying centered card layout
 - **ExternalProviders** - SSO provider button list
+- **Passkeys** - The settings popup where users add and manage their passkeys
 - **ForgotPasswordPage** - Linked from the "Forgot password?" button
 - **ChangePasswordPage** - Redirect target for expired passwords

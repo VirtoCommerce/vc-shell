@@ -1,4 +1,5 @@
 import type { ITwoFactorError } from "@shell/auth/sign-in/twoFactorSignIn";
+import type { IPasskeyError } from "@shell/auth/sign-in/passkeys";
 
 /**
  * Validates and sanitizes a post-login redirect path.
@@ -55,6 +56,16 @@ export function formatTwoFactorError(error: ITwoFactorError, t: TranslateFn): st
   // no answer at all (offline, a dropped connection): the password was fine, the request wasn't
   if (error.status === undefined) return t("LOGIN.MFA.ERRORS.REQUEST_FAILED");
   return formatSignInError({ status: error.status }, t);
+}
+
+/**
+ * Message for a refused passkey sign-in. The platform answers `login_failed` for a passkey it doesn't know; a locked
+ * account and a failed request read as for the sign-in code.
+ */
+export function formatPasskeyError(error: IPasskeyError, t: TranslateFn): string {
+  if (error.code === "login_failed" || error.code === "invalid_grant") return t("LOGIN.PASSKEY.ERRORS.NOT_RECOGNIZED");
+  if (error.code === "passkey_failed") return t("LOGIN.PASSKEY.ERRORS.FAILED");
+  return formatTwoFactorError(error, t);
 }
 
 /**

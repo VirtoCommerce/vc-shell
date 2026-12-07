@@ -4,6 +4,7 @@ import {
   formatSignInError,
   validatePasswordChange,
   formatTwoFactorError,
+  formatPasskeyError,
   isRetryableTwoFactorError,
 } from "./utils";
 
@@ -179,5 +180,26 @@ describe("isRetryableTwoFactorError", () => {
     expect(isRetryableTwoFactorError({ code: "code_attempts_exceeded", status: 400 })).toBe(false);
     expect(isRetryableTwoFactorError({ code: "invalid_two_factor_token", status: 400 })).toBe(false);
     expect(isRetryableTwoFactorError({ status: 400 })).toBe(false);
+  });
+});
+
+describe("formatPasskeyError", () => {
+  const t = (key: string) => key;
+
+  it("says the platform doesn't know the passkey", () => {
+    expect(formatPasskeyError({ code: "login_failed", status: 400 }, t)).toBe("LOGIN.PASSKEY.ERRORS.NOT_RECOGNIZED");
+    expect(formatPasskeyError({ code: "invalid_grant", status: 400 }, t)).toBe("LOGIN.PASSKEY.ERRORS.NOT_RECOGNIZED");
+  });
+
+  it("says the browser or the module failed", () => {
+    expect(formatPasskeyError({ code: "passkey_failed" }, t)).toBe("LOGIN.PASSKEY.ERRORS.FAILED");
+  });
+
+  it("reads a locked account as for the sign-in code", () => {
+    expect(formatPasskeyError({ code: "user_is_locked_out", status: 400 }, t)).toBe("LOGIN.MFA.ERRORS.LOCKED_OUT");
+  });
+
+  it("says the server couldn't be reached", () => {
+    expect(formatPasskeyError({}, t)).toBe("LOGIN.MFA.ERRORS.REQUEST_FAILED");
   });
 });

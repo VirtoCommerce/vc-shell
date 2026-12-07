@@ -27,7 +27,8 @@
       "SETTINGS": "设置",
       "CHANGE_PASSWORD": "更改密码",
       "PROFILE": "个人资料",
-      "LOGOUT": "退出登录"
+      "LOGOUT": "退出登录",
+      "PASSKEYS": "通行密钥"
     },
     "DASHBOARD": {
       "GRID_LABEL": "仪表板小组件。拖动小组件，或选中后按 Enter 键，再用方向键重新排列。",
@@ -495,6 +496,36 @@
     "FILTERS": {
       "APPLY": "应用筛选",
       "RESET": "重置"
+    },
+    "PASSKEYS": {
+      "TITLE": "通行密钥",
+      "DESCRIPTION": "使用指纹、面容或屏幕锁定代替密码登录。",
+      "READ_ONLY": "此会话中无法更改登录方式（例如以其他用户身份操作时）。",
+      "ADD": "添加通行密钥",
+      "ADDED": "已添加通行密钥",
+      "EMPTY": "您还没有通行密钥。",
+      "UNNAMED": "未命名的通行密钥",
+      "CREATED": "创建于 {date}",
+      "NAME": "名称",
+      "RENAME": "重命名",
+      "SAVE": "保存",
+      "CANCEL": "取消",
+      "DELETE": "删除",
+      "DELETE_CONFIRM": "删除通行密钥“{name}”？删除后将无法再用它登录。",
+      "LAST_KEY": "这是您唯一的登录方式，因此无法删除",
+      "CLOSE": "关闭",
+      "NOT_SUPPORTED": "此浏览器无法创建通行密钥。",
+      "STATES": {
+        "DEVICE_ONLY": "仅限此设备",
+        "BACKED_UP": "已备份",
+        "NOT_BACKED_UP": "未备份"
+      },
+      "ERRORS": {
+        "LOAD_FAILED": "无法加载您的通行密钥。请稍后重试。",
+        "ALREADY_REGISTERED": "此设备已有您账户的通行密钥。",
+        "SAVE_FAILED": "无法保存通行密钥。请重试。",
+        "FAILED": "出现问题。请重试。"
+      }
     }
   },
   "INVITATION": {
@@ -584,6 +615,13 @@
         "PROVIDER_NOT_AVAILABLE": "无法向此账户发送登录验证码。请联系管理员。",
         "UNAVAILABLE": "需要第二步登录验证，但该功能不可用。请联系管理员。",
         "REQUEST_FAILED": "无法连接到服务器。请检查网络连接后重试。"
+      }
+    },
+    "PASSKEY": {
+      "SIGN_IN": "使用通行密钥登录",
+      "ERRORS": {
+        "NOT_RECOGNIZED": "无法识别此通行密钥。请换一个或使用密码登录。",
+        "FAILED": "无法使用通行密钥登录。请重试或使用密码登录。"
       }
     }
   },

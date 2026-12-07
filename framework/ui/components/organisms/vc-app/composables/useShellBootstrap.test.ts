@@ -113,12 +113,12 @@ describe("useShellBootstrap", () => {
   });
 
   describe("default settings menu items", () => {
-    it("registers 4 default settings items", () => {
+    it("registers 5 default settings items", () => {
       bootstrapInScope(createOptions());
 
-      expect(mockRegisterSettingsMenuItem).toHaveBeenCalledTimes(4);
+      expect(mockRegisterSettingsMenuItem).toHaveBeenCalledTimes(5);
       const ids = mockRegisterSettingsMenuItem.mock.calls.map((c: unknown[]) => (c[0] as { id: string }).id);
-      expect(ids).toEqual(["theme-selector", "language-selector", "change-password", "logout"]);
+      expect(ids).toEqual(["theme-selector", "language-selector", "change-password", "passkeys", "logout"]);
     });
 
     it("registers items with correct groups", () => {

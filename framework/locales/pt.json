@@ -27,7 +27,8 @@
       "SETTINGS": "Configurações",
       "CHANGE_PASSWORD": "Alterar senha",
       "PROFILE": "Perfil",
-      "LOGOUT": "Sair"
+      "LOGOUT": "Sair",
+      "PASSKEYS": "Chaves de acesso"
     },
     "DASHBOARD": {
       "GRID_LABEL": "Widgets do painel. Arraste um widget, ou selecione-o e pressione Enter para reorganizá-lo com as teclas de seta.",
@@ -495,6 +496,36 @@
     "FILTERS": {
       "APPLY": "Aplicar filtros",
       "RESET": "Redefinir"
+    },
+    "PASSKEYS": {
+      "TITLE": "Chaves de acesso",
+      "DESCRIPTION": "Entre com sua impressão digital, rosto ou bloqueio de tela em vez de uma senha.",
+      "READ_ONLY": "Os métodos de entrada não podem ser alterados nesta sessão (por exemplo, ao agir como outro usuário).",
+      "ADD": "Adicionar uma chave de acesso",
+      "ADDED": "Chave de acesso adicionada",
+      "EMPTY": "Você ainda não tem chaves de acesso.",
+      "UNNAMED": "Chave de acesso sem nome",
+      "CREATED": "Criada em {date}",
+      "NAME": "Nome",
+      "RENAME": "Renomear",
+      "SAVE": "Salvar",
+      "CANCEL": "Cancelar",
+      "DELETE": "Excluir",
+      "DELETE_CONFIRM": "Excluir a chave de acesso “{name}”? Você não poderá mais entrar com ela.",
+      "LAST_KEY": "Esta é sua única forma de entrar, por isso não pode ser excluída",
+      "CLOSE": "Fechar",
+      "NOT_SUPPORTED": "Este navegador não pode criar chaves de acesso.",
+      "STATES": {
+        "DEVICE_ONLY": "Somente no dispositivo",
+        "BACKED_UP": "Com backup",
+        "NOT_BACKED_UP": "Sem backup"
+      },
+      "ERRORS": {
+        "LOAD_FAILED": "Não foi possível carregar suas chaves de acesso. Tente novamente mais tarde.",
+        "ALREADY_REGISTERED": "Este dispositivo já tem uma chave de acesso para a sua conta.",
+        "SAVE_FAILED": "Não foi possível salvar a chave de acesso. Tente novamente.",
+        "FAILED": "Algo deu errado. Tente novamente."
+      }
     }
   },
   "INVITATION": {
@@ -584,6 +615,13 @@
         "PROVIDER_NOT_AVAILABLE": "Não é possível enviar um código de acesso para esta conta. Entre em contato com o administrador.",
         "UNAVAILABLE": "É necessário um segundo passo de início de sessão, mas não está disponível. Contacte o administrador.",
         "REQUEST_FAILED": "Não foi possível contactar o servidor. Verifique a ligação e tente novamente."
+      }
+    },
+    "PASSKEY": {
+      "SIGN_IN": "Entrar com uma chave de acesso",
+      "ERRORS": {
+        "NOT_RECOGNIZED": "Esta chave de acesso não foi reconhecida. Tente outra ou entre com sua senha.",
+        "FAILED": "Não foi possível entrar com uma chave de acesso. Tente novamente ou entre com sua senha."
       }
     }
   },

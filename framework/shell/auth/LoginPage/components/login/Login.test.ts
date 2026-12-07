@@ -57,6 +57,20 @@ vi.mock("./_internal/useTwoFactorStep", async () => {
   };
 });
 
+const passkey = vi.hoisted(() => ({
+  state: {} as Record<string, { value: unknown }>,
+  load: vi.fn(),
+  signIn: vi.fn(),
+}));
+
+vi.mock("./_internal/usePasskeySignIn", async () => {
+  const { ref } = await import("vue");
+  passkey.state = { available: ref(false), busy: ref(false) };
+  return {
+    usePasskeySignIn: () => ({ ...passkey.state, load: passkey.load, signIn: passkey.signIn }),
+  };
+});
+
 vi.mock("@core/plugins/extension-points", () => ({
   ExtensionPoint: { name: "ExtensionPoint", template: "<div />" },
 }));
@@ -109,6 +123,8 @@ describe("Login.vue", () => {
       return undefined;
     });
     twoFactor.verify.mockResolvedValue(true);
+    if (passkey.state.available) passkey.state.available.value = false;
+    passkey.signIn.mockResolvedValue(true);
     twoFactor.cancel.mockImplementation(() => {
       if (twoFactor.state.active) twoFactor.state.active.value = false;
     });
@@ -336,5 +352,78 @@ describe("Login.vue", () => {
     await flushPromises();
 
     expect(twoFactor.begin).not.toHaveBeenCalled();
+  });
+
+  describe("passkey", () => {
+    const passkeyButton = (wrapper: ReturnType<typeof mountLogin>) =>
+      wrapper.findAll("button").find((b) => b.text() === "LOGIN.PASSKEY.SIGN_IN");
+
+    it("loads whether the platform offers passkeys", () => {
+      mountLogin();
+      expect(passkey.load).toHaveBeenCalled();
+    });
+
+    it("has no button when passkeys aren't available", () => {
+      const wrapper = mountLogin();
+      expect(passkeyButton(wrapper)).toBeUndefined();
+    });
+
+    it("shows the button when passkeys are available", async () => {
+      passkey.state.available.value = true;
+      const wrapper = mountLogin();
+      await flushPromises();
+      expect(passkeyButton(wrapper)).toBeDefined();
+    });
+
+    it("keeps an SSO-only page to its providers", async () => {
+      passkey.state.available.value = true;
+      const wrapper = mountLogin({ ssoOnly: true });
+      await flushPromises();
+      expect(passkeyButton(wrapper)).toBeUndefined();
+    });
+
+    it("loads the user and leaves the page after a passkey sign-in", async () => {
+      passkey.state.available.value = true;
+      const wrapper = mountLogin();
+      await flushPromises();
+      await passkeyButton(wrapper)!.trigger("click");
+      await flushPromises();
+      expect(mockUserMgmt.loadUser).toHaveBeenCalled();
+      expect(sharedRouterPushMock).toHaveBeenCalledWith("/");
+    });
+
+    it("says nothing when the user closes the browser's prompt", async () => {
+      passkey.state.available.value = true;
+      passkey.signIn.mockResolvedValue(undefined);
+      const wrapper = mountLogin();
+      await flushPromises();
+      await passkeyButton(wrapper)!.trigger("click");
+      await flushPromises();
+      expect(mockUserMgmt.loadUser).not.toHaveBeenCalled();
+      expect(sharedRouterPushMock).not.toHaveBeenCalled();
+      expect(wrapper.text()).not.toContain("LOGIN.PASSKEY.ERRORS");
+    });
+
+    it("says when the platform doesn't know the passkey", async () => {
+      passkey.state.available.value = true;
+      passkey.signIn.mockResolvedValue({ code: "login_failed", status: 400 });
+      const wrapper = mountLogin();
+      await flushPromises();
+      await passkeyButton(wrapper)!.trigger("click");
+      await flushPromises();
+      expect(wrapper.text()).toContain("LOGIN.PASSKEY.ERRORS.NOT_RECOGNIZED");
+      expect(sharedRouterPushMock).not.toHaveBeenCalled();
+    });
+
+    it("stays on the page when the user can't be loaded after the passkey", async () => {
+      passkey.state.available.value = true;
+      mockUser.value = undefined;
+      const wrapper = mountLogin();
+      await flushPromises();
+      await passkeyButton(wrapper)!.trigger("click");
+      await flushPromises();
+      expect(sharedRouterPushMock).not.toHaveBeenCalled();
+      expect(wrapper.text()).toContain("LOGIN.MFA.ERRORS.REQUEST_FAILED");
+    });
   });
 });

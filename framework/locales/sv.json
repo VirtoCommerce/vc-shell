@@ -27,7 +27,8 @@
       "SETTINGS": "Inställningar",
       "CHANGE_PASSWORD": "Ändra lösenord",
       "PROFILE": "Profil",
-      "LOGOUT": "Logga ut"
+      "LOGOUT": "Logga ut",
+      "PASSKEYS": "Nycklar"
     },
     "DASHBOARD": {
       "GRID_LABEL": "Instrumentpanelens widgetar. Dra en widget, eller markera den och tryck på Enter för att flytta den med piltangenterna.",
@@ -495,6 +496,36 @@
     "FILTERS": {
       "APPLY": "Tillämpa filter",
       "RESET": "Återställ"
+    },
+    "PASSKEYS": {
+      "TITLE": "Nycklar",
+      "DESCRIPTION": "Logga in med fingeravtryck, ansikte eller skärmlås i stället för ett lösenord.",
+      "READ_ONLY": "Inloggningsmetoder kan inte ändras i den här sessionen (till exempel när du agerar som en annan användare).",
+      "ADD": "Lägg till en nyckel",
+      "ADDED": "Nyckeln har lagts till",
+      "EMPTY": "Du har inga nycklar ännu.",
+      "UNNAMED": "Namnlös nyckel",
+      "CREATED": "Skapad {date}",
+      "NAME": "Namn",
+      "RENAME": "Byt namn",
+      "SAVE": "Spara",
+      "CANCEL": "Avbryt",
+      "DELETE": "Ta bort",
+      "DELETE_CONFIRM": "Ta bort nyckeln ”{name}”? Du kan inte längre logga in med den.",
+      "LAST_KEY": "Det här är ditt enda sätt att logga in, så det kan inte tas bort",
+      "CLOSE": "Stäng",
+      "NOT_SUPPORTED": "Den här webbläsaren kan inte skapa nycklar.",
+      "STATES": {
+        "DEVICE_ONLY": "Endast på enheten",
+        "BACKED_UP": "Säkerhetskopierad",
+        "NOT_BACKED_UP": "Inte säkerhetskopierad"
+      },
+      "ERRORS": {
+        "LOAD_FAILED": "Dina nycklar kunde inte läsas in. Försök igen senare.",
+        "ALREADY_REGISTERED": "Den här enheten har redan en nyckel för ditt konto.",
+        "SAVE_FAILED": "Nyckeln kunde inte sparas. Försök igen.",
+        "FAILED": "Något gick fel. Försök igen."
+      }
     }
   },
   "INVITATION": {
@@ -584,6 +615,13 @@
         "PROVIDER_NOT_AVAILABLE": "Vi kan inte skicka en inloggningskod till det här kontot. Kontakta administratören.",
         "UNAVAILABLE": "Ett andra inloggningssteg krävs, men det är inte tillgängligt. Kontakta administratören.",
         "REQUEST_FAILED": "Det gick inte att nå servern. Kontrollera anslutningen och försök igen."
+      }
+    },
+    "PASSKEY": {
+      "SIGN_IN": "Logga in med nyckel",
+      "ERRORS": {
+        "NOT_RECOGNIZED": "Nyckeln känns inte igen. Prova en annan eller logga in med ditt lösenord.",
+        "FAILED": "Det gick inte att logga in med en nyckel. Försök igen eller logga in med ditt lösenord."
       }
     }
   },

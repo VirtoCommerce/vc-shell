@@ -27,7 +27,8 @@
       "SETTINGS": "Innstillinger",
       "CHANGE_PASSWORD": "Endre passord",
       "PROFILE": "Profil",
-      "LOGOUT": "Logg ut"
+      "LOGOUT": "Logg ut",
+      "PASSKEYS": "Tilgangsnøkler"
     },
     "DASHBOARD": {
       "GRID_LABEL": "Kontrollpanel-widgeter. Dra en widget, eller velg den og trykk Enter for å flytte den med piltastene.",
@@ -495,6 +496,36 @@
     "FILTERS": {
       "APPLY": "Bruk filtre",
       "RESET": "Tilbakestill"
+    },
+    "PASSKEYS": {
+      "TITLE": "Tilgangsnøkler",
+      "DESCRIPTION": "Logg inn med fingeravtrykk, ansikt eller skjermlås i stedet for passord.",
+      "READ_ONLY": "Påloggingsmetoder kan ikke endres i denne økten (for eksempel mens du handler som en annen bruker).",
+      "ADD": "Legg til en tilgangsnøkkel",
+      "ADDED": "Tilgangsnøkkel lagt til",
+      "EMPTY": "Du har ingen tilgangsnøkler ennå.",
+      "UNNAMED": "Tilgangsnøkkel uten navn",
+      "CREATED": "Opprettet {date}",
+      "NAME": "Navn",
+      "RENAME": "Gi nytt navn",
+      "SAVE": "Lagre",
+      "CANCEL": "Avbryt",
+      "DELETE": "Slett",
+      "DELETE_CONFIRM": "Slette tilgangsnøkkelen «{name}»? Du kan ikke lenger logge inn med den.",
+      "LAST_KEY": "Dette er din eneste måte å logge på, så den kan ikke slettes",
+      "CLOSE": "Lukk",
+      "NOT_SUPPORTED": "Denne nettleseren kan ikke opprette tilgangsnøkler.",
+      "STATES": {
+        "DEVICE_ONLY": "Kun på enheten",
+        "BACKED_UP": "Sikkerhetskopiert",
+        "NOT_BACKED_UP": "Ikke sikkerhetskopiert"
+      },
+      "ERRORS": {
+        "LOAD_FAILED": "Tilgangsnøklene kunne ikke lastes inn. Prøv igjen senere.",
+        "ALREADY_REGISTERED": "Denne enheten har allerede en tilgangsnøkkel for kontoen din.",
+        "SAVE_FAILED": "Tilgangsnøkkelen kunne ikke lagres. Prøv igjen.",
+        "FAILED": "Noe gikk galt. Prøv igjen."
+      }
     }
   },
   "INVITATION": {
@@ -584,6 +615,13 @@
         "PROVIDER_NOT_AVAILABLE": "Vi kan ikke sende en påloggingskode til denne kontoen. Kontakt administratoren.",
         "UNAVAILABLE": "Et ekstra påloggingstrinn kreves, men det er ikke tilgjengelig. Kontakt administratoren.",
         "REQUEST_FAILED": "Kunne ikke nå serveren. Kontroller tilkoblingen og prøv igjen."
+      }
+    },
+    "PASSKEY": {
+      "SIGN_IN": "Logg inn med tilgangsnøkkel",
+      "ERRORS": {
+        "NOT_RECOGNIZED": "Denne tilgangsnøkkelen gjenkjennes ikke. Prøv en annen eller logg inn med passordet ditt.",
+        "FAILED": "Innlogging med tilgangsnøkkel mislyktes. Prøv igjen eller logg inn med passordet ditt."
       }
     }
   },

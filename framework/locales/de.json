@@ -27,7 +27,8 @@
       "SETTINGS": "Einstellungen",
       "CHANGE_PASSWORD": "Passwort ändern",
       "PROFILE": "Profil",
-      "LOGOUT": "Abmelden"
+      "LOGOUT": "Abmelden",
+      "PASSKEYS": "Passkeys"
     },
     "DASHBOARD": {
       "GRID_LABEL": "Dashboard-Widgets. Ziehen Sie ein Widget oder wählen Sie es aus und drücken Sie die Eingabetaste, um es mit den Pfeiltasten neu anzuordnen.",
@@ -495,6 +496,36 @@
     "FILTERS": {
       "APPLY": "Filter anwenden",
       "RESET": "Zurücksetzen"
+    },
+    "PASSKEYS": {
+      "TITLE": "Passkeys",
+      "DESCRIPTION": "Melden Sie sich mit Fingerabdruck, Gesicht oder Bildschirmsperre statt mit einem Passwort an.",
+      "READ_ONLY": "Anmeldemethoden können in dieser Sitzung nicht geändert werden (z. B. wenn Sie als anderer Benutzer handeln).",
+      "ADD": "Passkey hinzufügen",
+      "ADDED": "Passkey hinzugefügt",
+      "EMPTY": "Sie haben noch keine Passkeys.",
+      "UNNAMED": "Unbenannter Passkey",
+      "CREATED": "Erstellt am {date}",
+      "NAME": "Name",
+      "RENAME": "Umbenennen",
+      "SAVE": "Speichern",
+      "CANCEL": "Abbrechen",
+      "DELETE": "Löschen",
+      "DELETE_CONFIRM": "Passkey „{name}“ löschen? Sie können sich damit nicht mehr anmelden.",
+      "LAST_KEY": "Dies ist Ihre einzige Anmeldemöglichkeit und kann daher nicht gelöscht werden",
+      "CLOSE": "Schließen",
+      "NOT_SUPPORTED": "Dieser Browser kann keine Passkeys erstellen.",
+      "STATES": {
+        "DEVICE_ONLY": "Nur auf dem Gerät",
+        "BACKED_UP": "Gesichert",
+        "NOT_BACKED_UP": "Nicht gesichert"
+      },
+      "ERRORS": {
+        "LOAD_FAILED": "Ihre Passkeys konnten nicht geladen werden. Versuchen Sie es später erneut.",
+        "ALREADY_REGISTERED": "Auf diesem Gerät ist bereits ein Passkey für Ihr Konto gespeichert.",
+        "SAVE_FAILED": "Der Passkey konnte nicht gespeichert werden. Versuchen Sie es erneut.",
+        "FAILED": "Etwas ist schiefgelaufen. Versuchen Sie es erneut."
+      }
     }
   },
   "INVITATION": {
@@ -584,6 +615,13 @@
         "PROVIDER_NOT_AVAILABLE": "An dieses Konto kann kein Anmeldecode gesendet werden. Wenden Sie sich an Ihren Administrator.",
         "UNAVAILABLE": "Ein zweiter Anmeldeschritt ist erforderlich, aber nicht verfügbar. Wenden Sie sich an Ihren Administrator.",
         "REQUEST_FAILED": "Der Server ist nicht erreichbar. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut."
+      }
+    },
+    "PASSKEY": {
+      "SIGN_IN": "Mit Passkey anmelden",
+      "ERRORS": {
+        "NOT_RECOGNIZED": "Dieser Passkey wird nicht erkannt. Verwenden Sie einen anderen oder melden Sie sich mit Ihrem Passwort an.",
+        "FAILED": "Die Anmeldung mit einem Passkey ist fehlgeschlagen. Versuchen Sie es erneut oder melden Sie sich mit Ihrem Passwort an."
       }
     }
   },

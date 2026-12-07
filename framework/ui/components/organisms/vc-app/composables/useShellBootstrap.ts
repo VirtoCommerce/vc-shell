@@ -15,6 +15,7 @@ import { NotificationDropdown } from "@shell/components/notification-dropdown";
 import { LanguageSelector } from "@shell/components/language-selector";
 import { ThemeSelector } from "@shell/components/theme-selector";
 import { ChangePasswordButton } from "@shell/components/change-password-button";
+import { PasskeysButton } from "@shell/components/passkeys-button";
 import { LogoutButton } from "@shell/components/logout-button";
 import { provideAiAgentService } from "@core/plugins/ai-agent";
 import type { IAiAgentConfig } from "@core/plugins/ai-agent";
@@ -97,6 +98,8 @@ function useShellDefaults(ctx: ShellDefaultsContext) {
     order: 20,
   });
   ctx.registerSettingsMenuItem({ id: "change-password", component: ChangePasswordButton, group: "account", order: 30 });
+  // shows itself when the platform offers passkeys
+  ctx.registerSettingsMenuItem({ id: "passkeys", component: PasskeysButton, group: "account", order: 40 });
   ctx.registerSettingsMenuItem({ id: "logout", component: LogoutButton, group: "account", order: 100 });
 
   // Shell indicator state for SidebarHeader

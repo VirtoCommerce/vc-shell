@@ -27,7 +27,8 @@
       "SETTINGS": "Ustawienia",
       "CHANGE_PASSWORD": "Zmień hasło",
       "PROFILE": "Profil",
-      "LOGOUT": "Wyloguj"
+      "LOGOUT": "Wyloguj",
+      "PASSKEYS": "Klucze dostępu"
     },
     "DASHBOARD": {
       "GRID_LABEL": "Widżety pulpitu. Przeciągnij widżet albo zaznacz go i naciśnij Enter, aby przestawić go klawiszami strzałek.",
@@ -495,6 +496,36 @@
     "FILTERS": {
       "APPLY": "Zastosuj filtry",
       "RESET": "Resetuj"
+    },
+    "PASSKEYS": {
+      "TITLE": "Klucze dostępu",
+      "DESCRIPTION": "Loguj się odciskiem palca, twarzą lub blokadą ekranu zamiast hasłem.",
+      "READ_ONLY": "W tej sesji nie można zmieniać metod logowania (na przykład podczas działania jako inny użytkownik).",
+      "ADD": "Dodaj klucz dostępu",
+      "ADDED": "Dodano klucz dostępu",
+      "EMPTY": "Nie masz jeszcze kluczy dostępu.",
+      "UNNAMED": "Klucz dostępu bez nazwy",
+      "CREATED": "Utworzono {date}",
+      "NAME": "Nazwa",
+      "RENAME": "Zmień nazwę",
+      "SAVE": "Zapisz",
+      "CANCEL": "Anuluj",
+      "DELETE": "Usuń",
+      "DELETE_CONFIRM": "Usunąć klucz dostępu „{name}”? Nie będzie można się już nim zalogować.",
+      "LAST_KEY": "To Twój jedyny sposób logowania, więc nie można go usunąć",
+      "CLOSE": "Zamknij",
+      "NOT_SUPPORTED": "Ta przeglądarka nie może tworzyć kluczy dostępu.",
+      "STATES": {
+        "DEVICE_ONLY": "Tylko na urządzeniu",
+        "BACKED_UP": "Z kopią zapasową",
+        "NOT_BACKED_UP": "Bez kopii zapasowej"
+      },
+      "ERRORS": {
+        "LOAD_FAILED": "Nie udało się wczytać kluczy dostępu. Spróbuj ponownie później.",
+        "ALREADY_REGISTERED": "To urządzenie ma już klucz dostępu do Twojego konta.",
+        "SAVE_FAILED": "Nie udało się zapisać klucza dostępu. Spróbuj ponownie.",
+        "FAILED": "Coś poszło nie tak. Spróbuj ponownie."
+      }
     }
   },
   "INVITATION": {
@@ -584,6 +615,13 @@
         "PROVIDER_NOT_AVAILABLE": "Nie możemy wysłać kodu logowania na to konto. Skontaktuj się z administratorem.",
         "UNAVAILABLE": "Wymagany jest drugi krok logowania, ale jest niedostępny. Skontaktuj się z administratorem.",
         "REQUEST_FAILED": "Nie udało się połączyć z serwerem. Sprawdź połączenie i spróbuj ponownie."
+      }
+    },
+    "PASSKEY": {
+      "SIGN_IN": "Zaloguj się kluczem dostępu",
+      "ERRORS": {
+        "NOT_RECOGNIZED": "Ten klucz dostępu nie został rozpoznany. Użyj innego lub zaloguj się hasłem.",
+        "FAILED": "Nie udało się zalogować kluczem dostępu. Spróbuj ponownie lub zaloguj się hasłem."
       }
     }
   },

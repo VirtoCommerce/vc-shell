@@ -27,7 +27,8 @@
       "SETTINGS": "Impostazioni",
       "CHANGE_PASSWORD": "Cambia password",
       "PROFILE": "Profilo",
-      "LOGOUT": "Esci"
+      "LOGOUT": "Esci",
+      "PASSKEYS": "Passkey"
     },
     "DASHBOARD": {
       "GRID_LABEL": "Widget della dashboard. Trascina un widget, oppure selezionalo e premi Invio per riordinarlo con i tasti freccia.",
@@ -495,6 +496,36 @@
     "FILTERS": {
       "APPLY": "Applica filtri",
       "RESET": "Reimposta"
+    },
+    "PASSKEYS": {
+      "TITLE": "Passkey",
+      "DESCRIPTION": "Accedi con l'impronta, il volto o il blocco schermo invece della password.",
+      "READ_ONLY": "I metodi di accesso non possono essere modificati in questa sessione (ad esempio mentre agisci come un altro utente).",
+      "ADD": "Aggiungi una passkey",
+      "ADDED": "Passkey aggiunta",
+      "EMPTY": "Non hai ancora passkey.",
+      "UNNAMED": "Passkey senza nome",
+      "CREATED": "Creata il {date}",
+      "NAME": "Nome",
+      "RENAME": "Rinomina",
+      "SAVE": "Salva",
+      "CANCEL": "Annulla",
+      "DELETE": "Elimina",
+      "DELETE_CONFIRM": "Eliminare la passkey «{name}»? Non potrai più accedere con essa.",
+      "LAST_KEY": "È il tuo unico modo di accedere, quindi non può essere eliminato",
+      "CLOSE": "Chiudi",
+      "NOT_SUPPORTED": "Questo browser non può creare passkey.",
+      "STATES": {
+        "DEVICE_ONLY": "Solo sul dispositivo",
+        "BACKED_UP": "Con backup",
+        "NOT_BACKED_UP": "Senza backup"
+      },
+      "ERRORS": {
+        "LOAD_FAILED": "Impossibile caricare le tue passkey. Riprova più tardi.",
+        "ALREADY_REGISTERED": "Questo dispositivo ha già una passkey per il tuo account.",
+        "SAVE_FAILED": "Impossibile salvare la passkey. Riprova.",
+        "FAILED": "Si è verificato un errore. Riprova."
+      }
     }
   },
   "INVITATION": {
@@ -584,6 +615,13 @@
         "PROVIDER_NOT_AVAILABLE": "Impossibile inviare un codice di accesso a questo account. Contatta l'amministratore.",
         "UNAVAILABLE": "È richiesto un secondo passaggio di accesso, ma non è disponibile. Contatta l’amministratore.",
         "REQUEST_FAILED": "Impossibile raggiungere il server. Controlla la connessione e riprova."
+      }
+    },
+    "PASSKEY": {
+      "SIGN_IN": "Accedi con una passkey",
+      "ERRORS": {
+        "NOT_RECOGNIZED": "Questa passkey non è riconosciuta. Provane un'altra o accedi con la password.",
+        "FAILED": "Impossibile accedere con una passkey. Riprova o accedi con la password."
       }
     }
   },

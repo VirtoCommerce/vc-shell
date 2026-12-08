@@ -131,6 +131,8 @@ export interface IExternalWidgetRegistration {
   title?: string;
   /** Static props passed to the widget component */
   props?: Record<string, unknown>;
+  /** Place among widgets from other modules, lower first; ties go by id. Default: 0. The blade's own widgets come first. */
+  priority?: number;
   /** @deprecated Use headless widgets via `useBladeWidgets()` instead */
   updateFunctionName?: string;
 }

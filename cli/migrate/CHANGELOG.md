@@ -1,5 +1,9 @@
 # Changelog
 
+## [2.18.1](https://github.com/VirtoCommerce/vc-shell/compare/v2.18.0...v2.18.1) (2026-12-08)
+
+**Note:** Version bump only for package @vc-shell/migrate
+
 # [2.18.0](https://github.com/VirtoCommerce/vc-shell/compare/v2.17.0...v2.18.0) (2026-12-07)
 
 **Note:** Version bump only for package @vc-shell/migrate

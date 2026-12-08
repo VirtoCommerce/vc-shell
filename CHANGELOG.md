@@ -1,5 +1,11 @@
 # Changelog
 
+## [2.18.1](https://github.com/VirtoCommerce/vc-shell/compare/v2.18.0...v2.18.1) (2026-12-08)
+
+### Bug Fixes
+
+- **vite-config:** serve hoisted workspace deps and let Admin Shell frame dev apps (#451) ([4cd2001](https://github.com/VirtoCommerce/vc-shell/commit/4cd20016d5e92c27f46b7bb4c219baccb022100a)), closes [#451](https://github.com/VirtoCommerce/vc-shell/issues/451)
+
 # [2.18.0](https://github.com/VirtoCommerce/vc-shell/compare/v2.17.0...v2.18.0) (2026-12-07)
 
 ### Features

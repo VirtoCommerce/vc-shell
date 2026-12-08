@@ -1,6 +1,14 @@
 import vue from "@vitejs/plugin-vue";
 import * as fs from "node:fs";
-import { loadEnv, defineConfig, ProxyOptions, type PluginOption, normalizePath, type Alias } from "vite";
+import {
+  loadEnv,
+  defineConfig,
+  ProxyOptions,
+  type PluginOption,
+  normalizePath,
+  type Alias,
+  searchForWorkspaceRoot,
+} from "vite";
 import mkcert from "vite-plugin-mkcert";
 import path from "node:path";
 import { createRequire } from "node:module";
@@ -291,10 +299,17 @@ export default defineConfig({
     __DEMO_MODE__: isDemo,
   },
   server: {
+    // Admin Shell is served with COEP credentialless and frames apps at /apps/<id>/;
+    // a framed document without a compatible COEP is blocked (ERR_BLOCKED_BY_RESPONSE).
+    headers: {
+      "Cross-Origin-Embedder-Policy": "credentialless",
+    },
     fs: {
       allow: [
-        // Allow access to the root of the monorepo and node_modules
-        workspaceRoot,
+        // Allow access to the root of the monorepo and node_modules. Setting fs.allow
+        // disables Vite's workspace root detection, so search for it explicitly: in a
+        // Yarn/npm workspace the framework is hoisted to the repo-root node_modules.
+        isMonorepo ? workspaceRoot : searchForWorkspaceRoot(process.cwd()),
         process.cwd(),
         // For the monorepo case, also allow access to the framework
         ...(isMonorepo ? [frameworkPath] : []),

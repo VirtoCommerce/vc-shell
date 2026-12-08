@@ -25,7 +25,7 @@ export interface ModulesLibraryOptions extends UserConfig {
 }
 
 export default function modulesLibraryConfiguration(options: ModulesLibraryOptions = {}) {
-  const { entry = "./index.ts", outDir = "dist", externals = [], ...userConfig } = options;
+  const { entry = "./index.ts", outDir = "dist", externals = [] } = options;
 
   const allExternals = [...DEFAULT_EXTERNALS, ...externals];
 

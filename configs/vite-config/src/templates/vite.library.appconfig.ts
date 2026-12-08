@@ -1,4 +1,4 @@
-import { defineConfig, PluginOption } from "vite";
+import { defineConfig } from "vite";
 import { cwd } from "node:process";
 import path from "node:path";
 // import { visualizer } from "rollup-plugin-visualizer";

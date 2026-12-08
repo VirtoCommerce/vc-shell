@@ -14,7 +14,6 @@ export default [
       // by extension; the plain files under `templates/` are linted.
       "cli/create-vc-app/src/templates/**/_yarn/**",
       "cli/migrate/tests/**/__testfixtures__/**",
-      "configs/vite-config/src/templates/**",
       "api-client.ts",
       ".worktrees/**",
     ],

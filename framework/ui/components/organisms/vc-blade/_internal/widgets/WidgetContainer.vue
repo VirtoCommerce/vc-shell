@@ -14,7 +14,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, inject, onMounted, onUnmounted, watch } from "vue";
+import { computed, inject, onMounted, onUnmounted, shallowReactive, watch } from "vue";
 import { useResponsive } from "@framework/core/composables/useResponsive";
 import { useWidgets } from "@core/composables/useWidgets";
 import WidgetContainerDesktop from "@ui/components/organisms/vc-blade/_internal/widgets/WidgetContainerDesktop.vue";
@@ -43,7 +43,8 @@ const bladeContext = inject(BladeContextKey, undefined);
 
 const rawBladeName = computed(() => descriptor?.value.name ?? "");
 const bladeName = computed(() => descriptor?.value.name?.toLowerCase() ?? "");
-const registeredExternalWidgetIds = new Set<string>();
+// Widgets this container added from other modules, with their priority
+const registeredExternalWidgets = shallowReactive(new Map<string, number>());
 
 function registerExternalWidgets() {
   if (!bladeName.value) return;
@@ -55,7 +56,7 @@ function registerExternalWidgets() {
   );
 
   matchingWidgets.forEach((externalWidget) => {
-    if (registeredExternalWidgetIds.has(externalWidget.id)) return;
+    if (registeredExternalWidgets.has(externalWidget.id)) return;
 
     try {
       widgetService.registerWidget(
@@ -68,7 +69,7 @@ function registerExternalWidgets() {
         },
         normalizedBladeId.value,
       );
-      registeredExternalWidgetIds.add(externalWidget.id);
+      registeredExternalWidgets.set(externalWidget.id, externalWidget.priority ?? 0);
     } catch (error) {
       logger.error(`Failed to register external widget '${externalWidget.id}':`, error);
     }
@@ -81,11 +82,11 @@ function registerExternalWidgets() {
   const ownWidgetIds = new Set(widgetService.getWidgets(normalizedBladeId.value).map((w) => w.id));
 
   widgetService.getWidgets(bladeName.value).forEach((widget) => {
-    if (ownWidgetIds.has(widget.id) || registeredExternalWidgetIds.has(widget.id)) return;
+    if (ownWidgetIds.has(widget.id) || registeredExternalWidgets.has(widget.id)) return;
 
     try {
       widgetService.registerWidget({ ...widget }, normalizedBladeId.value);
-      registeredExternalWidgetIds.add(widget.id);
+      registeredExternalWidgets.set(widget.id, 0);
     } catch (error) {
       logger.error(`Failed to register widget '${widget.id}' for blade '${bladeName.value}':`, error);
     }
@@ -93,14 +94,14 @@ function registerExternalWidgets() {
 }
 
 function unregisterExternalWidgets() {
-  registeredExternalWidgetIds.forEach((widgetId) => {
+  registeredExternalWidgets.forEach((_priority, widgetId) => {
     try {
       widgetService.unregisterWidget(widgetId, normalizedBladeId.value);
     } catch (error) {
       logger.error(`Failed to unregister external widget '${widgetId}':`, error);
     }
   });
-  registeredExternalWidgetIds.clear();
+  registeredExternalWidgets.clear();
 }
 
 onMounted(registerExternalWidgets);
@@ -113,7 +114,20 @@ onUnmounted(unregisterExternalWidgets);
 
 // ── Standard widget rendering ───────────────────────────────────────────────
 
-const widgets = computed(() => widgetService.getWidgets(normalizedBladeId.value));
+// Modules load in parallel, so the registry holds widgets in arrival order. The blade's own widgets
+// come first as declared, then the others by priority and id.
+const widgets = computed(() => {
+  const all = widgetService.getWidgets(normalizedBladeId.value);
+  const own = all.filter((w) => !registeredExternalWidgets.has(w.id));
+  const external = all
+    .filter((w) => registeredExternalWidgets.has(w.id))
+    .sort(
+      (a, b) =>
+        registeredExternalWidgets.get(a.id)! - registeredExternalWidgets.get(b.id)! ||
+        (a.id < b.id ? -1 : a.id > b.id ? 1 : 0),
+    );
+  return [...own, ...external];
+});
 
 const visibleWidgets = computed(() =>
   widgets.value.filter((widget: IWidget) =>

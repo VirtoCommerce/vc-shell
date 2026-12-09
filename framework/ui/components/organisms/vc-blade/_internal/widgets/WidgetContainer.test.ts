@@ -268,4 +268,85 @@ describe("WidgetContainer", () => {
       expect(wrapper.find(".stub-desktop-widgets").exists()).toBe(false);
     });
   });
+
+  describe("order", () => {
+    // Externals registered by these tests stay in the module-level registry; distinct blade names keep them apart
+    let bladeSeq = 0;
+
+    function mountOrdered(name: string, externals: Record<string, unknown>[] = []) {
+      externals.forEach((ext) =>
+        mockExternalWidgets.push({ component: StubWidgetComponent, targetBlades: [name.toLowerCase()], ...ext }),
+      );
+      const bladeId = `blade_${++bladeSeq}`;
+      const wrapper = mount(WidgetContainer, {
+        props: { bladeId },
+        global: {
+          provide: {
+            [IsMobileKey as symbol]: ref(false),
+            [BladeDescriptorKey as symbol]: ref({ id: bladeId, name }),
+          },
+          stubs: {
+            WidgetContainerDesktop: {
+              props: ["widgets"],
+              template: `<div class="stub-desktop-widgets" :data-ids="widgets.map((w) => w.id).join(',')" />`,
+            },
+          },
+        },
+      });
+      return { wrapper, bladeId, ids: () => wrapper.find(".stub-desktop-widgets").attributes("data-ids") };
+    }
+
+    function useRealServiceWithMockExternals() {
+      const service = createWidgetService();
+      realService = { ...service, getAllExternalWidgets: () => [...mockExternalWidgets] } as IWidgetService;
+      return realService;
+    }
+
+    it("keeps the blade's own widgets first, though they register after the externals", async () => {
+      const service = useRealServiceWithMockExternals();
+      const { bladeId, ids } = mountOrdered("UserDetails", [{ id: "ext" }]);
+
+      // useBladeWidgets registers in the blade's onMounted, which runs after the container's
+      service.registerWidget({ id: "own-a" }, bladeId);
+      service.registerWidget({ id: "own-b" }, bladeId);
+      await nextTick();
+
+      expect(ids()).toBe("own-a,own-b,ext");
+    });
+
+    it("orders external widgets the same whatever order their modules load in", async () => {
+      useRealServiceWithMockExternals();
+      const first = mountOrdered("UserDetails", [{ id: "Mfa" }, { id: "Contact" }]);
+      mockExternalWidgets.length = 0;
+      const second = mountOrdered("UserDetails", [{ id: "Contact" }, { id: "Mfa" }]);
+      await nextTick();
+
+      expect(first.ids()).toBe("Contact,Mfa");
+      expect(second.ids()).toBe("Contact,Mfa");
+    });
+
+    it("puts a module loaded after the blade opened in its place, not at the end", async () => {
+      useRealServiceWithMockExternals();
+      const { ids } = mountOrdered("UserDetails", [{ id: "B" }]);
+
+      mockExternalWidgets.push({ id: "A", component: StubWidgetComponent, targetBlades: ["userdetails"] });
+      await nextTick();
+      await nextTick();
+
+      expect(ids()).toBe("A,B");
+    });
+
+    it("orders external widgets by priority, lower first, then by id", async () => {
+      useRealServiceWithMockExternals();
+      const { ids } = mountOrdered("UserDetails", [
+        { id: "A" },
+        { id: "Late", priority: 10 },
+        { id: "Mfa", priority: -1 },
+        { id: "B", priority: 0 },
+      ]);
+      await nextTick();
+
+      expect(ids()).toBe("Mfa,A,B,Late");
+    });
+  });
 });

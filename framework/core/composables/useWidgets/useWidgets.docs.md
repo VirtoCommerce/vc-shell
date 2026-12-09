@@ -141,6 +141,19 @@ registerExternalWidget({
 });
 ```
 
+The blade's own widgets come first, in the order the blade declares them. Widgets from other modules follow, ordered by `priority` (lower first, default `0`) and then by `id`, so the order does not depend on which module loads first. Give a widget a negative `priority` to place it ahead of other modules' widgets:
+
+```typescript
+registerExternalWidget({
+  id: "mfa-mode",
+  targetBlades: ["UserDetails"],
+  component: markRaw(MfaModeWidget),
+  priority: -1,
+});
+```
+
+This is the default order. Once the user rearranges the blade's widgets, their layout wins.
+
 A headless widget registered by blade name has no component to inject from, so its `onClick` and a function `disabled` receive `(blade, ctx)` too:
 
 ```typescript

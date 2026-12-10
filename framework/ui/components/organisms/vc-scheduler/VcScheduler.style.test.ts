@@ -4,7 +4,8 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import schedulerSource from "./VcScheduler.vue?raw";
 
-const colorsSource = readFileSync(resolve(process.cwd(), "assets/styles/theme/colors.scss"), "utf8");
+// Resolve from this file, not process.cwd(): tests run from the repo root and from framework/.
+const colorsSource = readFileSync(resolve(import.meta.dirname, "../../../../assets/styles/theme/colors.scss"), "utf8");
 
 function componentScss(source: string): string {
   const match = source.match(/<style lang="scss">([\s\S]*?)<\/style>/);

@@ -55,6 +55,10 @@ export default defineConfig({
     name: "unit",
     globals: true,
     environment: "jsdom",
+    // Node 25+ ships its own Web Storage: without --localstorage-file the global
+    // `localStorage` exists but is undefined, and it shadows jsdom's storage.
+    // Turn it off so tests get jsdom's localStorage/sessionStorage.
+    execArgv: ["--no-experimental-webstorage"],
     coverage: {
       reporter: ["text", "json", "html"],
       include: sourceCoverageInclude,

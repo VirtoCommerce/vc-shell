@@ -24,6 +24,7 @@
     :class="{
       'vc-textarea--error': invalid,
       'vc-textarea--disabled': resolvedDisabled,
+      'vc-textarea--readonly': isReadonly,
       'vc-textarea--focus': isFocused,
     }"
   >
@@ -56,6 +57,7 @@
         :placeholder="placeholder"
         :value="modelValue"
         :disabled="resolvedDisabled"
+        :readonly="isReadonly"
         :maxlength="maxlength"
         :aria-invalid="invalid || undefined"
         :aria-required="ariaRequired"
@@ -100,7 +102,7 @@
   </div>
 </template>
 <script lang="ts" setup>
-import { ref, type VNode } from "vue";
+import { computed, ref, type VNode } from "vue";
 import { VcHint } from "@ui/components/atoms/vc-hint";
 import { VcLabel } from "@ui/components/atoms/vc-label";
 import { VcSkeleton } from "@ui/components/atoms/vc-skeleton";
@@ -118,6 +120,11 @@ export interface Props extends IFormFieldProps {
   currentLanguage?: string;
   /** Accessible name for the textarea when no visible `label` is provided. */
   ariaLabel?: string;
+  /**
+   * Shows the value without letting the user change it. The text stays at full opacity and can be
+   * focused, scrolled, selected and copied. `disabled` (own or from a `VcInputGroup`) wins over it.
+   */
+  readonly?: boolean;
 }
 
 export interface Emits {
@@ -131,6 +138,7 @@ defineSlots<{
 
 const props = withDefaults(defineProps<Props>(), {
   name: "Field",
+  readonly: false,
 });
 
 const bladeLoading = useBladeLoading();
@@ -148,10 +156,13 @@ const {
   ariaDescribedBy,
 } = useFormField(props);
 
+const isReadonly = computed(() => props.readonly && !resolvedDisabled.value);
+
 const textareaRef = ref<HTMLTextAreaElement>();
 const isFocused = ref(false);
 
 function onInput(e: Event) {
+  if (props.readonly) return;
   const newValue = (e.target as HTMLInputElement).value;
   emit("update:modelValue", newValue);
 }

@@ -116,11 +116,33 @@ const form = reactive({
 <!-- Required field -->
 <VcTextarea v-model="value" label="Address" required />
 
+<!-- Read-only field -->
+<VcTextarea v-model="value" label="Read-only notes" readonly />
+
 <!-- Disabled field -->
-<VcTextarea v-model="value" label="Read-only notes" disabled />
+<VcTextarea v-model="value" label="Archived notes" disabled />
 
 <!-- Error state -->
 <VcTextarea v-model="value" label="Comments" :error="true" error-message="Comments must not be empty" />
+```
+
+### Read-only
+
+Set `readonly` to show a value the user must not change, such as a customer review or a log entry. Unlike `disabled`, a read-only field:
+
+- keeps the text at full opacity -- the field is not faded;
+- stays in the tab order and can be focused;
+- lets the user select and copy the text with the mouse or keyboard;
+- scrolls with the mouse wheel when the text is longer than the field.
+
+`update:modelValue` is never emitted while `readonly` is set. Use `disabled` when the field is unavailable in the current context and its content does not matter; use `readonly` when the content is the point.
+
+When `disabled` is also set, or the field sits in a disabled `VcInputGroup`, `disabled` wins: the field is faded and not focusable, and the `vc-textarea--readonly` class is not applied.
+
+::storybook id="form-vctextarea--readonly"
+
+```vue
+<VcTextarea v-model="review.text" label="Customer review" readonly />
 ```
 
 ## Recipes
@@ -248,6 +270,7 @@ const description = ref<string>("");
 | `error`           | `boolean` | `false`     | Enables error styling (red border + ring)                                                            |
 | `errorMessage`    | `string`  | --          | Error message text below the field                                                                   |
 | `disabled`        | `boolean` | `false`     | Disables the textarea                                                                                |
+| `readonly`        | `boolean` | `false`     | Prevents changes but keeps the text focusable, selectable and scrollable at full opacity             |
 | `name`            | `string`  | `"Field"`   | Field name used for validation/id generation (not applied as an HTML name attribute on the textarea) |
 | `multilanguage`   | `boolean` | `false`     | Shows language badge on the label                                                                    |
 | `currentLanguage` | `string`  | --          | Language code displayed in the badge                                                                 |
@@ -296,6 +319,7 @@ const description = ref<string>("");
 - Error state sets `aria-invalid="true"` on the native textarea
 - Required fields expose `aria-required="true"`
 - Keyboard: fully tabbable, standard textarea behavior (Enter creates new lines, Tab moves focus)
+- `readonly` sets the native `readonly` attribute, so assistive technology announces the field as read-only while it stays focusable; `disabled` removes it from the tab order
 - The field wrapper also responds to `textarea[aria-invalid="true"]` via a CSS `:has()` selector for future-proof form system integration
 
 ## Related Components
@@ -317,6 +341,7 @@ This behavior is powered by `BladeLoadingKey` via Vue's provide/inject. The comp
 - The native `<textarea>` element is exposed via `defineExpose({ focus })` so parent components can call `focus()` programmatically.
 - The `invalid` computed is `props.error || !!props.errorMessage` — either flag alone triggers error styling.
 - There is no debounce on the textarea; all `input` events fire `update:modelValue` immediately.
+- `readonly` is applied only when the field is not disabled (`props.readonly && !resolvedDisabled`). `onInput` also returns early when `readonly` is set, so no `update:modelValue` is emitted even where the native attribute is not enforced (e.g. jsdom).
 - The `disabled` state is inherited from the nearest `VcInputGroup` ancestor via provide/inject (when used inside a group).
 - Source file: `framework/ui/components/molecules/vc-textarea/vc-textarea.vue`
 

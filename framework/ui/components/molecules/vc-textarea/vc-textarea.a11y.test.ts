@@ -42,6 +42,12 @@ describe("VcTextarea a11y", () => {
     expect(results).toHaveNoViolations();
   });
 
+  it("has no a11y violations when readonly", async () => {
+    const w = mountTextarea({ label: "Description", readonly: true });
+    const results = await axe.run(w.element as HTMLElement);
+    expect(results).toHaveNoViolations();
+  });
+
   it("names the textarea from ariaLabel when there is no visible label", () => {
     const w = mountTextarea({ ariaLabel: "description" });
     const textarea = w.find("textarea");

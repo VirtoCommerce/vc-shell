@@ -383,9 +383,11 @@ touches a `.vue`, style or story file: `ui` judges screenshots, `ux` uses the st
 through `factory/bin/probe.mjs`. `security` is added when the risk is high, when the diff touches a
 path under `securityFiles`, or when it adds a line that matches `securityPatterns`. The class also sets the risk (`low`, `medium`, `high`), and `models`
 in the config may name another model for an agent at that risk — pass it in the Agent call. A
-branch that touches a path listed under `protectedPaths` — adds, changes, deletes or renames a file into or out of it (CI, hooks, the repository's scripts, test and
-lint configuration, package manifests, TypeScript and Storybook configuration, the lockfile: everything the
-checks run through, so a branch cannot change what it is judged by) is not reviewed at all: it goes to a person.
+branch that touches a protected path — adds, changes, deletes or renames a file into or out of it — is not
+reviewed at all: it goes to a person. Protected is everything outside `changeablePaths` (today `framework/`)
+and the tooling under `protectedPaths` inside it (configs, test setup, build scripts). An allowlist, not a
+list of what to forbid: every config, setup file and script the checks run through is covered without
+being named, so a branch cannot change what it is judged by.
 
 ## board.json
 

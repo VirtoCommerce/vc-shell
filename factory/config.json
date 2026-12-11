@@ -51,7 +51,17 @@
     "*.stories.ts",
     "framework/assets/*"
   ],
+  "changeablePaths": [
+    "framework/*"
+  ],
   "protectedPaths": [
+    "framework/*.config.*",
+    "framework/*.setup.*",
+    "framework/build/*",
+    "framework/scripts/*",
+    "framework/.env*",
+    "framework/package.json",
+    "framework/tsconfig*",
     ".github/*",
     ".husky/*",
     "scripts/*",

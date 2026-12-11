@@ -41,9 +41,10 @@ diff.
 - **ACCEPT** — the request is clear, belongs in the framework, and fits one pull request. If it is
   too large, accept the smallest slice that is useful by itself and name what you left out. If it
   is vague but the code makes one reading clearly the sensible one, take that reading and say so.
-  If the request can only be met by changing a file under `protectedPaths` in
-  `factory/config.json` (CI, hooks, lint or test configuration, the lockfile), say so in the
-  Summary: the job will stop for a person before it is built.
+  If the request can only be met by changing a file outside `changeablePaths` or under
+  `protectedPaths` in `factory/config.json` (anything outside `framework/`, or the configs, test
+  setup and build scripts inside it), say so in the Summary: the job will stop for a person
+  before it is built.
 - **NEEDS-INFO** — a choice only the requester can make blocks the work, and the code does not
   answer it. Ask as few questions as unblock it; each must be answerable in one line.
 - **REJECT** — it belongs in an application or a module rather than the framework, it already

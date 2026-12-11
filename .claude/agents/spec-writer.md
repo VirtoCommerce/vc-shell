@@ -21,8 +21,11 @@ You write the spec for one job of the vc-shell factory. You do not write code.
   that scope, not the wider request; if you find the scope cannot hold, answer `BLOCKED:` with the reason.
 - `.claude/CLAUDE.md` for the architecture and conventions.
 - `factory/rules.md`.
-- `protectedPaths` in `factory/config.json`: CI, hooks, check scripts, test and lint configuration,
-  the lockfile. A branch that touches one of them is not published or reviewed by the factory.
+- `changeablePaths` and `protectedPaths` in `factory/config.json`. The factory changes only files
+  under `changeablePaths` (today `framework/`), minus the tooling listed under `protectedPaths`
+  (configs, test setup, build scripts). A branch that touches any other file — CI, hooks, scripts,
+  package manifests, shared configs, the lockfile, another package — is not published or reviewed
+  by the factory.
 - The code the feature touches: the component, its `*.docs.md`, its tests and stories, and every
   place inside this repository that uses it. Look before you decide — most features already
   half-exist here.

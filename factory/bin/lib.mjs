@@ -169,7 +169,10 @@ export function specFacts(job) {
     .split(/[\s`'",;()]+/).map((t) => t.replace(/[.:]+$/, "")).filter((t) => /[/.]/.test(t));
   const proof = proofOf(section("Proof"));
   const apiShape = whole("API shape").trim();
-  return { cls, surfaces, protected: protectedHits(named.map((file) => ({ file }))), proof, apiShape };
+  // The allowlist judges only words that name something at the top of the repository: "VcTextarea.vue"
+  // or "and/or" in a sentence is not a file outside framework/.
+  const real = named.filter((t) => CONFIG.protectedPaths.some((p) => glob(p, t)) || (t.split("/")[0] !== "" && fs.existsSync(path.join(ROOT, t.split("/")[0]))));
+  return { cls, surfaces, protected: protectedHits(real.map((file) => ({ file }))), proof, apiShape };
 }
 
 /** What the intake decided: the header lines of intake.md. */
@@ -213,8 +216,14 @@ export function route(job) {
 }
 
 /** Protected paths a change touches: added, modified, deleted, or renamed into or out of. */
+/** A path a branch may not change without a person: outside changeablePaths (what the factory builds), or
+ *  under protectedPaths (the tooling inside it). An allowlist first, because a list of what to forbid is
+ *  never complete: every config, setup file and script the checks run through would have to be on it. */
+export const isProtected = (file) => Boolean(file) && (
+  (CONFIG.changeablePaths ?? null) !== null && !CONFIG.changeablePaths.some((p) => glob(p, file)) ||
+  CONFIG.protectedPaths.some((p) => glob(p, file)));
 export function protectedHits(files) {
-  const hit = (file) => file && CONFIG.protectedPaths.some((p) => glob(p, file));
+  const hit = isProtected;
   return [...new Set(files.flatMap((f) => [f.from, f.file].filter(hit)))];
 }
 

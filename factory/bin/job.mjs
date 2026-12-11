@@ -113,7 +113,7 @@ function sync(job) {
 
 /** What the job's agents cost at list prices, when the config has prices for their models. */
 const spent = (job) => Object.values(job.tokens ?? {}).reduce((n, t) => n + (t.usd ?? 0), 0);
-const overBudget = (job) => (CONFIG.budgetUsd && spent(job) > CONFIG.budgetUsd ? `the job has spent $${spent(job).toFixed(2)} of its $${CONFIG.budgetUsd} budget` : null);
+const overBudget = (job) => (CONFIG.budgetUsd && spent(job) > CONFIG.budgetUsd ? `the job's agents used $${spent(job).toFixed(2)} at API prices, over the $${CONFIG.budgetUsd} limit (a fuse against a job stuck in a loop, not a bill)` : null);
 
 /** Why a spec cannot be built as it is, or null. Asked when the job first leaves for build. */
 function specObjection(job) {
@@ -129,7 +129,13 @@ function specObjection(job) {
   }
   const confirm = (CONFIG.confirmSpec ?? []).includes(facts.cls);
   if (confirm && !facts.apiShape) return `spec.md has no ## API shape, which a ${facts.cls} change needs — the spec-writer adds it`;
-  // A person looks before the build is paid for: the shape of a new API, or a file the factory may not change.
+  return goAhead(job);
+}
+
+/** A person looks before the build is paid for: the shape of a new API, or a file the factory may not change. */
+function goAhead(job) {
+  const facts = specFacts(job);
+  const confirm = (CONFIG.confirmSpec ?? []).includes(facts.cls);
   const asks = [...(confirm ? [`the API shape of a ${facts.cls} change`] : []), ...(facts.protected.length ? [`protected files (${facts.protected.join(", ")})`] : [])];
   if (asks.length && job.confirmedSpec !== specHash(job)) {
     return `the spec needs a person's go-ahead before the build: ${asks.join("; ")}${job.confirmedSpec ? " (spec.md changed after the last go-ahead)" : ""} — move to needs-human; a person types: /factory confirm ${job.id}`;
@@ -166,6 +172,13 @@ function objection(job, to, board) {
   if (from === "needs-info" && to === "intake") return "an answer brings the job back to intake — use: job answer";
   if (to === "merged") return "merged is set by: job prs, which asks GitHub";
   if (to === "intake" && intakeFacts(job).decision !== "NEEDS-INFO") return "only a job whose intake asked a question goes back to intake — use: job answer";
+  // Every way into a build holds the spec to its go-ahead, not only the first: a job that went
+  // spec → needs-human → build must not skip the person it was waiting for. The spec's form is
+  // checked once, when the build starts; the go-ahead on every return.
+  if (to === "build" && job.branch && from !== "spec") {
+    const no = goAhead(job);
+    if (no) return no;
+  }
   if (to === "build" && (from === "spec" || !job.branch)) {
     const no = specObjection(job);
     if (no) return no;
@@ -342,11 +355,11 @@ if (cmd === "new") {
   console.log(job.id);
 } else if (cmd === "move") {
   const note = flag("note");
-  const branch = flag("branch");
   const [ref, to] = rest;
-  if (!ref || !to) fail("usage: job move <job> <stage> [--note <line>] [--branch <name>]");
+  if (!ref || !to) fail("usage: job move <job> <stage> [--note <line>]");
+  // The branch is always factory/<job-id>, made by prepare(); nobody names another one to push.
+  if (process.argv.includes("--branch")) fail("job move takes no --branch: a job's branch is always factory/<job-id>");
   const job = find(board, ref);
-  if (branch) job.branch = branch;
   sync(job);
   const no = objection(job, to, board);
   if (no) fail(`${job.id}: refused. ${no}.`);
@@ -396,6 +409,7 @@ if (cmd === "new") {
   const job = find(board, rest[0] ?? fail("usage: job publish <job>"));
   sync(job);
   if (!job.branch) fail(`${job.id}: refused. The job has no branch yet.`);
+  if (job.branch !== `factory/${job.id}`) fail(`${job.id}: refused. The job's branch is ${job.branch}, not factory/${job.id}; only a job's own branch is pushed.`);
   if (job.protected?.length) fail(`${job.id}: refused. The branch changes protected files (${job.protected.join(", ")}); it is not pushed until a person has looked.`);
   // Before the gate a build is published so that CI runs on it; after the gate only the checked commit is.
   const drift = ["review", "decision", "pr-ready"].includes(job.stage) && moved(job);
@@ -403,7 +417,7 @@ if (cmd === "new") {
   const { title, body } = prText(job);
   const cwd = rootOf(job);
   if (git(cwd, "status", "--porcelain", "--untracked-files=no") && git(cwd, "branch", "--show-current") === job.branch) fail(`${job.id}: refused. The worktree holds changes that are not committed.`);
-  try { git(cwd, "push", "-u", "origin", job.branch); } catch (e) { fail(`${job.id}: push failed. ${lastLine(e)}`); }
+  try { git(cwd, "push", "-u", "--", "origin", `refs/heads/${job.branch}:refs/heads/${job.branch}`); } catch (e) { fail(`${job.id}: push failed. ${lastLine(e)}`); }
   job.pushed = head(job);
   const file = path.join(jobDir(job), ".pr-body.md");
   fs.writeFileSync(file, `${body}\n`);
@@ -561,7 +575,8 @@ if (cmd === "new") {
 } else if (cmd === "confirm") {
   const job = find(board, rest[0] ?? fail("usage: job confirm <job>"));
   sync(job);
-  if (!(job.stage === "spec" || (job.stage === "needs-human" && !job.branch))) fail(`${job.id}: refused. A spec is confirmed before its build starts, not at ${job.stage}.`);
+  // At needs-human too once a build exists: a spec a person changed mid-way needs their go-ahead again.
+  if (!["spec", "needs-human"].includes(job.stage)) fail(`${job.id}: refused. A spec is confirmed at spec or needs-human, not at ${job.stage}.`);
   const head = firstLine(path.join(jobDir(job), "spec.md"));
   if (!head || head.startsWith("BLOCKED")) fail(`${job.id}: refused. spec.md is ${head ? "BLOCKED" : "missing"}.`);
   job.confirmedSpec = specHash(job);

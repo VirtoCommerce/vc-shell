@@ -51,8 +51,10 @@ get wrong. `spec-writer`, `builder`, `review-api`, `review-clean`, `review-secur
 
 1. **One writer per file.** Each agent writes its own file and nothing else. Source code is changed
    only by the builder. `board.json` is changed only by `factory/bin/job.mjs`. A hook in every
-   agent's frontmatter (`bin/scope.mjs`) refuses a write outside the agent's own file, a push, and
-   any call that acts on GitHub; when it refuses, the agent says in its file what else must change.
+   agent's frontmatter (`bin/scope.mjs`) refuses a write outside the agent's own file (a builder:
+   only the worktree and `build.md` of a job at `build`), a push, any call that acts on GitHub, and
+   any run of `job.mjs` or `gate.mjs`: only the coordinator moves jobs and runs the gate. When it
+   refuses, the agent says in its file what else must change.
 2. **Files are the memory.** An agent is told which job folder and which round folder to read. It is
    not told what happened in this conversation. If something matters, it is in a file.
 3. **The first line is the verdict.** `gate.md` → `GATE: PASS|FAIL`. A review →
@@ -223,8 +225,10 @@ Finish with `J summary`.
 requests were merged. Use it to pick up after a session ended mid-job: the state is in the files,
 so continue from the step the stage names. `STALE` marks a job whose stage has not changed for
 `staleMinutes`: check whether its agent still runs before starting another. `OVER BUDGET` (also
-printed by `J sync`) means its agents cost more than `budgetUsd`: stop them and move the job to
-`needs-human`; the script refuses every other move.
+printed by `J sync`) means its agents used more than `budgetUsd`, counted at API prices from their
+transcripts. It is a fuse against a job stuck in a loop, not a bill: on a subscription the same runaway
+spends the usage limit that every other job and session shares. Stop the agents and move the job to
+`needs-human`; the script refuses every other move. `"budgetUsd": null` turns the fuse off.
 
 ### `/factory approve <job-id>`
 
@@ -379,8 +383,9 @@ touches a `.vue`, style or story file: `ui` judges screenshots, `ux` uses the st
 through `factory/bin/probe.mjs`. `security` is added when the risk is high, when the diff touches a
 path under `securityFiles`, or when it adds a line that matches `securityPatterns`. The class also sets the risk (`low`, `medium`, `high`), and `models`
 in the config may name another model for an agent at that risk — pass it in the Agent call. A
-branch that touches a path listed under `protectedPaths` — adds, changes, deletes or renames a file into or out of it (CI, hooks, check scripts, test and
-lint configuration, the lockfile) is not reviewed at all: it goes to a person.
+branch that touches a path listed under `protectedPaths` — adds, changes, deletes or renames a file into or out of it (CI, hooks, the repository's scripts, test and
+lint configuration, package manifests, TypeScript and Storybook configuration, the lockfile: everything the
+checks run through, so a branch cannot change what it is judged by) is not reviewed at all: it goes to a person.
 
 ## board.json
 

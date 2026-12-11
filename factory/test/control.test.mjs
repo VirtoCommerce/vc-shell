@@ -145,6 +145,36 @@ describe("the board lock", () => {
   });
 });
 
+describe("the job's branch", () => {
+  test("move takes no --branch: a job's branch is always factory/<job-id>", () => {
+    w = makeWorld();
+    const job = w.newJob("branch", { to: "spec" });
+    refused(w.J("move", job.id, "build", "--branch", "main"), /takes no --branch/);
+    assert.equal(w.jobOf(job.id).branch ?? null, null);
+  });
+
+  test("publish pushes only factory/<job-id>, even if the board names another branch", () => {
+    w = makeWorld({ gh: "ok" });
+    const job = w.newJob("other branch");
+    w.commit(job, { files: { "framework/x.ts": "export const a = 2;\n" } });
+    editBoard((b) => { b.jobs.find((j) => j.id === job.id).branch = "main"; });
+    refused(w.J("publish", job.id), /branch is main, not factory\//);
+    assert.equal(w.git(w.repo, "ls-remote", "--heads", "origin", "main").split("\n").length, 1);
+    assert.equal(w.git(w.repo, "ls-remote", "origin", "refs/heads/main").split(/\s/)[0], w.git(w.repo, "rev-parse", "origin/main"));
+  });
+
+  test("a job back from needs-human is held to the spec's go-ahead too", () => {
+    w = makeWorld();
+    const job = w.newJob("go-ahead");
+    ok(w.J("move", job.id, "needs-human", "--note", "paused"));
+    // The spec now names a protected file that nobody has agreed to.
+    w.write(`factory/jobs/${job.id}/spec.md`, `${fs.readFileSync(path.join(job.dir, "spec.md"), "utf8")}\n## Protected files\n- eslint.config.mjs\n`);
+    refused(w.J("move", job.id, "build"), /needs a person's go-ahead.*protected files \(eslint\.config\.mjs\)/);
+    ok(w.J("confirm", job.id));
+    ok(w.J("move", job.id, "build"));
+  });
+});
+
 describe("status, budget and closing", () => {
   test("a job unchanged for longer than staleMinutes is marked STALE", () => {
     w = makeWorld();
@@ -160,7 +190,7 @@ describe("status, budget and closing", () => {
     w.J("publish", job.id);
     editConfig((c) => { c.budgetUsd = 1; });
     w.fakeTranscript(job, { model: "claude-opus-5-5", output: 100000 }); // $2 at the config's prices
-    refused(w.J("move", job.id, "gate"), /spent \$2\.00 of its \$1 budget — move to needs-human/);
+    refused(w.J("move", job.id, "gate"), /used \$2\.00 at API prices, over the \$1 limit .* — move to needs-human/);
     assert.match(w.J("sync", job.id).out, /stop its agents and move it to needs-human/);
     ok(w.J("move", job.id, "needs-human"));
   });

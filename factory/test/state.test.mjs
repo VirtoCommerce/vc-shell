@@ -81,6 +81,14 @@ describe("protected paths", () => {
     assert.match(refusedToPublish(job), /\.github\/workflows\/renamed\.yml/);
   });
 
+  test("what the checks run through is protected: package scripts, TypeScript and yarn configuration", () => {
+    // Otherwise a branch could turn `typecheck` into `true` and pass the gate it is judged by.
+    const job = w.newJob("rewrite the check scripts");
+    w.commit(job, { files: { "package.json": '{"scripts":{"typecheck":"true"}}\n', "framework/package.json": "{}\n", "framework/tsconfig.json": "{}\n", ".yarnrc.yml": "x: 1\n", "scripts/generate-component-manifest.ts": "\n" } });
+    const out = refusedToPublish(job);
+    for (const f of ["package.json", "framework/package.json", "framework/tsconfig.json", ".yarnrc.yml", "scripts/generate-component-manifest.ts"]) assert.match(out, new RegExp(f.replace(/[./]/g, "\\$&")));
+  });
+
   test("a protected file renamed away is not published", () => {
     const job = w.newJob("rename out of workflows");
     w.commit(job, { moves: [[".github/workflows/ci.yml", "framework/ci.yml"]] });

@@ -16,15 +16,19 @@
 import fs from "node:fs";
 import path from "node:path";
 
-import { CONFIG, ROOT, glob } from "./lib.mjs";
+import { CONFIG, ROOT, glob, load } from "./lib.mjs";
 
 const agent = process.argv[2] ?? "";
 const OWN = {
   intake: ["factory/jobs/*/intake.md"],
   "spec-writer": ["factory/jobs/*/spec.md"],
-  builder: ["factory/jobs/*/build.md", `${CONFIG.worktrees}/*`],
   approver: ["factory/jobs/*/decision.md"],
 };
+// Jobs whose build is under way: a builder writes only their worktrees and build.md. Not another job's
+// worktree, not the base tree the gate compares against, not the API check's cache beside them.
+const building = (() => {
+  try { return new Set(load().jobs.filter((j) => j.stage === "build").map((j) => j.id)); } catch { return new Set(); }
+})();
 const own = (rel) => {
   if (agent.startsWith("review-")) {
     const who = agent.slice("review-".length);
@@ -32,10 +36,14 @@ const own = (rel) => {
     if (who === "ux" && glob("factory/jobs/*/round-*/ux/*", rel)) return true;
     return false;
   }
-  if (agent === "builder" && glob(`${CONFIG.worktrees}/*`, rel)) {
-    // Its worktree, but not the factory or agent files a worktree also carries.
-    const inside = rel.split("/").slice(2).join("/");
-    return !/^(factory|\.claude)(\/|$)/.test(inside) && !rel.startsWith(`${CONFIG.worktrees}/_base/`);
+  if (agent === "builder") {
+    if (rel.startsWith(`${CONFIG.worktrees}/`)) {
+      const [id, ...inside] = rel.slice(CONFIG.worktrees.length + 1).split("/");
+      // The worktree of a job at build, but not the factory or agent files a worktree also carries.
+      return building.has(id) && !/^(factory|\.claude)(\/|$)/.test(inside.join("/"));
+    }
+    const m = rel.match(/^factory\/jobs\/([^/]+)\/build\.md$/);
+    return Boolean(m && building.has(m[1]));
   }
   return (OWN[agent] ?? []).some((p) => glob(p, rel));
 };
@@ -48,7 +56,8 @@ function writeObjection(target, cwd) {
   const rel = path.relative(ROOT, real).split(path.sep).join("/");
   if (rel.startsWith("..") || path.isAbsolute(rel)) return null; // outside this checkout
   if (rel === "" || own(rel)) return null;
-  return `${agent} writes only its own output; ${rel} is not one of them`;
+  const hint = agent === "builder" ? " (a builder: the worktree and build.md of a job at build)" : "";
+  return `${agent} writes only its own output${hint}; ${rel} is not one of them`;
 }
 
 const event = (() => { try { return JSON.parse(fs.readFileSync(0, "utf8")); } catch { return null; } })();
@@ -69,6 +78,9 @@ if (["Write", "Edit", "MultiEdit", "NotebookEdit"].includes(event.tool_name)) {
   if (new RegExp(`${GIT}push\\b`).test(cmd)) no("agents never push; node factory/bin/job.mjs publish does, after the checks");
   if (/\bgh\s+(pr\s+(create|edit|ready|merge|close|comment|review|reopen)|issue|release|api|repo|workflow|run\s+(rerun|cancel))\b/.test(cmd)) no("agents do not act on GitHub; the coordinator's scripts do");
   if (/\b(npm|yarn|pnpm)\s+(npm\s+)?publish\b/.test(cmd)) no("nothing is published from an agent");
+  // The board and the gate belong to the coordinator: an agent that moved its own job, confirmed its own
+  // spec or published its own branch would be judging itself.
+  if (/(?:\bnode\s+(?:-\S+\s+)*|(?:^|[;&|(]\s*))\S*\b(?:job|gate)\.mjs\b/.test(cmd)) no("agents do not move jobs or run the gate; the coordinator does");
   if (agent !== "builder" && new RegExp(`${GIT}(commit|add|reset|rebase|merge|cherry-pick|revert|stash|tag|switch|restore|checkout|apply|am|rm|mv)\\b`).test(cmd)) no(`${agent} reads the branch and does not change it`);
   const targets = [
     ...[...cmd.matchAll(/(?:^|[^<>&0-9])>{1,2}\s*["']?([^\s"';|&<>()]+)/g)].map((m) => m[1]),

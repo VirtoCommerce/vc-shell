@@ -54,7 +54,7 @@
   "protectedPaths": [
     ".github/*",
     ".husky/*",
-    "scripts/check-*",
+    "scripts/*", "package.json", "*/package.json", ".yarnrc.yml", "*tsconfig*.json", ".storybook/*",
     "eslint.config.mjs",
     "commitlint.config.ts",
     "vitest.config.ts",

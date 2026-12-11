@@ -10,7 +10,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const FACTORY = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const SCRIPTS = ["job.mjs", "lib.mjs", "route.mjs", "gate.mjs", "doctor.mjs"];
+const SCRIPTS = ["job.mjs", "lib.mjs", "route.mjs", "gate.mjs", "doctor.mjs", "scope.mjs"];
 
 // The tests must not depend on the user's git config (hooks, signing, default branch).
 const GIT_ENV = {

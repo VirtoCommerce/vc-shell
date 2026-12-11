@@ -1,4 +1,4 @@
-import { inject, getCurrentInstance } from "vue";
+import { inject, hasInjectionContext } from "vue";
 import { NotificationStoreKey } from "@framework/injection-keys";
 import { createNotificationStore, NotificationStore } from "../store";
 
@@ -11,7 +11,7 @@ let _singleton: NotificationStore | null = null;
  * install() calls and remote microfrontend modules on the same instance.
  */
 export function useNotificationStore(): NotificationStore {
-  if (getCurrentInstance()) {
+  if (hasInjectionContext()) {
     const injected = inject(NotificationStoreKey, null);
     if (injected) {
       _singleton = injected;

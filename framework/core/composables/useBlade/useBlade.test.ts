@@ -1,12 +1,19 @@
-import { describe, it, expect, vi } from "vitest";
-import { nextTick } from "vue";
+import { describe, it, expect, vi, afterEach } from "vitest";
+import { createApp, nextTick } from "vue";
 import { useBlade } from "./index";
 import { BladeCloseCancelledError } from "@core/blade-navigation/closeCancelled";
+import { BladeStackKey, BladeMessagingKey } from "@core/blade-navigation/types";
+import {
+  setBladeStackInstance,
+  setBladeMessagingInstance,
+  _resetBladeNavigationSingletons,
+} from "@core/blade-navigation/singletons";
 import {
   mountWithBladeContext,
   mountWithoutBladeContext,
   expectNoVueWarnings,
   createMockBladeStack,
+  createMockBladeMessaging,
 } from "@framework/test-helpers";
 
 // ── useBlade() inside blade context ────────────────────────────────────────
@@ -384,5 +391,59 @@ describe("useBlade() activeChildParam", () => {
   it("is undefined outside blade context (no throw)", () => {
     const { result } = mountWithoutBladeContext(() => useBlade());
     expect(result.activeChildParam.value).toBeUndefined();
+  });
+});
+
+// ── useBlade() outside a component ─────────────────────────────────────────
+
+describe("useBlade() outside a component", () => {
+  afterEach(() => {
+    _resetBladeNavigationSingletons();
+    vi.restoreAllMocks();
+  });
+
+  function setupSingletons() {
+    const stack = createMockBladeStack();
+    const messaging = createMockBladeMessaging();
+    setBladeStackInstance(stack);
+    setBladeMessagingInstance(messaging);
+    return { stack, messaging };
+  }
+
+  async function expectOutsideBladeContract(
+    result: ReturnType<typeof useBlade>,
+    stack: ReturnType<typeof createMockBladeStack>,
+  ) {
+    await result.openBlade({ name: "OrderDetails", param: "order-1" });
+    expect(stack.openBlade).toHaveBeenCalledTimes(1);
+    const callArgs = vi.mocked(stack.openBlade).mock.calls[0][0];
+    expect(callArgs).toEqual(expect.objectContaining({ name: "OrderDetails", param: "order-1" }));
+    expect(callArgs.parentId).toBeUndefined();
+    expect(() => result.id.value).toThrow(/id requires blade context/);
+    await expect(result.closeSelf()).rejects.toThrow(/closeSelf\(\) requires blade context/);
+  }
+
+  it("a plain call uses the singletons, without a warning", async () => {
+    const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const { stack } = setupSingletons();
+
+    const result = useBlade();
+
+    await expectOutsideBladeContract(result, stack);
+    expect(warnSpy).not.toHaveBeenCalled();
+  });
+
+  it("a call inside app.runWithContext resolves the app-provided stack, without a warning", async () => {
+    const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const { stack, messaging } = setupSingletons();
+    // Same objects as the singletons, as plugin-v2.ts provides them
+    const app = createApp({});
+    app.provide(BladeStackKey, stack);
+    app.provide(BladeMessagingKey, messaging);
+
+    const result = app.runWithContext(() => useBlade());
+
+    await expectOutsideBladeContract(result, stack);
+    expect(warnSpy).not.toHaveBeenCalled();
   });
 });

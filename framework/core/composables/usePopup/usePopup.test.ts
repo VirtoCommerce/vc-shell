@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
-import { defineComponent, shallowReactive, DefineComponent, nextTick } from "vue";
+import { createApp, defineComponent, shallowReactive, DefineComponent, nextTick } from "vue";
 import { mount } from "@vue/test-utils";
 import { PopupPluginKey } from "@core/composables/usePopup/keys";
 import type { PopupPlugin, UsePopupProps, UsePopupInternal } from "@core/composables/usePopup/types";
@@ -69,6 +69,43 @@ describe("usePopup", () => {
         expect(plugin.popups).toHaveLength(1);
       } finally {
         _resetPopupSingleton();
+      }
+    });
+
+    function vueWarnings(spy: { mock: { calls: unknown[][] } }) {
+      // intlify warns about missing locale keys in this env; only Vue's own warnings matter here
+      return spy.mock.calls.filter((args) => String(args[0]).includes("[Vue warn]"));
+    }
+
+    it("a plain call pushes into the module plugin without a Vue warning", () => {
+      const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+      const plugin = createPopupPlugin();
+      setPopupPluginInstance(plugin);
+      try {
+        usePopup().showError("Failed");
+        expect(plugin.popups).toHaveLength(1);
+        expect(vueWarnings(warnSpy)).toEqual([]);
+      } finally {
+        _resetPopupSingleton();
+        warnSpy.mockRestore();
+      }
+    });
+
+    it("inside app.runWithContext the popup lands in the plugin the app provides, without a Vue warning", () => {
+      const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+      // The shell popup plugin provides the same object it stores in the singleton
+      const plugin = createPopupPlugin();
+      setPopupPluginInstance(plugin);
+      const app = createApp({});
+      app.provide(PopupPluginKey, plugin);
+      try {
+        const popup = app.runWithContext(() => usePopup());
+        popup.showError("Failed");
+        expect(plugin.popups).toHaveLength(1);
+        expect(vueWarnings(warnSpy)).toEqual([]);
+      } finally {
+        _resetPopupSingleton();
+        warnSpy.mockRestore();
       }
     });
   });

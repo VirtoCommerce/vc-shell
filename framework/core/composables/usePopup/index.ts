@@ -1,6 +1,6 @@
 import {
   markRaw,
-  getCurrentInstance,
+  hasInjectionContext,
   inject,
   reactive,
   shallowRef,
@@ -56,8 +56,8 @@ function toMessageSlot(message: string | Ref<string>, options?: PopupMessageOpti
 }
 
 function usePopupInternal() {
-  const instance = getCurrentInstance();
-  const popupInstance: PopupPlugin | undefined = (instance && inject(PopupPluginKey, undefined)) || popupPluginInstance;
+  const popupInstance: PopupPlugin | undefined =
+    (hasInjectionContext() ? inject(PopupPluginKey, undefined) : undefined) || popupPluginInstance;
 
   return popupInstance;
 }

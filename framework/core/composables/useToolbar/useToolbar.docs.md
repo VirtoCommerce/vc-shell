@@ -230,7 +230,7 @@ registerExternalToolbarItem({
 
 ## Auto-cleanup control
 
-By default, items registered through `useToolbar()` inside a component setup are cleared when that component unmounts (`autoCleanup: true`). Disable this for items that should persist beyond the registering component:
+By default, items registered through `useToolbar()` are cleared when the caller's lifetime ends (`autoCleanup: true`): when the component that called it in setup unmounts, or when the `effectScope()` it was called in is stopped. Called with no component and no effect scope, nothing is cleared automatically. Disable this for items that should persist beyond the registering component:
 
 ```typescript
 const { registerToolbarItem } = useToolbar({ autoCleanup: false });
@@ -362,13 +362,14 @@ watch(loading, (isLoading) => {
 ### Using `useToolbar` outside a component setup
 
 ```typescript
-// Wrong -- no component instance, autoCleanup will not work
+// Wrong -- no component and no effect scope, so autoCleanup has no lifetime to follow
 function helperFunction() {
   const { registerToolbarItem } = useToolbar();
   registerToolbarItem({ id: "test", title: "Test" });
 }
 
-// Correct -- call in <script setup> or within setup(), or pass autoCleanup: false
+// Correct -- call in <script setup> or within setup() (cleanup follows the component),
+// inside an effectScope() (cleanup follows the scope), or pass autoCleanup: false
 ```
 
 ## API Reference
@@ -381,9 +382,9 @@ function helperFunction() {
 
 #### UseToolbarOptions
 
-| Option        | Type      | Default | Description                                                        |
-| ------------- | --------- | ------- | ------------------------------------------------------------------ |
-| `autoCleanup` | `boolean` | `true`  | Clear all toolbar items for the current blade on component unmount |
+| Option        | Type      | Default | Description                                                                                                   |
+| ------------- | --------- | ------- | ------------------------------------------------------------------------------------------------------------- |
+| `autoCleanup` | `boolean` | `true`  | Clear all toolbar items for the current blade when the calling component unmounts (or its effect scope stops) |
 
 ### Returns: `UseToolbarReturn`
 

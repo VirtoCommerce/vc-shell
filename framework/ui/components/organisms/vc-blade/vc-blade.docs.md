@@ -661,7 +661,7 @@ openBlade({ name: "ProductsList" });
 - `role="region"` with `aria-labelledby` pointing to the title element.
 - `aria-label` fallback when title is unavailable (during loading).
 - Close button is keyboard-accessible.
-- Unique `blade-title-{uid}` ID for ARIA labeling.
+- The title gets an ID that is unique per blade instance and starts with `blade-title-`, used for ARIA labeling.
 
 ## Mobile Behavior
 

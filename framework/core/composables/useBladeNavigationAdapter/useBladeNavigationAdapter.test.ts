@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach, beforeEach } from "vitest";
-import { computed, type Component } from "vue";
+import { computed, createApp, type Component } from "vue";
 
 // ── Hoist mock objects so they can be used in vi.mock factory ─────────────────
 // vi.hoisted() creates values before hoisting, making them available in vi.mock.
@@ -313,6 +313,27 @@ describe("openBlade() — legacy flags → stack verbs", () => {
 
     expect(mockOpenBlade).toHaveBeenCalledWith(expect.objectContaining({ name: "Target", parentId: "parent-1" }));
     expect(mockCoverCurrentBlade).not.toHaveBeenCalled();
+  });
+
+  it("a plain call (no component) resolves no descriptor and opens under the active blade, without a warning", async () => {
+    mockStackActiveBlade.value = { id: "parent-1" };
+
+    const nav = useBladeNavigation();
+    await nav.openBlade({ blade: { name: "Target" } });
+
+    expect(mockOpenBlade).toHaveBeenCalledWith(expect.objectContaining({ name: "Target", parentId: "parent-1" }));
+    expect(console.warn).not.toHaveBeenCalled();
+  });
+
+  it("a call inside app.runWithContext (router guard) resolves no descriptor and opens under the active blade, without a warning", async () => {
+    mockStackActiveBlade.value = { id: "parent-1" };
+    const app = createApp({});
+
+    const nav = app.runWithContext(() => useBladeNavigation());
+    await nav.openBlade({ blade: { name: "Target" } });
+
+    expect(mockOpenBlade).toHaveBeenCalledWith(expect.objectContaining({ name: "Target", parentId: "parent-1" }));
+    expect(console.warn).not.toHaveBeenCalled();
   });
 
   it("isWorkspace takes precedence over replaceCurrentBlade", async () => {

@@ -108,8 +108,13 @@
   </div>
 </template>
 
+<script lang="ts">
+// Module-level counter: ids stay unique across instances and across separate Vue apps.
+let dropdownPanelCounter = 0;
+</script>
+
 <script lang="ts" setup generic="T">
-import { computed, getCurrentInstance, nextTick, onBeforeUnmount, ref, watch, type Ref } from "vue";
+import { computed, nextTick, onBeforeUnmount, ref, watch, type Ref } from "vue";
 import { vOnClickOutside } from "@vueuse/components";
 import { useFloatingPosition, type FloatingOffset, useTeleportTarget } from "@ui/composables";
 import type { Placement } from "@floating-ui/vue";
@@ -203,9 +208,7 @@ defineSlots<{
   "items-container"?: (args: { items: T[]; close: () => void }) => unknown;
 }>();
 
-const instance = getCurrentInstance();
-const uid = instance?.uid ?? Math.round(Math.random() * 10_000);
-const panelId = `vc-dropdown-${uid}`;
+const panelId = `vc-dropdown-${++dropdownPanelCounter}`;
 
 const { isMobile } = useResponsive();
 

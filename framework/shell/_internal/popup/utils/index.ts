@@ -1,9 +1,8 @@
-import { getCurrentInstance, inject } from "vue";
+import { hasInjectionContext, inject } from "vue";
 import { PopupPluginKey } from "@shell/_internal/popup/keys";
 
 export function getPopupPlugin() {
-  const instance = getCurrentInstance();
-  if (instance) {
+  if (hasInjectionContext()) {
     return inject(PopupPluginKey, undefined);
   }
 }

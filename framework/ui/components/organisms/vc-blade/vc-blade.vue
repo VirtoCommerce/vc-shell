@@ -127,19 +127,12 @@
     />
   </div>
 </template>
+<script lang="ts">
+// Module-level counter: ids stay unique across instances and across separate Vue apps.
+let bladeTitleCounter = 0;
+</script>
 <script lang="ts" setup>
-import {
-  ref,
-  inject,
-  provide,
-  computed,
-  getCurrentInstance,
-  onMounted,
-  onUnmounted,
-  useAttrs,
-  watch,
-  watchEffect,
-} from "vue";
+import { ref, inject, provide, computed, onMounted, onUnmounted, useAttrs, watch, watchEffect } from "vue";
 import { focusIfLoose } from "@core/utilities/focus";
 import { IBladeToolbar } from "@core/types";
 import { useBladeStack } from "@core/blade-navigation";
@@ -209,8 +202,7 @@ const effectiveModified = computed(() => {
   return bladeForm.isModified.value;
 });
 
-const instanceUid = getCurrentInstance()?.uid ?? 0;
-const bladeTitleId = `blade-title-${instanceUid}`;
+const bladeTitleId = `blade-title-${++bladeTitleCounter}`;
 const bladeDescriptor = inject(BladeDescriptorKey, undefined);
 
 // Same two-state treatment as VcDataTable: a skeleton for content that has never

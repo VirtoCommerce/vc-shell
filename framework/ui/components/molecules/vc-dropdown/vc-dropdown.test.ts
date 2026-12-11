@@ -203,6 +203,41 @@ describe("VcDropdown", () => {
     });
   });
 
+  it("gives dropdowns in separate apps distinct panel ids, each referenced by its own trigger", async () => {
+    const mountWithTrigger = (label: string) =>
+      mount(VcDropdown as any, {
+        props: { modelValue: true, items: [label], itemText: (i: string) => i },
+        slots: {
+          trigger: ({ panelId }: { panelId: string }) =>
+            h("button", { "aria-controls": panelId, "data-panel": panelId }, label),
+        },
+        attachTo: document.body,
+      });
+
+    const first = mountWithTrigger("First");
+    const second = mountWithTrigger("Second");
+    await nextTick();
+
+    const ids = [
+      { wrapper: first, label: "First" },
+      { wrapper: second, label: "Second" },
+    ].map(({ wrapper, label }) => {
+      const trigger = wrapper.find("button");
+      const panelId = trigger.attributes("aria-controls")!;
+      expect(panelId).toMatch(/^vc-dropdown-/);
+      expect(trigger.attributes("data-panel")).toBe(panelId);
+      const panel = document.getElementById(panelId)!;
+      expect(panel.classList.contains("vc-dropdown__dropdown")).toBe(true);
+      expect(panel.textContent).toContain(label);
+      return panelId;
+    });
+
+    expect(ids[0]).not.toBe(ids[1]);
+
+    first.unmount();
+    second.unmount();
+  });
+
   describe("combobox mode", () => {
     const mountCombobox = (combobox: boolean) =>
       mount(VcDropdown as any, {

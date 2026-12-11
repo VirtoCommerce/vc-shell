@@ -1,4 +1,4 @@
-import { inject, computed, getCurrentInstance, onBeforeUnmount } from "vue";
+import { inject, computed, getCurrentScope, onScopeDispose } from "vue";
 import { ToolbarServiceKey } from "@framework/injection-keys";
 import { IToolbarItem, IToolbarService, createToolbarService, toolbarBus } from "@core/services/toolbar-service";
 import { FALLBACK_BLADE_ID } from "@core/constants";
@@ -99,10 +99,10 @@ export function useToolbar(options: UseToolbarOptions = {}): UseToolbarReturn {
     service.clearBladeToolbarItems(resolveBladeId(targetBladeId));
   };
 
-  // Automatic cleanup when the component is unmounted
-  const instance = getCurrentInstance();
-  if (instance && autoCleanup) {
-    onBeforeUnmount(() => {
+  // Automatic cleanup when the component is unmounted (its effect scope stops in the same
+  // unmount pass, right after the beforeUnmount hooks) or when a standalone scope is stopped
+  if (autoCleanup && getCurrentScope()) {
+    onScopeDispose(() => {
       clearBladeToolbarItems();
     });
   }

@@ -1,4 +1,14 @@
-import { inject, computed, getCurrentInstance, provide, ref, isRef, watch, type ComputedRef, type MaybeRef } from "vue";
+import {
+  inject,
+  computed,
+  hasInjectionContext,
+  provide,
+  ref,
+  isRef,
+  watch,
+  type ComputedRef,
+  type MaybeRef,
+} from "vue";
 import {
   BladeDescriptorKey,
   BladeStackKey,
@@ -101,9 +111,9 @@ function requireContext(method: string): never {
 export function useBlade<TOptions = Record<string, unknown>>(): UseBladeReturn<TOptions> {
   // Navigation — always available via inject (preferred) or singletons (fallback)
   const _stack: IBladeStack | undefined =
-    (getCurrentInstance() ? inject(BladeStackKey, undefined) : undefined) ?? bladeStackInstance;
+    (hasInjectionContext() ? inject(BladeStackKey, undefined) : undefined) ?? bladeStackInstance;
   const _messaging =
-    (getCurrentInstance() ? inject(BladeMessagingKey, undefined) : undefined) ?? bladeMessagingInstance;
+    (hasInjectionContext() ? inject(BladeMessagingKey, undefined) : undefined) ?? bladeMessagingInstance;
 
   if (!_stack || !_messaging) {
     throw new Error(
@@ -117,10 +127,10 @@ export function useBlade<TOptions = Record<string, unknown>>(): UseBladeReturn<T
   const messaging = _messaging;
 
   // Blade context — optional (via inject, no error if missing)
-  const descriptor = getCurrentInstance() ? inject(BladeDescriptorKey, undefined) : undefined;
+  const descriptor = hasInjectionContext() ? inject(BladeDescriptorKey, undefined) : undefined;
 
   // Blade banners — optional (via inject, no error if missing)
-  const bannersRef = getCurrentInstance() ? inject(BladeBannersKey, undefined) : undefined;
+  const bannersRef = hasInjectionContext() ? inject(BladeBannersKey, undefined) : undefined;
 
   // ── Identity (read-only) ────────────────────────────────────────────────
   const id = computed(() => {

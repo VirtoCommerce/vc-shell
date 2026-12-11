@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { mountWithSetup } from "@framework/test-helpers";
-import { defineComponent, h, provide } from "vue";
+import { createApp, defineComponent, h, provide } from "vue";
 import { mount } from "@vue/test-utils";
 import type { PushNotification } from "@core/api/platform";
 
@@ -82,6 +82,35 @@ describe("useNotificationStore", () => {
     });
     mount(Outer);
     expect(result).toBe(injectedStore);
+  });
+
+  it("a plain call returns the module singleton without a warning", async () => {
+    const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const { useNotificationStore } = await import("./useNotificationStore");
+
+    const store = useNotificationStore();
+
+    expect(useNotificationStore()).toBe(store);
+    expect(warnSpy).not.toHaveBeenCalled();
+    warnSpy.mockRestore();
+  });
+
+  it("inside app.runWithContext returns the singleton the app provides", async () => {
+    const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const { useNotificationStore } = await import("./useNotificationStore");
+    const { NotificationStoreKey } = await import("@framework/injection-keys");
+
+    // framework/index.ts provides the module singleton at app level
+    const singleton = useNotificationStore();
+    const app = createApp({});
+    app.provide(NotificationStoreKey, singleton);
+
+    const result = app.runWithContext(() => useNotificationStore());
+
+    expect(result).toBe(singleton);
+    expect(useNotificationStore()).toBe(singleton);
+    expect(warnSpy).not.toHaveBeenCalled();
+    warnSpy.mockRestore();
   });
 });
 

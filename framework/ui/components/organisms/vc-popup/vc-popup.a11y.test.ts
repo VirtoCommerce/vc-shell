@@ -94,3 +94,43 @@ describe("VcPopup a11y", () => {
     expect(results).toHaveNoViolations();
   });
 });
+
+describe("VcPopup title id", () => {
+  // Pass-through stubs: no props declared, so the `aria-labelledby` and `id` VcPopup sets
+  // fall through to the rendered elements and can be compared.
+  const mountWithPassThrough = (title: string) =>
+    mount(VcPopup as any, {
+      props: { modelValue: true, title },
+      global: {
+        plugins: [i18n],
+        stubs: {
+          VcIcon: true,
+          VcButton: true,
+          TransitionRoot: { template: "<div><slot /></div>" },
+          TransitionChild: { template: "<div><slot /></div>" },
+          Dialog: { template: '<div role="dialog"><slot /></div>' },
+          DialogPanel: { template: "<div><slot /></div>" },
+          DialogTitle: { template: "<h3><slot /></h3>" },
+        },
+      },
+    });
+
+  it("gives popups in separate apps distinct title ids, each linked from its own dialog", () => {
+    const first = mountWithPassThrough("First");
+    const second = mountWithPassThrough("Second");
+    try {
+      const ids = [first, second].map((w) => {
+        const dialog = w.find('[role="dialog"]');
+        const labelledBy = dialog.attributes("aria-labelledby");
+        expect(labelledBy).toMatch(/^vc-popup-title-/);
+        expect(dialog.find(`[id="${labelledBy}"]`).exists()).toBe(true);
+        return labelledBy;
+      });
+
+      expect(ids[0]).not.toBe(ids[1]);
+    } finally {
+      first.unmount();
+      second.unmount();
+    }
+  });
+});

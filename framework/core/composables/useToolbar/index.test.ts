@@ -1,9 +1,9 @@
 import { describe, it, expect, vi } from "vitest";
-import { defineComponent, h, provide } from "vue";
+import { createApp, defineComponent, effectScope, h, nextTick, provide } from "vue";
 import { mount } from "@vue/test-utils";
 import { mountWithSetup } from "@framework/test-helpers";
 import { ToolbarServiceKey } from "@framework/injection-keys";
-import type { IToolbarService, IToolbarItem } from "@core/services/toolbar-service";
+import { createToolbarService, type IToolbarService, type IToolbarItem } from "@core/services/toolbar-service";
 
 // Mock the toolbar service creation so global fallback works
 vi.mock("@core/services/toolbar-service", async (importOriginal) => {
@@ -157,6 +157,48 @@ describe("useToolbar", () => {
     const wrapper = mount(Outer);
     wrapper.unmount();
     expect(mockService.clearBladeToolbarItems).not.toHaveBeenCalled();
+  });
+});
+
+describe("useToolbar outside a component", () => {
+  it("inside app.runWithContext registers no cleanup and prints no lifecycle warning", async () => {
+    const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const service = createToolbarService();
+    const clearSpy = vi.spyOn(service, "clearBladeToolbarItems");
+    const app = createApp({ render: () => null });
+    app.provide(ToolbarServiceKey, service);
+
+    try {
+      const toolbar = app.runWithContext(() => useToolbar());
+      toolbar.registerToolbarItem({ id: "btn1", title: "Save" } as IToolbarItem);
+
+      // Tearing the app down must not reach the items registered from outside a component
+      app.mount(document.createElement("div"));
+      app.unmount();
+      await nextTick();
+
+      const lifecycleWarnings = warnSpy.mock.calls.filter((args) =>
+        /no active component instance|no active effect scope/.test(String(args[0])),
+      );
+      expect(lifecycleWarnings).toEqual([]);
+      expect(clearSpy).not.toHaveBeenCalled();
+      expect(toolbar.getToolbarItems().map((item) => item.id)).toEqual(["btn1"]);
+    } finally {
+      warnSpy.mockRestore();
+    }
+  });
+
+  it("inside a standalone effect scope clears its blade's items when the scope stops", () => {
+    const mockService = createMockToolbarService();
+    const app = createApp({});
+    app.provide(ToolbarServiceKey, mockService);
+    const scope = effectScope();
+
+    app.runWithContext(() => scope.run(() => useToolbar()));
+    expect(mockService.clearBladeToolbarItems).not.toHaveBeenCalled();
+
+    scope.stop();
+    expect(mockService.clearBladeToolbarItems).toHaveBeenCalledWith("__fallback__");
   });
 });
 

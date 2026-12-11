@@ -5,7 +5,7 @@
  * Drop-in replacement for the old useBladeNavigation.
  * Consumer code keeps working; deprecation warnings guide migration.
  */
-import { computed, getCurrentInstance, inject, warn, Component, ComputedRef, Ref, ref } from "vue";
+import { computed, hasInjectionContext, inject, warn, Component, ComputedRef, Ref, ref } from "vue";
 import { RouteLocationNormalized, RouteLocationRaw, NavigationFailure } from "vue-router";
 import {
   bladeNavigationInstance as globalBladeNavigationPluginInstanceFallback,
@@ -186,8 +186,9 @@ export function useBladeNavigation(): IUseBladeNavigation {
   const { bladeStack, messaging, bladeRegistry, router, blades, activeWorkspace } = getSharedState();
 
   // Try to get current blade descriptor from the new render layer (VcBladeSlot)
-  // Only call inject() when inside a component setup — avoids Vue warning in route guards
-  const currentDescriptor = getCurrentInstance() ? inject(BladeDescriptorKey, undefined) : undefined;
+  // Only call inject() where it is allowed (setup or app.runWithContext, which includes
+  // route guards) — avoids Vue's warning when called from plain module code
+  const currentDescriptor = hasInjectionContext() ? inject(BladeDescriptorKey, undefined) : undefined;
 
   // ── Helpers ──────────────────────────────────────────────────────────────────
 

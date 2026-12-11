@@ -131,9 +131,13 @@
     </Dialog>
   </TransitionRoot>
 </template>
+<script lang="ts">
+// Module-level counter: ids stay unique across instances and across separate Vue apps.
+let popupTitleCounter = 0;
+</script>
 <!-- eslint-disable @typescript-eslint/no-explicit-any -->
 <script lang="ts" setup>
-import { computed, ref, inject, getCurrentInstance, watch } from "vue";
+import { computed, ref, inject, watch } from "vue";
 import { useResponsive } from "@framework/core/composables/useResponsive";
 import { focusFallbackTarget, focusIfLoose } from "@core/utilities/focus";
 import { PopupInstanceKey } from "@core/composables/usePopup/keys";
@@ -178,8 +182,7 @@ defineSlots<{
   footer: (props: { close: () => void }) => any;
 }>();
 
-const instanceUid = getCurrentInstance()?.uid ?? 0;
-const popupTitleId = `vc-popup-title-${instanceUid}`;
+const popupTitleId = `vc-popup-title-${++popupTitleCounter}`;
 
 const { isMobile } = useResponsive();
 const pendingDismissReason = ref<PopupCloseReason | null>(null);

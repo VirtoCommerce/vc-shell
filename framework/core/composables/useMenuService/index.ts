@@ -1,4 +1,3 @@
-import { getCurrentInstance } from "vue";
 import {
   MenuService,
   createMenuService,
@@ -23,7 +22,7 @@ const registry = createServiceRegistry<MenuService>({
   create: createMenuService,
   bus: menuServiceBus,
   name: "MenuService",
-  onMissing: () => logger.error("Menu service not found in current context. Injection chain:", getCurrentInstance()),
+  onMissing: () => logger.error("Menu service not found in current context."),
 });
 
 export function provideMenuService(): MenuService {

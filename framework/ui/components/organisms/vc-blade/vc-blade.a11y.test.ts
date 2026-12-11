@@ -198,6 +198,28 @@ describe("VcBlade a11y", () => {
     expect(trigger.attributes("aria-label")).toBe("COMPONENTS.MOLECULES.VC_BREADCRUMBS.SHOW_MORE");
   });
 
+  it("gives blades in separate apps distinct title ids, each linked from its own region", async () => {
+    const first = mountBlade({ title: "First" });
+    const second = mountBlade({ title: "Second" });
+    try {
+      await second.vm.$nextTick();
+      await second.vm.$nextTick();
+
+      const ids = [first, second].map((w) => {
+        const region = w.find('[role="region"]');
+        const labelledBy = region.attributes("aria-labelledby");
+        expect(labelledBy).toMatch(/^blade-title-/);
+        // The referenced title lives inside this blade, not in the other one
+        expect(region.find(`[id="${labelledBy}"]`).exists()).toBe(true);
+        return labelledBy;
+      });
+
+      expect(ids[0]).not.toBe(ids[1]);
+    } finally {
+      first.unmount();
+    }
+  });
+
   it("falls back to aria-label when no title is provided", async () => {
     const w = mountBlade({});
     await w.vm.$nextTick();

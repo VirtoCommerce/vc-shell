@@ -84,9 +84,9 @@ describe("protected paths", () => {
   test("what the checks run through is protected: package scripts, TypeScript and yarn configuration", () => {
     // Otherwise a branch could turn `typecheck` into `true` and pass the gate it is judged by.
     const job = w.newJob("rewrite the check scripts");
-    w.commit(job, { files: { "package.json": '{"scripts":{"typecheck":"true"}}\n', "framework/package.json": "{}\n", "framework/tsconfig.json": "{}\n", ".yarnrc.yml": "x: 1\n", "scripts/generate-component-manifest.ts": "\n" } });
+    w.commit(job, { files: { "package.json": '{"scripts":{"typecheck":"true"}}\n', "framework/package.json": "{}\n", "framework/tsconfig.json": "{}\n", ".yarnrc.yml": "x: 1\n", "scripts/generate-component-manifest.ts": "\n", ".yarn/releases/yarn-4.9.2.cjs": "\n", "framework/vite.config.mts": "\n", "packages/mf-host/vitest.config.ts": "\n", ".madgerc": "{}\n", ".prettierignore": "framework\n" } });
     const out = refusedToPublish(job);
-    for (const f of ["package.json", "framework/package.json", "framework/tsconfig.json", ".yarnrc.yml", "scripts/generate-component-manifest.ts"]) assert.match(out, new RegExp(f.replace(/[./]/g, "\\$&")));
+    for (const f of ["package.json", "framework/package.json", "framework/tsconfig.json", ".yarnrc.yml", "scripts/generate-component-manifest.ts", ".yarn/releases/yarn-4.9.2.cjs", "framework/vite.config.mts", "packages/mf-host/vitest.config.ts", ".madgerc", ".prettierignore"]) assert.match(out, new RegExp(f.replace(/[./]/g, "\\$&")));
   });
 
   test("a protected file renamed away is not published", () => {

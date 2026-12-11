@@ -42,7 +42,7 @@ diff.
   too large, accept the smallest slice that is useful by itself and name what you left out. If it
   is vague but the code makes one reading clearly the sensible one, take that reading and say so.
   If the request can only be met by changing a file outside `changeablePaths` or under
-  `protectedPaths` in `factory/config.json` (anything outside `framework/`, or the configs, test
+  `protectedPaths` in `factory/config.json` (anything outside the source folders of `framework/`, or the configs, test
   setup and build scripts inside it), say so in the Summary: the job will stop for a person
   before it is built.
 - **NEEDS-INFO** — a choice only the requester can make blocks the work, and the code does not

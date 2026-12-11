@@ -26,7 +26,7 @@ afterEach(() => w.cleanup());
 describe("moves need their evidence", () => {
   test("build → review skips the gate and is refused", () => {
     const job = w.newJob("skip the gate");
-    w.commit(job, { files: { "framework/x.ts": "export const a = 2;\n" } });
+    w.commit(job, { files: { "framework/core/x.ts": "export const a = 2;\n" } });
     const r = w.J("move", job.id, "review");
     assert.notEqual(r.code, 0);
     assert.match(r.out, /build → review is not a move/);
@@ -34,7 +34,7 @@ describe("moves need their evidence", () => {
 
   test("build → gate is refused until the branch is pushed at its current commit", () => {
     const job = w.newJob("publish first");
-    w.commit(job, { files: { "framework/x.ts": "export const a = 2;\n" } });
+    w.commit(job, { files: { "framework/core/x.ts": "export const a = 2;\n" } });
     assert.match(w.J("move", job.id, "gate").out, /not pushed at its current commit/);
     const pub = w.J("publish", job.id);
     assert.match(pub.out, /pushed, but the pull request could not be opened/, "push works, the fake gh fails");
@@ -43,7 +43,7 @@ describe("moves need their evidence", () => {
 
   test("a gate that failed three times in a round sends the job to a person, not the builder", () => {
     const job = w.newJob("gate tries");
-    w.commit(job, { files: { "framework/x.ts": "export const a = 2;\n" } });
+    w.commit(job, { files: { "framework/core/x.ts": "export const a = 2;\n" } });
     w.J("publish", job.id);
     for (let i = 1; i <= 3; i++) {
       assert.equal(w.J("move", job.id, "gate").code, 0, `gate try ${i}`);
@@ -77,16 +77,16 @@ describe("protected paths", () => {
 
   test("a file renamed into a protected path is not published", () => {
     const job = w.newJob("rename into workflows");
-    w.commit(job, { moves: [["framework/x.ts", ".github/workflows/renamed.yml"]] });
+    w.commit(job, { moves: [["framework/core/x.ts", ".github/workflows/renamed.yml"]] });
     assert.match(refusedToPublish(job), /\.github\/workflows\/renamed\.yml/);
   });
 
   test("what the checks run through is protected: anything outside framework/, and the tooling inside it", () => {
     // Otherwise a branch could turn `typecheck` into `true` and pass the gate it is judged by.
     const job = w.newJob("rewrite the check scripts");
-    w.commit(job, { files: { "package.json": '{"scripts":{"typecheck":"true"}}\n', "framework/package.json": "{}\n", "framework/tsconfig.json": "{}\n", ".yarnrc.yml": "x: 1\n", "scripts/generate-component-manifest.ts": "\n", ".yarn/releases/yarn-4.9.2.cjs": "\n", "framework/vite.config.mts": "\n", "packages/mf-host/vitest.config.ts": "\n", ".madgerc": "{}\n", ".prettierignore": "framework\n", "configs/vite-config/index.ts": "\n", "framework/vitest-mocks.setup.ts": "\n", ".storybook/vitest.setup.ts": "\n", "framework/build/postcss-token-layer.cjs": "\n", "postcss.config.cjs": "\n", "cli/migrate/index.ts": "\n" } });
+    w.commit(job, { files: { "package.json": '{"scripts":{"typecheck":"true"}}\n', "framework/package.json": "{}\n", "framework/tsconfig.json": "{}\n", ".yarnrc.yml": "x: 1\n", "scripts/generate-component-manifest.ts": "\n", ".yarn/releases/yarn-4.9.2.cjs": "\n", "framework/vite.config.mts": "\n", "packages/mf-host/vitest.config.ts": "\n", ".madgerc": "{}\n", ".prettierignore": "framework\n", "configs/vite-config/index.ts": "\n", "framework/vitest-mocks.setup.ts": "\n", ".storybook/vitest.setup.ts": "\n", "framework/build/postcss-token-layer.cjs": "\n", "framework/typings/x.d.ts": "\n", "framework/globals.d.ts": "\n", "framework/test-helpers.ts": "\n", "postcss.config.cjs": "\n", "cli/migrate/index.ts": "\n" } });
     const out = refusedToPublish(job);
-    for (const f of ["package.json", "framework/package.json", "framework/tsconfig.json", ".yarnrc.yml", "scripts/generate-component-manifest.ts", ".yarn/releases/yarn-4.9.2.cjs", "framework/vite.config.mts", "packages/mf-host/vitest.config.ts", ".madgerc", ".prettierignore", "configs/vite-config/index.ts", "framework/vitest-mocks.setup.ts", ".storybook/vitest.setup.ts", "framework/build/postcss-token-layer.cjs", "postcss.config.cjs", "cli/migrate/index.ts"]) assert.match(out, new RegExp(f.replace(/[./]/g, "\\$&")));
+    for (const f of ["package.json", "framework/package.json", "framework/tsconfig.json", ".yarnrc.yml", "scripts/generate-component-manifest.ts", ".yarn/releases/yarn-4.9.2.cjs", "framework/vite.config.mts", "packages/mf-host/vitest.config.ts", ".madgerc", ".prettierignore", "configs/vite-config/index.ts", "framework/vitest-mocks.setup.ts", ".storybook/vitest.setup.ts", "framework/build/postcss-token-layer.cjs", "framework/typings/x.d.ts", "framework/globals.d.ts", "framework/test-helpers.ts", "postcss.config.cjs", "cli/migrate/index.ts"]) assert.match(out, new RegExp(f.replace(/[./]/g, "\\$&")));
   });
 
   test("a protected file renamed away is not published", () => {

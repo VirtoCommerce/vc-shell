@@ -22,7 +22,7 @@ You write the spec for one job of the vc-shell factory. You do not write code.
 - `.claude/CLAUDE.md` for the architecture and conventions.
 - `factory/rules.md`.
 - `changeablePaths` and `protectedPaths` in `factory/config.json`. The factory changes only files
-  under `changeablePaths` (today `framework/`), minus the tooling listed under `protectedPaths`
+  under `changeablePaths` (the source folders of `framework/`: `ui`, `core`, `shell`, `modules` and a few more), minus the tooling listed under `protectedPaths`
   (configs, test setup, build scripts). A branch that touches any other file — CI, hooks, scripts,
   package manifests, shared configs, the lockfile, another package — is not published or reviewed
   by the factory.

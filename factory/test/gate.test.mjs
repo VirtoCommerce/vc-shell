@@ -19,7 +19,7 @@ afterEach(() => w.cleanup());
 function atGate({ proof, files = {} } = {}) {
   const job = w.newJob("gate run", proof ? { proof } : {});
   if (proof && !proof.startsWith("none")) fs.writeFileSync(path.join(job.dir, "pr.md"), "fix(framework): x\n\nbody\n");
-  w.commit(job, { files: { "framework/x.ts": "export const a = 2;\n", ...files } });
+  w.commit(job, { files: { "framework/core/x.ts": "export const a = 2;\n", ...files } });
   w.J("publish", job.id);
   assert.equal(w.J("move", job.id, "gate").code, 0);
   return job;
@@ -47,7 +47,7 @@ test("a passing gate names the full commit it checked, and the job goes on", () 
 test("after a new commit the old report no longer counts; a fresh gate run does", () => {
   const job = atGate();
   w.run("gate.mjs", job.id);
-  w.commit(job, { files: { "framework/x.ts": "export const a = 3;\n" } }, "after the gate");
+  w.commit(job, { files: { "framework/core/x.ts": "export const a = 3;\n" } }, "after the gate");
   assert.match(w.J("move", job.id, "review").out, /moved after the gate/);
   assert.equal(w.run("gate.mjs", job.id).code, 0);
   assert.equal(gateHeader(job)[1], `SHA: ${w.head(job)}`);
@@ -63,8 +63,8 @@ test("a workflow added on the branch fails the gate as protected, for a person",
   assert.match(w.J("move", job.id, "build").out, /cannot fix \(protected\) — move to needs-human/);
 });
 
-// The stand-in for the test runner: the "test" passes when framework/x.ts holds the fix (a = 2).
-const RUNNER = `for f in {files}; do test -f "$f" || { echo "No test files found"; exit 1; }; done; grep -q "a = 2" framework/x.ts`;
+// The stand-in for the test runner: the "test" passes when framework/core/x.ts holds the fix (a = 2).
+const RUNNER = `for f in {files}; do test -f "$f" || { echo "No test files found"; exit 1; }; done; grep -q "a = 2" framework/core/x.ts`;
 
 test("fix-proof: a test that fails without the change and passes with it proves the fix", () => {
   editConfig((c) => { c.proofCommand = RUNNER; });
@@ -72,7 +72,7 @@ test("fix-proof: a test that fails without the change and passes with it proves 
   const r = w.run("gate.mjs", job.id);
   assert.equal(r.code, 0, r.out);
   assert.match(gateText(job), /Proof: framework\/x\.test\.ts fails without the change and passes with it/);
-  assert.equal(fs.readFileSync(path.join(job.wt, "framework/x.ts"), "utf8"), "export const a = 2;\n", "the worktree is back at HEAD");
+  assert.equal(fs.readFileSync(path.join(job.wt, "framework/core/x.ts"), "utf8"), "export const a = 2;\n", "the worktree is back at HEAD");
   assert.equal(w.git(job.wt, "status", "--porcelain"), "", "nothing is left changed or staged");
 });
 

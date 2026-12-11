@@ -77,7 +77,7 @@ describe("the spec before the build", () => {
   test("a pull request of an unproven change says so first", () => {
     w = makeWorld({ gh: "ok" });
     const job = w.newJob("unproven");
-    w.commit(job, { files: { "framework/x.ts": "export const a = 2;\n" } });
+    w.commit(job, { files: { "framework/core/x.ts": "export const a = 2;\n" } });
     fs.writeFileSync(path.join(job.dir, "pr.md"), "fix(framework): unproven\n\nbody\n");
     refused(w.J("publish", job.id), /starts with: Proof: none — the test world/);
     fs.writeFileSync(path.join(job.dir, "pr.md"), "fix(framework): unproven\n\nProof: none — the test world has no test runner\n\nbody\n");
@@ -87,7 +87,7 @@ describe("the spec before the build", () => {
   test("the builder cannot rewrite the spec it is judged by", () => {
     w = makeWorld();
     const job = w.newJob("class swap");
-    w.commit(job, { files: { "framework/x.ts": "export const a = 2;\n" } });
+    w.commit(job, { files: { "framework/core/x.ts": "export const a = 2;\n" } });
     w.J("publish", job.id);
     fs.writeFileSync(path.join(job.dir, "spec.md"), fs.readFileSync(path.join(job.dir, "spec.md"), "utf8").replace("fix-no-api-change", "breaking"));
     refused(w.J("move", job.id, "gate"), /spec\.md changed after the build started.*\/factory rework/);
@@ -156,7 +156,7 @@ describe("the job's branch", () => {
   test("publish pushes only factory/<job-id>, even if the board names another branch", () => {
     w = makeWorld({ gh: "ok" });
     const job = w.newJob("other branch");
-    w.commit(job, { files: { "framework/x.ts": "export const a = 2;\n" } });
+    w.commit(job, { files: { "framework/core/x.ts": "export const a = 2;\n" } });
     editBoard((b) => { b.jobs.find((j) => j.id === job.id).branch = "main"; });
     refused(w.J("publish", job.id), /branch is main, not factory\//);
     assert.equal(w.git(w.repo, "ls-remote", "--heads", "origin", "main").split("\n").length, 1);
@@ -186,7 +186,7 @@ describe("status, budget and closing", () => {
   test("a job over its budget is stopped: no move but needs-human", () => {
     w = makeWorld();
     const job = w.newJob("costly");
-    w.commit(job, { files: { "framework/x.ts": "export const a = 2;\n" } });
+    w.commit(job, { files: { "framework/core/x.ts": "export const a = 2;\n" } });
     w.J("publish", job.id);
     editConfig((c) => { c.budgetUsd = 1; });
     w.fakeTranscript(job, { model: "claude-opus-5-5", output: 100000 }); // $2 at the config's prices

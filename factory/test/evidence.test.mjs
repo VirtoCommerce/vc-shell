@@ -32,7 +32,7 @@ const refused = (r, pattern) => {
 /** A job at `review`: built, published and gated on its current head. */
 function atReview(world, title = "a change") {
   const job = world.newJob(title);
-  world.commit(job, { files: { "framework/x.ts": "export const a = 2;\n" } });
+  world.commit(job, { files: { "framework/core/x.ts": "export const a = 2;\n" } });
   world.J("publish", job.id);
   ok(world.J("move", job.id, "gate"));
   world.writeGate(job, "PASS");
@@ -57,11 +57,11 @@ describe("evidence is bound to the commit it was made on", () => {
   test("a commit after a passing gate is not reviewed until the gate runs again", () => {
     w = makeWorld();
     const job = w.newJob("commit after gate");
-    w.commit(job, { files: { "framework/x.ts": "export const a = 2;\n" } });
+    w.commit(job, { files: { "framework/core/x.ts": "export const a = 2;\n" } });
     w.J("publish", job.id);
     ok(w.J("move", job.id, "gate"));
     w.writeGate(job, "PASS");
-    w.commit(job, { files: { "framework/x.ts": "export const a = 3;\n" } }, "after the gate");
+    w.commit(job, { files: { "framework/core/x.ts": "export const a = 3;\n" } }, "after the gate");
     refused(w.J("move", job.id, "review"), /moved after the gate.*run: node factory\/bin\/gate\.mjs/);
     w.writeGate(job, "PASS");
     ok(w.J("move", job.id, "review"));
@@ -70,7 +70,7 @@ describe("evidence is bound to the commit it was made on", () => {
   test("a gate report that does not name its commit opens nothing", () => {
     w = makeWorld();
     const job = w.newJob("no sha line");
-    w.commit(job, { files: { "framework/x.ts": "export const a = 2;\n" } });
+    w.commit(job, { files: { "framework/core/x.ts": "export const a = 2;\n" } });
     w.J("publish", job.id);
     ok(w.J("move", job.id, "gate"));
     w.writeGate(job, "PASS", { sha: null });
@@ -81,7 +81,7 @@ describe("evidence is bound to the commit it was made on", () => {
     w = makeWorld();
     const job = atReview(w);
     w.writeReviews(job, allPass(w, job));
-    w.commit(job, { files: { "framework/x.ts": "export const a = 3;\n" } }, "during review");
+    w.commit(job, { files: { "framework/core/x.ts": "export const a = 3;\n" } }, "during review");
     refused(w.J("move", job.id, "decision"), /moved after the gate.*move to build/);
     ok(w.J("move", job.id, "build"));
     assert.equal(w.jobOf(job.id).newRound, true);
@@ -94,7 +94,7 @@ describe("evidence is bound to the commit it was made on", () => {
     ok(w.J("move", job.id, "decision"));
     w.writeDecision(job, "APPROVE");
     ok(w.J("move", job.id, "pr-ready"));
-    w.commit(job, { files: { "framework/x.ts": "export const a = 3;\n" } }, "after approval");
+    w.commit(job, { files: { "framework/core/x.ts": "export const a = 3;\n" } }, "after approval");
     refused(w.J("publish", job.id), /moved after the gate/);
     refused(w.J("ready", job.id), /moved after the gate/);
     assert.equal(w.git(w.repo, "ls-remote", w.origin, `refs/heads/factory/${job.id}`).split("\t")[0] !== w.head(job), true, "the new commit never reached the remote");

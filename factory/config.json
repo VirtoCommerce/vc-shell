@@ -52,7 +52,18 @@
     "framework/assets/*"
   ],
   "changeablePaths": [
-    "framework/*"
+    "framework/assets/*",
+    "framework/charts/*",
+    "framework/core/*",
+    "framework/dashboard/*",
+    "framework/locales/*",
+    "framework/modules/*",
+    "framework/shell/*",
+    "framework/ui/*",
+    "framework/index.ts",
+    "framework/injection-keys.ts",
+    "framework/injection-keys.docs.md",
+    "framework/*.test.ts"
   ],
   "protectedPaths": [
     "framework/*.config.*",

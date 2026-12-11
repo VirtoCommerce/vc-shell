@@ -384,7 +384,7 @@ through `factory/bin/probe.mjs`. `security` is added when the risk is high, when
 path under `securityFiles`, or when it adds a line that matches `securityPatterns`. The class also sets the risk (`low`, `medium`, `high`), and `models`
 in the config may name another model for an agent at that risk — pass it in the Agent call. A
 branch that touches a protected path — adds, changes, deletes or renames a file into or out of it — is not
-reviewed at all: it goes to a person. Protected is everything outside `changeablePaths` (today `framework/`)
+reviewed at all: it goes to a person. Protected is everything outside `changeablePaths` (the source folders of `framework/`; its typings, root files and new folders are outside)
 and the tooling under `protectedPaths` inside it (configs, test setup, build scripts). An allowlist, not a
 list of what to forbid: every config, setup file and script the checks run through is covered without
 being named, so a branch cannot change what it is judged by.

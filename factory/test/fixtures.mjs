@@ -43,7 +43,7 @@ export function makeWorld({ gh = "fail", gateTools = false, env: extraEnv = {} }
 
   git(top, "init", "-q", "--bare", origin);
   git(top, "init", "-q", "-b", "main", repo);
-  write(repo, "framework/x.ts", "export const a = 1;\n");
+  write(repo, "framework/core/x.ts", "export const a = 1;\n");
   write(repo, ".github/workflows/ci.yml", "name: ci\n");
   write(repo, ".gitignore", ".worktrees\nfactory\n");
   git(repo, "add", "-A");

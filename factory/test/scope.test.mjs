@@ -55,10 +55,10 @@ describe("files", () => {
   });
 
   test("a builder writes only into a job at build: not another job, not the gate's base tree or its API cache", () => {
-    blocked(call("builder", "Write", { file_path: path.join(ROOT, `.worktrees/${B.id}/framework/x.ts`) }), new RegExp(`\\.worktrees/${B.id}/framework/x\\.ts is not one of them`));
+    blocked(call("builder", "Write", { file_path: path.join(ROOT, `.worktrees/${B.id}/framework/core/x.ts`) }), new RegExp(`\\.worktrees/${B.id}/framework/core/x\\.ts is not one of them`));
     blocked(call("builder", "Write", { file_path: path.join(B.dir, "build.md") }), /build\.md is not one of them/);
     blocked(call("builder", "Write", { file_path: path.join(ROOT, ".worktrees/factory-cache/api-v2-0123456789ab.json") }), /factory-cache/);
-    blocked(call("builder", "Write", { file_path: path.join(ROOT, ".worktrees/_base/framework/x.ts") }), /_base/);
+    blocked(call("builder", "Write", { file_path: path.join(ROOT, ".worktrees/_base/framework/core/x.ts") }), /_base/);
     blocked(call("builder", "Bash", { command: `cp /tmp/api.json ${path.join(ROOT, ".worktrees/factory-cache/api-v2-0123456789ab.json")}` }), /factory-cache/);
   });
 

@@ -95,3 +95,11 @@ package-lock.json
 # Local tooling state (kept local, not tracked)
 .serena/
 .claude/settings.json
+
+# Software factory: run-time state of jobs (kept local, not tracked)
+factory/jobs/
+factory/board.json
+factory/board.json.tmp
+factory/board.json.lock
+factory/baseline.json
+factory/baseline.log

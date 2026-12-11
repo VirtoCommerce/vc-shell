@@ -1,0 +1,161 @@
+{
+  "base": "origin/main",
+  "concurrency": 3,
+  "worktrees": ".worktrees",
+  "storybookPort": 6100,
+  "maxRounds": 2,
+  "gateTries": 3,
+  "confirmSpec": [
+    "new-api",
+    "breaking"
+  ],
+  "proofRequired": [
+    "fix-no-api-change",
+    "new-api",
+    "breaking"
+  ],
+  "proofCommand": "env NODE_OPTIONS=--no-experimental-webstorage yarn test --project=unit {files}",
+  "checkTimeoutMinutes": 40,
+  "staleMinutes": 60,
+  "budgetUsd": 25,
+  "reviewers": {
+    "docs-or-tests-only": [
+      "code"
+    ],
+    "fix-no-api-change": [
+      "api",
+      "clean",
+      "code"
+    ],
+    "new-api": [
+      "api",
+      "clean",
+      "code"
+    ],
+    "breaking": [
+      "api",
+      "clean",
+      "code"
+    ]
+  },
+  "surfaceReviewers": {
+    "ui": [
+      "ui",
+      "ux"
+    ]
+  },
+  "uiFiles": [
+    "*.vue",
+    "*.scss",
+    "*.css",
+    "*.stories.ts",
+    "framework/assets/*"
+  ],
+  "changeablePaths": [
+    "framework/assets/*",
+    "framework/charts/*",
+    "framework/core/*",
+    "framework/dashboard/*",
+    "framework/locales/*",
+    "framework/modules/*",
+    "framework/shell/*",
+    "framework/ui/*",
+    "framework/index.ts",
+    "framework/injection-keys.ts",
+    "framework/injection-keys.docs.md",
+    "framework/*.test.ts"
+  ],
+  "protectedPaths": [
+    "framework/*.config.*",
+    "framework/*.setup.*",
+    "framework/build/*",
+    "framework/scripts/*",
+    "framework/.env*",
+    "framework/package.json",
+    "framework/tsconfig*",
+    ".github/*",
+    ".husky/*",
+    "scripts/*",
+    "package.json",
+    "*/package.json",
+    ".yarnrc.yml",
+    "*tsconfig*.json",
+    ".storybook/*",
+    ".yarn/*",
+    ".pnp.*",
+    "*vite.config.*",
+    "*vitest.config.*",
+    ".madgerc",
+    ".prettierrc",
+    ".prettierignore",
+    ".stylelintrc*",
+    "eslint.config.mjs",
+    "commitlint.config.ts",
+    "configs/release-config/*",
+    "yarn.lock"
+  ],
+  "risk": {
+    "docs-or-tests-only": "low",
+    "fix-no-api-change": "medium",
+    "new-api": "high",
+    "breaking": "high"
+  },
+  "models": {
+    "low": {
+      "builder": "sonnet",
+      "approver": "sonnet"
+    },
+    "medium": {},
+    "high": {
+      "review-code": "opus"
+    }
+  },
+  "pricesUsdPerMtok": {
+    "_source": "Anthropic first-party API list prices, table cached 2026-11-03. cacheWrite5m = 1.25 x input (documented ratio); cacheWrite1h = 2 x input and haiku cacheRead = 0.1 x input are assumptions to check against the pricing page.",
+    "claude-fable-5-2": {
+      "input": 8,
+      "output": 40,
+      "cacheRead": 0.2,
+      "cacheWrite5m": 10,
+      "cacheWrite1h": 16
+    },
+    "claude-opus-5-5": {
+      "input": 4,
+      "output": 20,
+      "cacheRead": 0.2,
+      "cacheWrite5m": 5,
+      "cacheWrite1h": 8
+    },
+    "claude-sonnet-5-5": {
+      "input": 2,
+      "output": 10,
+      "cacheRead": 0.1,
+      "cacheWrite5m": 2.5,
+      "cacheWrite1h": 4
+    },
+    "claude-haiku-5-5": {
+      "input": 0.1,
+      "output": 0.5,
+      "cacheRead": 0.01,
+      "cacheWrite5m": 0.125,
+      "cacheWrite1h": 0.2
+    }
+  },
+  "jiraUrl": "https://virtocommerce.atlassian.net/browse/",
+  "publish": true,
+  "securityFiles": [
+    "package.json",
+    "*/package.json",
+    "framework/core/api/*",
+    "framework/core/interceptors/*",
+    "framework/core/plugins/*",
+    "framework/shell/auth/*",
+    "*useUser*",
+    "*usePermissions*",
+    "*useApiClient*",
+    "packages/mf-*",
+    "cli/*",
+    "*.html"
+  ],
+  "securityPatterns": "v-html|innerHTML|outerHTML|insertAdjacentHTML|postMessage|localStorage|sessionStorage|document\\.cookie|eval\\(|new Function|window\\.open|location\\.(href|assign|replace)|target=\"_blank\""
+}

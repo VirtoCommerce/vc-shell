@@ -1,0 +1,900 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VC-Shell factory</title>
+<style>
+:root{
+  --bg:#f4f6f8;--card:#fff;--ink:#17212b;--soft:#51606f;--faint:#8794a1;--rule:#e1e6eb;--hover:#f0f5f9;
+  --brand:#288dbf;--brand-bg:#e6f2f9;
+  --good:#1c7c4a;--good-bg:#e2f4ea;--bad:#b4261f;--bad-bg:#fce6e4;--warn:#946200;--warn-bg:#fdf1d3;--wait:#6b7785;--wait-bg:#edf0f3;
+  --mono:ui-monospace,"JetBrains Mono","SF Mono",Menlo,Consolas,monospace;
+  --sans:"Plus Jakarta Sans","Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#10161c;--card:#18212a;--ink:#e6ecf1;--soft:#a7b3bf;--faint:#70808f;--rule:#27333f;--hover:#1e2a35;
+  --brand:#5cb3de;--brand-bg:#16303f;
+  --good:#5fca90;--good-bg:#14301f;--bad:#f0847c;--bad-bg:#3a1a18;--warn:#e3b24a;--warn-bg:#35290e;--wait:#93a0ad;--wait-bg:#222d38;
+}}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:14px/1.45 var(--sans)}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+a{color:var(--brand)}
+code,.mono{font-family:var(--mono);font-size:.92em}
+
+header{display:flex;align-items:baseline;gap:18px;padding:16px 24px 12px}
+header h1{font-size:17px;margin:0;font-weight:700}
+header h1 span{color:var(--brand)}
+#fresh{font:12px var(--mono);color:var(--faint)}
+#fresh.stale{color:var(--bad)}
+.tally{margin-left:auto;display:flex;gap:20px;font-size:12.5px;color:var(--soft)}
+.tally b{font-size:15px;color:var(--ink);margin-right:5px}
+
+main{padding:6px 17px 60px;transition:margin-right .15s}
+
+/* the line: one column per station, cards move left to right */
+.board{display:flex;gap:0;align-items:flex-start;overflow-x:auto;padding-bottom:12px}
+.col{flex:1 1 0;min-width:212px;padding:0 7px}
+.col.bare{flex:.55 1 0;min-width:128px}
+.col-head{position:sticky;top:0;padding:4px 2px 10px;margin:0 -7px 12px;padding-left:9px;padding-right:9px;border-bottom:2px solid var(--rule);background:var(--bg);position:relative}
+.col-head::after{content:"";position:absolute;left:9px;bottom:-6px;width:10px;height:10px;border-radius:50%;background:var(--bg);border:2px solid var(--rule)}
+.col.busy .col-head::after{background:var(--brand);border-color:var(--brand)}
+.col.busy .col-head{border-bottom-color:var(--brand)}
+.col-head b{font-size:13.5px;font-weight:700}
+.col-head small{display:block;font-size:11.5px;color:var(--faint);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.col-head em{float:right;font:600 11.5px var(--mono);font-style:normal;color:var(--soft);background:var(--wait-bg);border-radius:9px;padding:0 7px;line-height:18px}
+.col.yours{background:color-mix(in srgb,var(--bad-bg) 45%,transparent);border-radius:10px}
+.col.yours .col-head{background:transparent;border-bottom-color:var(--bad)}
+.col.yours .col-head::after{background:var(--bad);border-color:var(--bad)}
+.col.yours.calm{background:transparent}
+.col.yours.calm .col-head{border-bottom-color:var(--rule)}
+.col.yours.calm .col-head::after{background:var(--bg);border-color:var(--rule)}
+.col.yours .col-head b{color:var(--bad)}
+.col.yours.calm .col-head b{color:var(--ink)}
+.nothing{color:var(--faint);font-size:12.5px;padding:2px 4px 14px}
+
+.card{background:var(--card);border:1px solid var(--rule);border-radius:9px;padding:11px 12px 10px;margin-bottom:9px;cursor:pointer;box-shadow:0 1px 2px rgba(20,35,50,.05)}
+.card:hover{border-color:color-mix(in srgb,var(--brand) 55%,var(--rule))}
+.card:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.card.sel{border-color:var(--brand);box-shadow:0 0 0 2px var(--brand-bg)}
+.card.held{border-left:3px solid var(--bad)}
+.card.ready{border-left:3px solid var(--good)}
+.card.over{opacity:.66}
+.card.wait{cursor:default;border-style:dashed;box-shadow:none;background:transparent}
+.c-top{display:flex;align-items:center;gap:7px;font:11.5px var(--mono);color:var(--faint);min-width:0}
+.c-top b{color:var(--soft);font-weight:600}
+.c-top span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pulse{flex:none;width:8px;height:8px;border-radius:50%;background:var(--brand);animation:beat 1.2s ease-in-out infinite}
+@keyframes beat{50%{opacity:.25}}
+@media (prefers-reduced-motion:reduce){.pulse{animation:none}}
+.c-title{margin:5px 0 0;font-size:13.5px;font-weight:600;line-height:1.35}
+.c-links{display:flex;gap:12px;margin-top:4px;font:12px var(--mono)}
+.c-links a{color:var(--brand);text-decoration:none}
+.c-links a:hover{text-decoration:underline}
+.c-now{margin-top:4px;font-size:12px;color:var(--brand);font-weight:600}
+.c-now.stop{color:var(--bad)}
+.prog{height:4px;border-radius:2px;background:var(--wait-bg);margin-top:8px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--brand);border-radius:2px;transition:width .3s}
+.prog i.bad{background:var(--bad)}
+.c-step{margin-top:4px;font-size:11.5px;color:var(--soft)}
+.c-now.ok{color:var(--good)}
+.c-note{margin:6px 0 0;font-size:12px;color:var(--soft);display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.rounds{margin-top:8px;display:grid;grid-template-columns:minmax(0,1fr);gap:4px}
+.round{display:flex;flex-wrap:wrap;gap:3px;align-items:center}
+.rounds{gap:4px}
+.rounds .round{flex-wrap:nowrap}
+.round span+.chip{flex:1.7 1 0}
+.round.dense{gap:2px}
+.round.dense .chip{flex:1 1 auto;padding:2px 1px}
+.round .chip{flex:1 1 0;min-width:0;max-width:78px;text-align:center;padding:2px 2px;overflow:hidden;text-overflow:clip}
+.rnote{font:11px var(--mono);color:var(--warn);margin-left:22px}
+.rnote.bad{color:var(--bad)}
+.rh{font-size:11.5px;font-weight:600;color:var(--faint);margin:6px 0 2px}
+.rl{display:flex;align-items:center;gap:8px;width:100%;text-align:left;padding:3px 5px;margin:0 -5px;border-radius:5px;font-size:12.5px;color:var(--ink)}
+.rl:hover{background:var(--wait-bg)}
+.rl span{flex:none}
+.rl{align-items:baseline}
+.rl em{flex:1;text-align:right;font-style:normal;font-size:12px;color:var(--faint)}
+.rl i{position:relative;top:-1px}
+.rl em.good{color:var(--good)}.rl em.bad{color:var(--bad)}.rl em.warn{color:var(--warn)}.rl em.run{color:var(--brand)}
+.rl .mark{flex:none;width:8px;height:8px;border-radius:50%;background:var(--rule)}
+.rl .mark.good{background:var(--good)}.rl .mark.bad{background:var(--bad)}.rl .mark.warn{background:var(--warn)}
+.rl.old{color:var(--faint)}.rl.old span{color:var(--faint)}
+.round>span:first-child{font:11px var(--mono);color:var(--faint);width:19px}
+.round.old{opacity:.55}
+.chip{font:11px var(--mono);padding:1px 6px;border-radius:4px;border:1px dashed var(--rule);color:var(--faint);white-space:nowrap;background:none}
+.chip.good{background:var(--good-bg);color:var(--good);border:1px solid transparent}
+.chip.bad{background:var(--bad-bg);color:var(--bad);border:1px solid transparent}
+.chip.warn{background:var(--warn-bg);color:var(--warn);border:1px solid transparent}
+.chip.busy{border-style:dashed;border-color:var(--brand);color:var(--brand);animation:beat 1.6s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.chip.busy{animation:none}}
+button.chip:hover{filter:brightness(.94)}
+.c-meta{display:flex;flex-wrap:wrap;gap:3px 10px;margin-top:9px;padding-top:8px;border-top:1px solid var(--rule);font:11.5px var(--mono);color:var(--faint)}
+.c-meta .risk-low{color:var(--good)}.c-meta .risk-medium{color:var(--warn)}.c-meta .risk-high{color:var(--bad)}
+.c-meta b{font-weight:500;color:var(--soft)}
+.cmd{display:flex;align-items:center;gap:6px;margin-top:7px}
+.cmd code{flex:1;min-width:0;background:var(--bg);border:1px solid var(--rule);border-radius:6px;padding:4px 7px;font-size:11.5px;overflow-wrap:anywhere}
+.cmd button{flex:none;border:1px solid var(--rule);border-radius:6px;padding:3px 8px;font-size:11.5px;color:var(--soft);background:var(--card)}
+.cmd button:hover{border-color:var(--brand);color:var(--brand)}
+.empty{padding:36px;text-align:center;color:var(--faint)}
+
+/* the reader */
+#scrim{position:fixed;inset:0;background:rgba(10,16,22,.45);display:none;z-index:4}
+body.open #scrim{display:block}
+aside{position:fixed;top:0;right:0;bottom:0;z-index:5;width:min(100vw,1080px);background:var(--card);border-left:1px solid var(--rule);display:none;flex-direction:column;box-shadow:-12px 0 32px rgba(0,0,0,.22)}
+body.open aside{display:flex}
+body.open{overflow:hidden}
+.a-head{padding:14px 20px 14px;border-bottom:1px solid var(--rule);position:relative}
+.a-line{display:flex;flex-wrap:wrap;gap:2px 14px;font:11.5px var(--mono);color:var(--faint);padding-right:30px}
+.a-line b{font-weight:500;color:var(--soft)}
+.a-line .stop{color:var(--bad)}.a-line .ok{color:var(--good)}.a-line .run{color:var(--brand)}
+.a-head h3{margin:5px 0 0;font-size:17px;font-weight:700}
+.a-head h3+.a-line{margin-top:4px}
+.a-head a{color:var(--brand)}
+#a-close{position:absolute;top:10px;right:14px;font-size:22px;line-height:1;color:var(--faint);padding:2px 6px}
+#a-close:hover{color:var(--ink)}
+.a-main{flex:1;display:flex;min-height:0}
+#a-nav{flex:none;width:188px;overflow:auto;padding:14px 10px 30px;border-right:1px solid var(--rule);background:color-mix(in srgb,var(--bg) 55%,var(--card))}
+#a-nav h4{margin:14px 8px 5px;font-size:11.5px;font-weight:600;color:var(--faint)}
+#a-nav h4:first-child{margin-top:0}
+#a-nav button{display:flex;align-items:center;gap:9px;width:100%;text-align:left;padding:6px 8px;border-radius:6px;font-size:13px;color:var(--soft)}
+#a-nav button:hover{background:var(--wait-bg);color:var(--ink)}
+#a-nav button.on{background:var(--brand-bg);color:var(--ink);font-weight:600}
+#a-nav i{flex:none;width:7px;height:7px;border-radius:50%;background:var(--rule)}
+#a-nav i.pulse{background:var(--brand)}
+#a-nav i.good{background:var(--good)}#a-nav i.bad{background:var(--bad)}#a-nav i.warn{background:var(--warn)}
+#a-nav dl{margin:0 8px;font:11.5px var(--mono);color:var(--faint);display:grid;grid-template-columns:1fr auto;gap:3px 8px}
+#a-nav dd{margin:0;color:var(--soft);text-align:right}
+@media (max-width:720px){#a-nav{width:132px}}
+.a-body{flex:1;min-width:0;overflow:auto;padding:18px 22px 40px}
+.verdict{display:inline-block;font:600 12.5px var(--mono);padding:4px 10px;border-radius:6px;background:var(--wait-bg);color:var(--wait);margin-bottom:12px}
+.verdict.good{background:var(--good-bg);color:var(--good)}
+.verdict.bad{background:var(--bad-bg);color:var(--bad)}
+.verdict.warn{background:var(--warn-bg);color:var(--warn)}
+.gist{margin:0 0 16px;padding:10px 14px;border-left:3px solid var(--brand);background:var(--brand-bg);border-radius:0 6px 6px 0}
+.gist h4{margin:0 0 4px;font-size:12.5px;font-weight:700;color:var(--brand)}
+.md{font-size:13.5px;max-width:78ch}
+.md h1{font-size:17px;margin:0 0 10px}
+.md h2{font-size:14px;margin:20px 0 6px;color:var(--ink);text-transform:none;letter-spacing:0;font-weight:700}
+.md h3,.md h4{font-size:13.5px;margin:14px 0 4px}
+.md p{margin:6px 0}
+.md ul,.md ol{margin:6px 0;padding-left:22px}
+.md li{margin:2px 0}
+.md li.todo{list-style:"☐  "}
+.md li.did{list-style:"☑  "}
+.md code{background:var(--bg);border-radius:4px;padding:1px 4px}
+.gist .md code{background:var(--card)}
+.md pre{background:var(--bg);border:1px solid var(--rule);border-radius:6px;padding:10px 12px;overflow:auto;font:12px/1.5 var(--mono);max-width:none}
+.md blockquote{margin:8px 0;padding:2px 12px;border-left:3px solid var(--rule);color:var(--soft)}
+.md table{border-collapse:collapse;margin:10px 0;font-size:12.5px;max-width:none}
+.md th,.md td{border:1px solid var(--rule);padding:5px 8px;text-align:left;vertical-align:top}
+.md th{background:var(--bg);font-weight:600}
+.md td img{display:block;width:330px;max-width:100%;border:1px solid var(--rule);border-radius:4px;background:#fff}
+.none{color:var(--faint);padding:30px 0}
+.steps{list-style:none;margin:14px 0;padding:0;max-width:420px}
+.steps li{display:flex;justify-content:space-between;gap:16px;padding:6px 10px;border-bottom:1px solid var(--rule);font-size:13px;color:var(--faint)}
+.steps li b{font:500 12.5px var(--mono);color:var(--ink)}
+.steps li.good{color:var(--good)}.steps li.bad{color:var(--bad)}.steps li.now{color:var(--brand)}
+.raw{font:12px/1.5 var(--mono);white-space:pre-wrap;margin:0}
+.tabs i.dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;background:var(--wait)}
+.tabs i.dot.good{background:var(--good)}.tabs i.dot.bad{background:var(--bad)}.tabs i.dot.warn{background:var(--warn)}
+.md td a{cursor:zoom-in}
+/* the picture viewer */
+#lb{position:fixed;inset:0;z-index:10;background:rgba(8,12,16,.88);display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px 70px}
+#lb.on{display:flex}
+#lb img{max-width:100%;max-height:calc(100vh - 120px);border-radius:6px;background:#fff;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+#lb p{margin:0;color:#e6ecf1;font:13px var(--mono);text-align:center}
+#lb p small{color:#93a0ad;margin-left:10px}
+#lb button{position:absolute;color:#e6ecf1;font-size:30px;width:54px;height:54px;border-radius:50%;background:rgba(255,255,255,.08)}
+#lb button:hover{background:rgba(255,255,255,.2)}
+#lb .prev{left:10px;top:50%;margin-top:-27px}
+#lb .next{right:10px;top:50%;margin-top:-27px}
+#lb .shut{right:10px;top:10px;font-size:24px;width:42px;height:42px}
+</style>
+</head>
+<body>
+<header>
+  <h1>VC-Shell <span>factory</span></h1>
+  <span id="fresh">loading…</span>
+  <div class="tally" id="tally"></div>
+</header>
+<main>
+  <div class="board" id="board"></div>
+</main>
+<div id="scrim"></div>
+<aside>
+  <div class="a-head">
+    <div class="a-line" id="a-line"></div>
+    <h3 id="a-title"></h3>
+    <div class="a-line" id="a-links"></div>
+    <button id="a-close" title="Close (Esc)">×</button>
+  </div>
+  <div class="a-main">
+    <nav id="a-nav" aria-label="Files of this job"></nav>
+    <div class="a-body" id="a-body"></div>
+  </div>
+</aside>
+<div id="lb"><button class="shut" title="Close (Esc)">×</button><button class="prev" title="Previous (←)">‹</button><img alt=""><p></p><button class="next" title="Next (→)">›</button></div>
+<script>
+const STAGES = [["intake", "Intake"], ["spec", "Spec"], ["build", "Build"], ["gate", "Checks"], ["review", "Review"], ["decision", "Decision"], ["handoff", "Hand-off"]];
+const TONE = { ACCEPT: "good", REJECT: "bad", "NEEDS-INFO": "warn", PASS: "good", OK: "good", NONE: "good", APPROVE: "good", FAIL: "bad", CHANGES: "bad", BREAKING: "bad", UNAVAILABLE: "bad", BLOCKED: "bad", ADDED: "warn", CHANGED: "warn", ERRORS: "warn", ESCALATE: "warn" };
+const WAITING = ["needs-human", "needs-info", "pr-ready"];
+
+const el = (tag, cls, text) => {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text != null) n.textContent = text;
+  return n;
+};
+const span = (sec) => (sec < 90 ? `${Math.round(sec)} s` : sec < 5400 ? `${Math.round(sec / 60)} min` : `${(sec / 3600).toFixed(1)} h`);
+const big = (n) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? `${Math.round(n / 1e3)}k` : String(n));
+const usdOf = (job) => Object.values(job.tokens || {}).reduce((n, t) => n + (t.usd || 0), 0);
+const tokensOf = (job) => Object.values(job.tokens || {}).reduce((n, t) => n + (t.input || 0) + (t.output || 0), 0);
+
+let board = null;
+let boardText = "";
+let lastOk = 0;
+const view = { job: null, file: null, round: null, text: undefined, files: null, first: {}, firstSeen: "" };
+
+/** Where the job stands: index of its stage, and whether it is stopped there. */
+function place(job) {
+  const idx = (s) => STAGES.findIndex(([k]) => k === s);
+  if (["pr-ready", "pr-open", "merged"].includes(job.stage)) return { at: 6, state: job.stage === "pr-ready" ? "ready" : "fin" };
+  if (job.stage === "needs-info") return { at: 0, state: "held" };
+  if (job.stage === "rejected") {
+    const before = [...(job.history || [])].reverse().find((h) => h.stage !== "rejected" && h.stage !== "needs-human");
+    return { at: Math.max(0, idx(before ? before.stage : "intake")), state: "off" };
+  }
+  if (job.stage === "needs-human") {
+    const before = [...(job.history || [])].reverse().find((h) => h.stage !== "needs-human");
+    const known = idx(before ? before.stage : "");
+    // Boards written before history existed: place the job by what its files show.
+    const guess = job.decision ? 5 : Object.keys(job.reviews || {}).length ? 4 : job.round > 0 ? 3 : 1;
+    return { at: known >= 0 ? known : guess, state: "held" };
+  }
+  return { at: Math.max(0, idx(job.stage)), state: "now" };
+}
+/** Seconds spent in each stage, summed over rounds. */
+function spent(job) {
+  const h = job.history || [];
+  const per = {};
+  h.forEach((e, i) => {
+    if (!h[i + 1]) return;
+    per[e.stage] = (per[e.stage] || 0) + (new Date(h[i + 1].at) - new Date(e.at)) / 1000;
+  });
+  return per;
+}
+/** Results of round n: the live fields for the current round, the archive for earlier ones. */
+function roundOf(job, n) {
+  if (n === job.round) return { gate: job.gate, api: job.api, shots: job.shots, reviews: job.reviews || {}, reviewers: job.reviewers || [] };
+  return (job.rounds || [])[n - 1] || { reviews: {}, reviewers: [] };
+}
+function chip(label, value) {
+  const v = value || "pending";
+  return el("span", `chip ${TONE[v] || ""}`, `${label} ${v === "pending" ? "…" : v.toLowerCase()}`);
+}
+
+const COLS = [
+  { key: "queue", label: "Backlog", who: "open requests" },
+  { key: "intake", label: "Intake", who: "intake", agents: ["intake"] },
+  { key: "spec", label: "Spec", who: "spec-writer", agents: ["spec-writer"] },
+  { key: "build", label: "Build", who: "builder", agents: ["builder"] },
+  { key: "gate", label: "Checks", who: "scripts, no model" },
+  { key: "review", label: "Review", who: "reviewers chosen by route", lead: "reviewers" },
+  { key: "decision", label: "Decision", who: "approver", agents: ["approver"] },
+  { key: "yours", label: "Your move", who: "answer, rework, approve or merge", stages: ["needs-human", "needs-info", "pr-ready", "pr-open"] },
+  { key: "done", label: "Done", who: "merged, or rejected", stages: ["merged", "rejected"] },
+];
+const colOf = (job) => COLS.find((c) => (c.stages || [c.key]).includes(job.stage)) || COLS[1];
+const shortModel = (m) => String(m || "").replace(/^claude-/, "");
+
+function defaultFile(job, key) {
+  const n = job.round || 1;
+  if (key === "intake") return "intake.md";
+  if (key === "spec") return "spec.md";
+  if (key === "build") return "build.md";
+  if (key === "gate") return `round-${n}/gate.md`;
+  if (key === "review") {
+    const r = roundOf(job, n);
+    const names = r.reviewers?.length ? r.reviewers : ["code"];
+    const first = names.find((x) => r.reviews?.[x] === "CHANGES") || names[0];
+    return `round-${n}/review-${first}.md`;
+  }
+  return "decision.md";
+}
+
+/** Which model works on the job right now: the one seen in the transcripts, else the one the route names. */
+function modelNow(job, col) {
+  const agents = col.key === "review" ? (job.reviewers || []).map((r) => `review-${r}`) : col.agents || [];
+  const seen = [...new Set(agents.map((a) => shortModel(job.tokens?.[a]?.model || job.models?.[a])).filter(Boolean))];
+  return seen.join(", ");
+}
+
+function chipButton(job, label, value, file, busy) {
+  const v = value || "pending";
+  const b = el("button", `chip ${TONE[v] || ""}${v === "pending" && busy ? " busy" : ""}`, label);
+  b.title = `${label}: ${v.toLowerCase()} — open the file`;
+  b.addEventListener("click", (e) => { e.stopPropagation(); show(job.id, file); });
+  return b;
+}
+/** One row of chips per round: the checks, then each reviewer. Filled is a verdict, dashed is not in yet. */
+function roundRows(job) {
+  const box = el("div", "rounds");
+  const last = job.round || 0;
+  for (let n = 1; n <= last; n++) {
+    const r = roundOf(job, n);
+    const live = n === last;
+    const checking = live && job.stage === "gate";
+    if (!r.gate && !checking) continue;
+    const row = el("div", `round${live ? "" : " old"}`);
+    row.append(el("span", null, `R${n}`));
+    const chip = (label, value, file, busy, hint) => {
+      const b = el("button", `chip ${TONE[value] || ""}${!value && busy ? " busy" : ""}`, label);
+      b.title = `${hint}: ${value ? value.toLowerCase() : busy ? "running now" : "not in yet"}. Click to open.`;
+      b.addEventListener("click", (e) => { e.stopPropagation(); show(job.id, file); });
+      row.append(b);
+    };
+    const names = r.gate === "PASS" && !checking ? (r.reviewers?.length ? r.reviewers : Object.keys(r.reviews || {})) : [];
+    if (names.length > 4) row.classList.add("dense");
+    chip(names.length > 4 ? "chk" : "checks", checking ? null : r.gate, `round-${n}/gate.md`, checking, "scripted checks");
+    if (names.length) {
+      for (const name of names) {
+        const v = (r.reviews?.[name] && r.reviews[name] !== "pending" ? r.reviews[name] : null) || (live ? progressOf[job.id]?.reviews?.[name] : null);
+        // Up to seven chips share one narrow row: long names are shortened there, the tooltip has the full one.
+        chip(names.length > 4 ? { clean: "cln", security: "sec" }[name] || name : name, v, `round-${n}/review-${name}.md`, live && job.stage === "review", `${name} review`);
+      }
+    }
+    box.append(row);
+    if (live && r.api && r.api !== "NONE") box.append(el("div", "rnote", `public API ${r.api.toLowerCase()}`));
+    if (live && r.shots && !["NONE", "OK"].includes(r.shots)) box.append(el("div", "rnote bad", `screenshots ${r.shots.toLowerCase()}`));
+  }
+  return box.children.length ? box : null;
+}
+
+/** Where the job lives outside the factory: its Jira issue and its pull request. */
+function linksOf(job) {
+  const out = [];
+  const link = (href, text) => {
+    const a = el("a", null, text);
+    a.href = href;
+    a.target = "_blank";
+    a.rel = "noopener";
+    a.addEventListener("click", (e) => e.stopPropagation());
+    out.push(a);
+  };
+  if (job.jira && board?.jiraUrl) link(board.jiraUrl + job.jira, job.jira);
+  else if (job.jira) out.push(el("span", null, job.jira));
+  if (/^https?:\/\//.test(job.pr || "")) link(job.pr, `PR #${job.pr.split("/").pop()}`);
+  return out;
+}
+
+function card(job, col) {
+  const pos = place(job);
+  const running = !["yours", "done"].includes(col.key);
+  const box = el("article", `card${["needs-human", "needs-info"].includes(job.stage) ? " held" : ["pr-ready", "pr-open"].includes(job.stage) ? " ready" : col.key === "done" ? " over" : ""}`);
+  box.dataset.job = job.id;
+  box.tabIndex = 0;
+  const [num, ...slug] = job.id.split("-");
+  const top = el("div", "c-top");
+  if (running) top.append(el("i", "pulse"));
+  top.append(el("b", null, num), el("span", null, slug.join("-")));
+  box.append(top, el("p", "c-title", job.title || job.id));
+  const refs = linksOf(job);
+  if (refs.length) {
+    const row = el("div", "c-links");
+    row.append(...refs);
+    box.append(row);
+  }
+
+  const now = el("div", "c-now");
+  if (running) {
+    now.dataset.since = (job.history || []).at(-1)?.at || "";
+    now.dataset.lead = col.key === "review" ? `${progressOf[job.id]?.done ?? 0} of ${(job.reviewers || []).length} reviews in` : [col.lead || col.who.split(",")[0], modelNow(job, col)].filter(Boolean).join(" on ");
+    now.textContent = now.dataset.lead;
+  } else if (job.stage === "needs-human") {
+    now.classList.add("stop");
+    now.textContent = `Stopped at ${STAGES[pos.at][1].toLowerCase()}`;
+  } else if (job.stage === "needs-info") {
+    now.classList.add("stop");
+    now.textContent = "Intake asked a question";
+  } else if (job.stage === "pr-ready") {
+    now.classList.add("ok");
+    now.textContent = "Approved, hand the pull request over";
+  } else if (job.stage === "pr-open") {
+    now.classList.add("ok");
+    now.textContent = "Pull request ready, review and merge";
+  } else if (job.stage === "rejected") now.textContent = "Rejected";
+  else now.textContent = "Merged";
+  box.append(now);
+  const pr = running ? progressOf[job.id] : null;
+  if (pr?.total) {
+    const bar = el("div", "prog");
+    const fill = el("i");
+    fill.style.width = `${Math.round((pr.done / pr.total) * 100)}%`;
+    if (pr.failed.length) fill.className = "bad";
+    bar.append(fill);
+    box.append(bar);
+    if (pr.what === "checks") box.append(el("div", "c-step", `${pr.done} of ${pr.total} checks done${pr.current ? `, now ${pr.current}` : ""}${pr.failed.length ? ` — failed: ${pr.failed.join(", ")}` : ""}`));
+  }
+
+  if (col.key === "yours" || job.stage === "rejected") {
+    const why = job.note || (job.decision === "ESCALATE" ? "The approver sent this to a person. Read the decision." : "");
+    if (why) box.append(el("p", "c-note", why));
+  }
+  const rounds = roundRows(job);
+  if (rounds) box.append(rounds);
+  if (job.decision && col.key !== "decision") {
+    const row = el("div", "round");
+    row.append(el("span", null, ""), chipButton(job, job.decision.toLowerCase(), job.decision, "decision.md"));
+    (rounds || box).append(row);
+  }
+  if (col.key === "yours") {
+    const cmds = job.stage === "pr-open" ? [`/factory rework ${job.id} <what to change>`] : job.stage === "pr-ready" ? [`/factory approve ${job.id}`] : job.intake === "NEEDS-INFO" && !job.round ? [`/factory answer ${job.id} <your answer>`] : [...(STAGES[pos.at][0] === "gate" ? [`/factory retry ${job.id}`] : []), `/factory rework ${job.id} <what to change>`, ...(job.decision ? [`/factory approve ${job.id}`] : [])];
+    for (const c of cmds) {
+      const row = el("div", "cmd");
+      row.append(el("code", null, c));
+      const b = el("button", null, "Copy");
+      b.addEventListener("click", (e) => { e.stopPropagation(); navigator.clipboard?.writeText(c).then(() => { b.textContent = "Copied"; setTimeout(() => (b.textContent = "Copy"), 1200); }); });
+      row.append(b);
+      box.append(row);
+    }
+  }
+
+  const meta = el("div", "c-meta");
+  if (job.risk) meta.append(el("span", `risk-${job.risk}`, `${job.risk} risk`));
+  if (usdOf(job)) meta.append(el("b", null, `$${usdOf(job).toFixed(2)}`));
+  else if (tokensOf(job)) meta.append(el("b", null, `${big(tokensOf(job))} tok`));
+  if (job.seconds) meta.append(el("span", null, span(job.seconds)));
+  if (meta.children.length) box.append(meta);
+
+  const open = () => show(job.id, job.stage === "pr-ready" || job.decision ? "decision.md" : defaultFile(job, STAGES[pos.at][0]));
+  box.addEventListener("click", open);
+  box.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } });
+  return box;
+}
+
+function draw() {
+  const jobs = board.jobs || [];
+  const count = (f) => jobs.filter(f).length;
+  const tally = document.getElementById("tally");
+  tally.replaceChildren();
+  for (const [n, label] of [[count((j) => !["yours", "done"].includes(colOf(j).key)), "running"], [count((j) => ["needs-human", "needs-info"].includes(j.stage)), "need you"], [count((j) => j.stage === "pr-ready"), "approved"], [count((j) => j.stage === "pr-open"), "to merge"]]) {
+    const s = el("span");
+    s.append(el("b", null, String(n)), label);
+    tally.append(s);
+  }
+  const total = jobs.reduce((n, j) => n + usdOf(j), 0);
+  if (total) {
+    const s = el("span");
+    s.title = "What the agents' requests would cost at API list prices";
+    s.append(el("b", null, `$${total.toFixed(2)}`), "at API prices");
+    tally.append(s);
+  }
+
+  const root = document.getElementById("board");
+  const left = root.scrollLeft;
+  root.replaceChildren();
+  for (const col of COLS) {
+    const mine = col.key === "queue" ? [] : jobs.filter((j) => colOf(j) === col);
+    const queue = col.key === "queue" ? board.queue || [] : [];
+    const n = mine.length + queue.length;
+    const section = el("section", `col ${col.key}${n ? "" : " bare"}${n && !["queue", "yours", "done"].includes(col.key) ? " busy" : ""}${col.key === "yours" && !mine.some((j) => j.stage === "needs-human") ? " calm" : ""}`);
+    const head = el("div", "col-head");
+    if (n) head.append(el("em", null, String(n)));
+    head.append(el("b", null, col.label), el("small", null, col.who));
+    section.append(head);
+    const rank = (j) => (["needs-human", "needs-info"].includes(j.stage) ? 0 : j.stage === "pr-ready" ? 1 : j.stage === "pr-open" ? 2 : 3);
+    for (const job of mine.sort((a, b) => rank(a) - rank(b) || b.id.localeCompare(a.id))) section.append(card(job, col));
+    queue.forEach((text, k) => {
+      const c = el("article", "card wait");
+      c.append(el("div", "c-top", k === 0 ? "next to start" : `waiting, ${k + 1} in line`), el("p", "c-note", text.replace(/`/g, "")));
+      c.title = text;
+      section.append(c);
+    });
+    if (!n) section.append(el("div", "nothing", col.key === "queue" ? "Add a line to backlog.md" : col.key === "yours" ? "Nothing waits for you" : "—"));
+    root.append(section);
+  }
+  if (!jobs.length && !(board.queue || []).length) root.prepend(el("div", "empty", "No jobs yet. Type /factory <request> or /factory run in the session."));
+  root.scrollLeft = left;
+  mark();
+  tick();
+}
+
+/** What a running job has finished so far, read from its files between two writes of board.json. */
+let progressOf = {};
+let progressSeen = "{}";
+const textOf = async (url) => { try { const r = await fetch(url, { cache: "no-store" }); return r.ok ? await r.text() : null; } catch { return null; } };
+async function refreshProgress() {
+  const next = {};
+  await Promise.all((board?.jobs || []).map(async (job) => {
+    const dir = `jobs/${job.id}/round-${job.round || 1}/`;
+    if (job.stage === "gate") {
+      const log = await textOf(`${dir}progress.log`);
+      if (!log || /^::end/m.test(log)) return;
+      const done = [...log.matchAll(/^::done (\S+) exit=(\d+)/gm)];
+      const started = [...log.matchAll(/^::check (\S+)/gm)].map((m) => m[1]);
+      next[job.id] = { what: "checks", total: Number(log.match(/^::plan (\d+)/m)?.[1]) || started.length, done: done.length, current: started.length > done.length ? started.at(-1) : "", failed: done.filter((m) => m[2] !== "0").map((m) => m[1]) };
+    } else if (job.stage === "review") {
+      const names = job.reviewers?.length ? job.reviewers : roundOf(job, job.round).reviewers || [];
+      const reviews = {};
+      await Promise.all(names.map(async (name) => {
+        const word = (await textOf(`${dir}review-${name}.md`))?.split("\n")[0].match(/^VERDICT:\s*(PASS|CHANGES)/)?.[1];
+        if (word) reviews[name] = word;
+      }));
+      if (names.length) next[job.id] = { what: "reviews", total: names.length, done: Object.keys(reviews).length, current: "", failed: Object.keys(reviews).filter((k) => reviews[k] === "CHANGES"), reviews };
+    }
+  }));
+  const seen = JSON.stringify(next);
+  progressOf = next;
+  if (seen !== progressSeen) { progressSeen = seen; if (board) draw(); if (view.job) head(); }
+}
+
+/** Running timers and the freshness line, without redrawing the board. */
+function tick() {
+  for (const n of document.querySelectorAll("[data-since]")) {
+    const since = new Date(n.dataset.since);
+    if (!isNaN(since)) n.textContent = `${n.dataset.lead}, ${span((Date.now() - since) / 1000)}`;
+  }
+  if (!lastOk) return;
+  const fresh = document.getElementById("fresh");
+  const quiet = (Date.now() - lastOk) / 1000;
+  fresh.className = quiet > 8 ? "stale" : "";
+  fresh.textContent = quiet > 8 ? `board not reachable for ${span(quiet)} — is the server running?` : board?.updated ? `last change ${new Date(board.updated).toLocaleTimeString()}` : "";
+}
+function mark() {
+  document.querySelectorAll(".card.sel").forEach((n) => n.classList.remove("sel"));
+  if (view.job) document.querySelector(`.card[data-job="${CSS.escape(view.job)}"]`)?.classList.add("sel");
+}
+
+/* ---------- the reader ---------- */
+
+function inline(target, text) {
+  const re = /(`[^`]+`|\*\*[^*]+\*\*|\[[^\]]+\]\(https?:\/\/[^)\s]+\))/g;
+  let last = 0;
+  for (const m of text.matchAll(re)) {
+    if (m.index > last) target.append(text.slice(last, m.index));
+    const t = m[0];
+    if (t[0] === "`") target.append(el("code", null, t.slice(1, -1)));
+    else if (t[0] === "*") target.append(el("b", null, t.slice(2, -2)));
+    else {
+      const [, label, url] = t.match(/^\[([^\]]+)\]\((.+)\)$/);
+      const a = el("a", null, label);
+      a.href = url;
+      a.target = "_blank";
+      a.rel = "noopener";
+      target.append(a);
+    }
+    last = m.index + t.length;
+  }
+  if (last < text.length) target.append(text.slice(last));
+}
+/** A small markdown reader: headings, lists, tables, code, quotes. Builds nodes; never parses HTML. */
+function markdown(src, base) {
+  const out = el("div", "md");
+  const lines = src.split("\n");
+  const item = /^\s*([-*]|\d+\.) /;
+  let i = 0;
+  while (i < lines.length) {
+    const line = lines[i];
+    if (/^```/.test(line)) {
+      const buf = [];
+      for (i++; i < lines.length && !/^```/.test(lines[i]); i++) buf.push(lines[i]);
+      i++;
+      out.append(el("pre", null, buf.join("\n")));
+    } else if (/^#{1,4} /.test(line)) {
+      const h = el(`h${line.match(/^#+/)[0].length}`);
+      inline(h, line.replace(/^#+ /, ""));
+      out.append(h);
+      i++;
+    } else if (/^\|/.test(line)) {
+      const table = el("table");
+      let first = true;
+      for (; i < lines.length && /^\|/.test(lines[i]); i++) {
+        if (/^\|[\s:|-]+\|?\s*$/.test(lines[i])) continue;
+        const tr = el("tr");
+        for (const raw of lines[i].replace(/^\||\|\s*$/g, "").split(/(?<!\\)\|/)) {
+          const cell = el(first ? "th" : "td");
+          const text = raw.trim().replaceAll("\\|", "|");
+          if (/^[\w.-]+\.png$/.test(text)) {
+            const a = el("a");
+            a.href = base + text;
+            a.dataset.shot = text;
+            a.addEventListener("click", (e) => { e.preventDefault(); zoom(a); });
+            const img = el("img");
+            img.src = base + text;
+            img.alt = text;
+            img.loading = "lazy";
+            img.onerror = () => a.replaceWith(el("span", null, `${text} (missing)`));
+            a.append(img);
+            cell.append(a);
+          } else inline(cell, text);
+          tr.append(cell);
+        }
+        table.append(tr);
+        first = false;
+      }
+      out.append(table);
+    } else if (item.test(line)) {
+      const list = el(/^\s*\d+\./.test(line) ? "ol" : "ul");
+      for (; i < lines.length && (item.test(lines[i]) || /^\s{2,}\S/.test(lines[i])); i++) {
+        if (!item.test(lines[i])) {
+          list.lastChild.append(" ");
+          inline(list.lastChild, lines[i].trim());
+          continue;
+        }
+        let text = lines[i].replace(item, "");
+        const li = el("li");
+        const box = text.match(/^\[( |x|X)\] /);
+        if (box) {
+          li.className = box[1] === " " ? "todo" : "did";
+          text = text.slice(4);
+        }
+        if (/^\s{2,}/.test(lines[i])) li.style.marginLeft = "18px";
+        inline(li, text);
+        list.append(li);
+      }
+      out.append(list);
+    } else if (/^> ?/.test(line)) {
+      const buf = [];
+      for (; i < lines.length && /^> ?/.test(lines[i]); i++) buf.push(lines[i].replace(/^> ?/, ""));
+      const q = el("blockquote");
+      inline(q, buf.join(" "));
+      out.append(q);
+    } else if (!line.trim()) i++;
+    else {
+      const buf = [];
+      for (; i < lines.length && lines[i].trim() && !/^(#{1,4} |```|\||> ?)/.test(lines[i]) && !item.test(lines[i]); i++) buf.push(lines[i]);
+      const p = el("p");
+      inline(p, buf.join(" "));
+      out.append(p);
+    }
+  }
+  return out;
+}
+
+/* Screenshots open over the page; arrows walk through all pictures of the open file. */
+const lb = document.getElementById("lb");
+let shots = [];
+let shotAt = 0;
+function zoom(link) {
+  shots = [...document.querySelectorAll("#a-body a[data-shot]")];
+  shotAt = Math.max(0, shots.indexOf(link));
+  frame();
+  lb.classList.add("on");
+}
+function frame() {
+  const a = shots[shotAt];
+  if (!a) return;
+  lb.querySelector("img").src = a.href;
+  const story = a.closest("tr")?.firstElementChild?.textContent || "";
+  const note = lb.querySelector("p");
+  note.replaceChildren(`${story} — ${a.dataset.shot.replace(/^.*\.(light|dark)\.png$/, "$1")}`);
+  note.append(el("small", null, `${shotAt + 1} / ${shots.length}   ← →`));
+}
+const step = (d) => { shotAt = (shotAt + d + shots.length) % shots.length; frame(); };
+lb.querySelector(".prev").addEventListener("click", (e) => { e.stopPropagation(); step(-1); });
+lb.querySelector(".next").addEventListener("click", (e) => { e.stopPropagation(); step(1); });
+lb.querySelector("img").addEventListener("click", (e) => e.stopPropagation());
+lb.addEventListener("click", () => lb.classList.remove("on"));
+
+function paint(text) {
+  const body = document.getElementById("a-body");
+  const keep = view.text === undefined ? 0 : body.scrollTop;
+  body.replaceChildren();
+  if (text == null) {
+    body.append(el("div", "none", "Not written yet."));
+    return;
+  }
+  if (text.startsWith("::plan")) {
+    const done = Object.fromEntries([...text.matchAll(/^::done (\S+) exit=(\d+) seconds=(\d+)/gm)].map((m) => [m[1], m]));
+    const started = [...text.matchAll(/^::check (\S+)/gm)].map((m) => m[1]);
+    body.append(el("span", "verdict", "Checks are running"), el("p", "none", "The report appears here when the last check finishes. Earlier runs of this round are listed on the left as “checks, try n”."));
+    const list = el("ul", "steps");
+    for (const name of started) {
+      const d = done[name];
+      const li = el("li", d ? (d[2] === "0" ? "good" : "bad") : "now");
+      li.append(el("b", null, name), d ? (d[2] === "0" ? `passed, ${d[3]} s` : `failed, ${d[3]} s`) : "running");
+      list.append(li);
+    }
+    const total = Number(text.match(/^::plan (\d+)/m)?.[1]) || started.length;
+    if (total > started.length) list.append(el("li", "", `${total - started.length} more to go`));
+    body.append(list);
+    body.scrollTop = keep;
+    return;
+  }
+  if (view.file.endsWith(".log")) {
+    body.append(el("pre", "raw", text.length > 200000 ? `… ${text.slice(-200000)}` : text));
+    body.scrollTop = keep;
+    return;
+  }
+  const lines = text.split("\n");
+  const word = (lines[0].match(/\b(PASS|FAIL|CHANGES|APPROVE|ESCALATE|NONE|ADDED|CHANGED|BREAKING|OK|ERRORS|UNAVAILABLE|BLOCKED|ACCEPT|REJECT|NEEDS-INFO)\b/) || [])[1];
+  let rest = text;
+  if (word && !/^#/.test(lines[0])) {
+    body.append(el("div", `verdict ${TONE[word] || ""}`, lines[0].trim()));
+    rest = lines.slice(1).join("\n");
+  }
+  // The summary is lifted out and shown first: a person reads only that unless something looks wrong.
+  const base = `jobs/${view.job}/${view.file.includes("/") ? view.file.slice(0, view.file.lastIndexOf("/") + 1) : ""}`;
+  const parts = rest.split(/^## Summary[ \t]*$/m);
+  if (parts.length > 1) {
+    const cut = parts[1].search(/^## /m);
+    const summary = (cut < 0 ? parts[1] : parts[1].slice(0, cut)).trim();
+    if (summary) {
+      const gist = el("div", "gist");
+      gist.append(el("h4", null, "Summary"), markdown(summary, base));
+      body.append(gist);
+      rest = parts[0] + (cut < 0 ? "" : parts[1].slice(cut)) + parts.slice(2).join("## Summary");
+    }
+  }
+  body.append(markdown(rest, base));
+  body.scrollTop = keep;
+}
+
+async function load() {
+  if (!view.job) return;
+  const want = `${view.job}/${view.file}`;
+  let text = null;
+  try {
+    const res = await fetch(`jobs/${view.job}/${view.file}`, { cache: "no-store" });
+    if (res.ok) text = await res.text();
+  } catch { /* shown as not written */ }
+  // While the checks run there is no report yet: show what has finished so far instead.
+  const job = (board?.jobs || []).find((j) => j.id === view.job);
+  if (text === null && job?.stage === "gate" && view.file === `round-${job.round}/gate.md`) text = await textOf(`jobs/${view.job}/round-${job.round}/progress.log`);
+  if (want !== `${view.job}/${view.file}` || text === view.text) return;
+  paint(text);
+  view.text = text;
+}
+
+function head() {
+  const job = (board?.jobs || []).find((j) => j.id === view.job);
+  if (!job) return;
+  const last = job.round || 0;
+  const col = colOf(job);
+  const line = document.getElementById("a-line");
+  line.replaceChildren(el("b", null, job.id));
+  line.append(el("span", ["needs-human", "needs-info"].includes(job.stage) ? "stop" : ["pr-ready", "pr-open"].includes(job.stage) ? "ok" : ["yours", "done"].includes(col.key) ? "" : "run", job.stage === "needs-human" ? `stopped at ${STAGES[place(job).at][1].toLowerCase()}` : job.stage === "needs-info" ? "intake asked a question" : job.stage === "pr-ready" ? "approved" : job.stage === "pr-open" ? "pull request ready, to merge" : job.stage === "merged" ? "merged" : col.label.toLowerCase()));
+  const pr = progressOf[job.id];
+  if (pr?.total) line.append(el("span", pr.failed.length ? "stop" : "run", `${pr.done} of ${pr.total} ${pr.what} done${pr.current ? `, now ${pr.current}` : ""}${pr.failed.length ? `, failed: ${pr.failed.join(", ")}` : ""}`));
+  if (last) line.append(el("span", null, `round ${last}`));
+  if (job.risk) line.append(el("span", null, `${job.risk} risk`));
+  if (usdOf(job)) line.append(el("span", null, `$${usdOf(job).toFixed(2)}`));
+  if (job.seconds) line.append(el("span", null, span(job.seconds)));
+  document.getElementById("a-title").textContent = job.title || job.id;
+  const links = document.getElementById("a-links");
+  links.replaceChildren();
+  if (job.branch) links.append(el("span", null, job.branch));
+  if (job.changeClass) links.append(el("span", null, job.changeClass));
+  links.append(...linksOf(job));
+
+  // The list on the left is the files that exist: a new one shows up the moment an agent writes it.
+  // Without a directory listing (another web server) fall back to the files the stage implies.
+  const implied = ["spec.md", "build.md", ...(job.decision ? ["decision.md"] : [])];
+  for (let n = 1; n <= last; n++) implied.push(`round-${n}/gate.md`, `round-${n}/api-diff.md`, `round-${n}/shots/index.md`, ...(roundOf(job, n).reviewers || []).map((x) => `round-${n}/review-${x}.md`));
+  const files = view.files || implied;
+  const ROOT_ORDER = ["request.md", "intake.md", "spec.md", "build.md", "decision.md"];
+  const ROUND_ORDER = ["gate.md", "api-diff.md", "shots/index.md", "checks.log"];
+  const LABEL = { "request.md": "request", "intake.md": "intake", "spec.md": "spec", "build.md": "build", "decision.md": "decision", "gate.md": "checks", "api-diff.md": "api", "shots/index.md": "screenshots", "checks.log": "full log" };
+  const rank = (list, f) => (list.indexOf(f) < 0 ? 99 : list.indexOf(f));
+  const nav = document.getElementById("a-nav");
+  const keep = nav.scrollTop;
+  nav.replaceChildren();
+  const item = (file, label, busy) => {
+    const b = el("button", view.file === file ? "on" : "");
+    if (busy) { b.append(el("i", "pulse"), label); b.addEventListener("click", () => show(view.job, file)); nav.append(b); return; }
+    const tone = TONE[(view.first[file] || "").match(/\b(PASS|FAIL|CHANGES|APPROVE|ESCALATE|BLOCKED|OK|UNAVAILABLE|ADDED|CHANGED|REMOVED|NONE|ACCEPT|REJECT|NEEDS-INFO)\b/)?.[1]];
+    b.append(el("i", tone || ""), label);
+    b.addEventListener("click", () => show(view.job, file));
+    nav.append(b);
+  };
+  const root = files.filter((f) => !f.includes("/")).sort((a, b) => rank(ROOT_ORDER, a) - rank(ROOT_ORDER, b) || a.localeCompare(b));
+  if (root.length) nav.append(el("h4", null, "Job"));
+  for (const f of root) item(f, LABEL[f] || f.replace(/\.md$/, "").replace(/^rework-/, "rework ").replace(/^answer-/, "answer ").replace(/^intake-/, "intake, try "));
+  for (let n = 1; n <= last; n++) {
+    const inRound = files.filter((f) => f.startsWith(`round-${n}/`)).map((f) => f.slice(`round-${n}/`.length));
+    const running = n === last && job.stage === "gate";
+    if (running && !inRound.includes("gate.md")) inRound.push("gate.md");
+    if (!inRound.length) continue;
+    inRound.sort((a, b) => rank(ROUND_ORDER, a) - rank(ROUND_ORDER, b) || a.localeCompare(b));
+    nav.append(el("h4", null, `Round ${n}`));
+    for (const f of inRound) item(`round-${n}/${f}`, f === "gate.md" && running ? "checks, running" : LABEL[f] || f.replace(/\.md$/, "").replace(/^review-/, "").replace(/^gate-try(\d+)$/, "checks, try $1"), f === "gate.md" && running);
+  }
+  if (!files.length) nav.append(el("h4", null, "No files yet"));
+  const spend = Object.entries(job.tokens || {});
+  if (spend.length) {
+    nav.append(el("h4", null, "Spent, at API prices"));
+    const dl = el("dl");
+    for (const [k, t] of spend) dl.append(el("dt", null, k), el("dd", null, t.usd ? `$${t.usd.toFixed(2)}` : `${big((t.input || 0) + (t.output || 0))} tok`));
+    nav.append(dl);
+  }
+  nav.scrollTop = keep;
+}
+
+/** Files of the open job, read from the server's directory listing, and the first line of each. */
+async function listDir(dir) {
+  const res = await fetch(dir, { cache: "no-store" });
+  if (!res.ok) throw new Error(String(res.status));
+  const doc = new DOMParser().parseFromString(await res.text(), "text/html");
+  const out = [];
+  for (const a of doc.querySelectorAll("a")) {
+    const h = decodeURIComponent(a.getAttribute("href") || "");
+    if (h.startsWith("?") || h.startsWith("/") || h.startsWith("..")) continue;
+    if (h.endsWith("/")) out.push(...(await listDir(dir + h)).map((f) => h + f));
+    else if (/\.md$/.test(h) || h === "checks.log") out.push(h);
+  }
+  return out;
+}
+async function refreshFiles() {
+  const id = view.job;
+  if (!id) return;
+  let files;
+  try { files = (await listDir(`jobs/${id}/`)).filter((f) => !/\/shots\/(?!index\.md)/.test(f)); } catch { return; }
+  const job = (board?.jobs || []).find((j) => j.id === id);
+  const live = `round-${job?.round || 0}/`;
+  await Promise.all(files.filter((f) => f.endsWith(".md") && (view.first[f] === undefined || f.startsWith(live) || !f.includes("/"))).map(async (f) => {
+    try { view.first[f] = (await (await fetch(`jobs/${id}/${f}`, { cache: "no-store" })).text()).split("\n")[0].trim(); } catch { /* keep the old one */ }
+  }));
+  if (view.job !== id) return;
+  const changed = JSON.stringify(files) !== JSON.stringify(view.files) || JSON.stringify(view.first) !== view.firstSeen;
+  view.files = files;
+  view.firstSeen = JSON.stringify(view.first);
+  if (changed) head();
+}
+
+function show(jobId, file) {
+  const m = file.match(/^round-(\d+)\//);
+  if (view.job !== jobId) Object.assign(view, { files: null, first: {}, firstSeen: "" });
+  Object.assign(view, { job: jobId, file, round: m ? Number(m[1]) : view.job === jobId ? view.round : null, text: undefined });
+  document.body.classList.add("open");
+  document.getElementById("a-body").replaceChildren();
+  head();
+  mark();
+  load();
+  refreshFiles();
+}
+function hide() {
+  Object.assign(view, { job: null, file: null, round: null, text: undefined });
+  document.body.classList.remove("open");
+  mark();
+}
+document.getElementById("a-close").addEventListener("click", hide);
+document.getElementById("scrim").addEventListener("click", hide);
+document.addEventListener("keydown", (e) => {
+  if (lb.classList.contains("on")) {
+    if (e.key === "Escape") lb.classList.remove("on");
+    if (e.key === "ArrowLeft") step(-1);
+    if (e.key === "ArrowRight") step(1);
+  } else if (e.key === "Escape") hide();
+});
+
+async function poll() {
+  try {
+    const res = await fetch("board.json", { cache: "no-store" });
+    if (!res.ok) throw new Error(String(res.status));
+    const text = await res.text();
+    lastOk = Date.now();
+    if (text !== boardText) {
+      board = JSON.parse(text);
+      boardText = text;
+      draw();
+      if (view.job) head();
+    }
+  } catch {
+    if (!board) {
+      document.getElementById("fresh").textContent = "no board.json here — run: cd factory && python3 -m http.server 8765";
+      document.getElementById("fresh").className = "stale";
+    }
+  }
+  load();
+  refreshFiles();
+  refreshProgress();
+}
+poll();
+setInterval(poll, 2000);
+setInterval(tick, 1000);
+</script>
+</body>
+</html>

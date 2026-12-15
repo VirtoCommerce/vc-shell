@@ -162,6 +162,8 @@ Handles toast popup display based on `NotificationTypeConfig.toast` settings. Cr
 | `"progress"` | Persistent toast updated on each message; auto-completes when `isComplete()` returns `true` |
 | `"silent"`   | No toast displayed                                                                          |
 
+A progress toast already on screen keeps updating and completes after its notification is marked as read; a read notification never opens a new toast.
+
 ### Imperative `notification` API
 
 Low-level toast helper exported from `index.ts` for firing toasts directly (used by the Toast Controller for progress toasts and by framework internals). Call `notification(content, options?)` for a default toast, or use the typed helpers.

@@ -2,7 +2,7 @@ import { type Ref, type ComputedRef, ref, computed } from "vue";
 import { PushNotification, PushNotificationClient, PushNotificationSearchCriteria } from "@core/api/platform";
 import { createLogger } from "@core/utilities";
 import { NotificationTypeConfig, NotificationSubscription, EXCLUDED_NOTIFICATION_TYPES } from "./types";
-import { createToastController } from "./toast-controller";
+import { createToastController, defaultIsComplete } from "./toast-controller";
 
 const logger = createLogger("notification-store");
 
@@ -47,6 +47,9 @@ export function createNotificationStore(options?: NotificationStoreOptions): Not
   let broadcastFilterWarned = false;
 
   const toastHandle = options?.toastHandle ?? createToastController().handle;
+  // Ids whose progress toast was opened while unread and has not completed yet.
+  // Frames for these ids keep reaching the toast handler after the entry is marked read.
+  const openProgressToastIds = new Set<string>();
   const notificationsClient = new PushNotificationClient();
 
   // --- Computed ---
@@ -101,10 +104,20 @@ export function createNotificationStore(options?: NotificationStoreOptions): Not
       realtime.value.push({ ...message } as PushNotification);
     }
 
-    // Toast (Level 1: always-on) — use stored isNew, not incoming
+    // Toast (Level 1: always-on) — use stored isNew, not incoming.
+    // A read entry opens no new toast, but a progress toast already on screen keeps updating until it completes.
     const config = message.notifyType ? registry.get(message.notifyType) : undefined;
-    if (config && effectiveIsNew) {
+    const progressToast = config?.toast && config.toast.mode === "progress" ? config.toast : undefined;
+    const hasOpenProgressToast = !!message.id && openProgressToastIds.has(message.id);
+    if (config && (effectiveIsNew || hasOpenProgressToast)) {
       toastHandle(message, config);
+      if (progressToast && message.id) {
+        if ((progressToast.isComplete ?? defaultIsComplete)(message)) {
+          openProgressToastIds.delete(message.id);
+        } else {
+          openProgressToastIds.add(message.id);
+        }
+      }
     }
 
     // Notify subscribers (Level 2: blade-level) — use stored isNew

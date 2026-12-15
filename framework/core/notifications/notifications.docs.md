@@ -156,11 +156,11 @@ Handles toast popup display based on `NotificationTypeConfig.toast` settings. Cr
 
 #### Toast Modes
 
-| Mode         | Behavior                                                                                    |
-| ------------ | ------------------------------------------------------------------------------------------- |
-| `"auto"`     | Single fire-and-forget toast with severity-based timeout                                    |
-| `"progress"` | Persistent toast updated on each message; auto-completes when `isComplete()` returns `true` |
-| `"silent"`   | No toast displayed                                                                          |
+| Mode         | Behavior                                                                                                                                                                                                                |
+| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `"auto"`     | Single fire-and-forget toast with severity-based timeout                                                                                                                                                                |
+| `"progress"` | Persistent toast updated on each message; auto-completes when `isComplete()` returns `true`. An open progress toast keeps following its notification until it completes, even after the notification is marked as read. |
+| `"silent"`   | No toast displayed                                                                                                                                                                                                      |
 
 ### Imperative `notification` API
 

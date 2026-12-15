@@ -23,7 +23,7 @@ function resolveToastKey(msg: PushNotification, config: NotificationTypeConfig):
   return `${type}::${msg.id}`;
 }
 
-const defaultIsComplete = (msg: PushNotification) => !!(msg as PushNotificationRecord).finished;
+export const defaultIsComplete = (msg: PushNotification) => !!(msg as PushNotificationRecord).finished;
 
 export interface IToastController {
   handle(message: PushNotification, config: NotificationTypeConfig): void;

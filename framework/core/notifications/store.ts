@@ -2,7 +2,7 @@ import { type Ref, type ComputedRef, ref, computed } from "vue";
 import { PushNotification, PushNotificationClient, PushNotificationSearchCriteria } from "@core/api/platform";
 import { createLogger } from "@core/utilities";
 import { NotificationTypeConfig, NotificationSubscription, EXCLUDED_NOTIFICATION_TYPES } from "./types";
-import { createToastController } from "./toast-controller";
+import { createToastController, defaultIsComplete } from "./toast-controller";
 
 const logger = createLogger("notification-store");
 
@@ -45,6 +45,8 @@ export function createNotificationStore(options?: NotificationStoreOptions): Not
   let subscriberCounter = 0;
   const broadcastFilter = ref<((msg: PushNotification) => boolean) | null>(null);
   let broadcastFilterWarned = false;
+  // Ids of progress notifications whose open toast still awaits its completing frame
+  const followedProgressIds = new Set<string>();
 
   const toastHandle = options?.toastHandle ?? createToastController().handle;
   const notificationsClient = new PushNotificationClient();
@@ -101,10 +103,20 @@ export function createNotificationStore(options?: NotificationStoreOptions): Not
       realtime.value.push({ ...message } as PushNotification);
     }
 
-    // Toast (Level 1: always-on) — use stored isNew, not incoming
+    // Toast (Level 1: always-on) — use stored isNew, not incoming.
+    // An open progress toast keeps following its notification until it completes, even once read.
     const config = message.notifyType ? registry.get(message.notifyType) : undefined;
-    if (config && effectiveIsNew) {
+    const isFollowed = !!message.id && followedProgressIds.has(message.id);
+    if (config && (effectiveIsNew || isFollowed)) {
       toastHandle(message, config);
+      if (message.id && config.toast && config.toast.mode === "progress") {
+        const isComplete = config.toast.isComplete ?? defaultIsComplete;
+        if (isComplete(message)) {
+          followedProgressIds.delete(message.id);
+        } else {
+          followedProgressIds.add(message.id);
+        }
+      }
     }
 
     // Notify subscribers (Level 2: blade-level) — use stored isNew

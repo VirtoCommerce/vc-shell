@@ -44,6 +44,15 @@ const meta = {
         defaultValue: { summary: "false" },
       },
     },
+    readonly: {
+      description:
+        "Shows the value without letting the user change it. The text stays selectable, scrollable and focusable, and the field is not faded",
+      control: "boolean",
+      table: {
+        type: { summary: "boolean" },
+        defaultValue: { summary: "false" },
+      },
+    },
     required: {
       description: "Marks the field as required",
       control: "boolean",
@@ -123,6 +132,7 @@ The VcTextarea component is a multiline input field for entering and editing lar
 - Shows character counter when maxlength is specified
 - Can be configured as a required field
 - Supports disabled state
+- Supports read-only state: the text stays selectable, scrollable and focusable
         `,
       },
     },
@@ -183,6 +193,36 @@ export const Disabled: Story = {
     disabled: true,
     modelValue: "This text cannot be changed",
     label: "Disabled field",
+  },
+  render: (args) => ({
+    components: { VcTextarea },
+    setup() {
+      const value = ref(args.modelValue);
+      return { args, value };
+    },
+    template: `
+      <vc-textarea
+        v-bind="args"
+        v-model="value"
+        @update:modelValue="(val) => console.log('Text updated:', val)"
+      />
+    `,
+  }),
+};
+
+/**
+ * Read-only textarea: the value cannot be changed, but the text is shown at full opacity and
+ * can be focused, scrolled with the mouse wheel, selected and copied.
+ */
+export const Readonly: Story = {
+  args: {
+    readonly: true,
+    label: "Customer review",
+    modelValue: Array.from(
+      { length: 12 },
+      (_, i) =>
+        `Line ${i + 1}: The product arrived on time and works as described. Packaging was intact and the setup took only a few minutes.`,
+    ).join("\n"),
   },
   render: (args) => ({
     components: { VcTextarea },

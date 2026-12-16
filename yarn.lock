@@ -6139,7 +6139,7 @@ __metadata:
     postcss: "npm:^8.4.32"
     rrule: "npm:^2.8.1"
     sass: "npm:^1.87.0"
-    semver: "npm:^7.7.4"
+    semver: "npm:^7.8.6"
     shx: "npm:^0.3.4"
     sortablejs: "npm:^1.15.7"
     swiper: "npm:^12.1.2"
@@ -6244,7 +6244,7 @@ __metadata:
     commander: "npm:^12.0.0"
     jscodeshift: "npm:^17.3.0"
     jsonc-parser: "npm:^3.3.1"
-    semver: "npm:^7.7.0"
+    semver: "npm:^7.8.6"
     typescript: "npm:^5.8.3"
     vitest: "npm:^4.1.11"
     write-file-atomic: "npm:^7.0.1"
@@ -6317,7 +6317,7 @@ __metadata:
     react-dom: "npm:^18.2.0"
     release-it: "npm:^19.2.4"
     sass: "npm:^1.87.0"
-    semver: "npm:^7.7.4"
+    semver: "npm:^7.8.6"
     shx: "npm:^0.3.4"
     storybook: "npm:10.6.6"
     storybook-vue3-router: "npm:^7.0.0"
@@ -18281,12 +18281,21 @@ __metadata:
   languageName: node
   linkType: hard
 
-"semver@npm:^7.3.4, semver@npm:^7.3.5, semver@npm:^7.5.2, semver@npm:^7.5.3, semver@npm:^7.6.0, semver@npm:^7.6.3, semver@npm:^7.7.0, semver@npm:^7.7.1, semver@npm:^7.7.3, semver@npm:^7.7.4, semver@npm:~7.7.4":
+"semver@npm:^7.3.4, semver@npm:^7.3.5, semver@npm:^7.5.2, semver@npm:^7.5.3, semver@npm:^7.6.0, semver@npm:^7.6.3, semver@npm:^7.7.1, semver@npm:^7.7.3, semver@npm:^7.7.4, semver@npm:~7.7.4":
   version: 7.7.4
   resolution: "semver@npm:7.7.4"
   bin:
     semver: bin/semver.js
   checksum: 10/26bdc6d58b29528f4142d29afb8526bc335f4fc04c4a10f2b98b217f277a031c66736bf82d3d3bb354a2f6a3ae50f18fd62b053c4ac3f294a3d10a61f5075b75
+  languageName: node
+  linkType: hard
+
+"semver@npm:^7.8.6":
+  version: 7.8.6
+  resolution: "semver@npm:7.8.6"
+  bin:
+    semver: bin/semver.js
+  checksum: 10/76fd62a781a9c58464e4d4b1b9c99c404063d8133fff8a0753e66b1bd826bfb720d843664e7ab1268c0fb7134d04df9f3b8788eb2f1000c509648e0eeac03921
   languageName: node
   linkType: hard
 

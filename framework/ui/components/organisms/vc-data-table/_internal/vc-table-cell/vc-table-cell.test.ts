@@ -8,11 +8,6 @@ vi.mock("@core/utilities/date", () => ({
   formatDateWithPattern: (val: unknown, fmt: string) => `formatted(${val}, ${fmt})`,
 }));
 
-// Mock truncate-html
-vi.mock("truncate-html", () => ({
-  default: (html: string) => html,
-}));
-
 // Mock dompurify
 vi.mock("dompurify", () => ({
   default: {

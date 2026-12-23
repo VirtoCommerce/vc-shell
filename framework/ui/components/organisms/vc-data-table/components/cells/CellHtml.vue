@@ -7,7 +7,7 @@
 
 <script setup lang="ts">
 import { computed } from "vue";
-import htmlTruncate from "truncate-html";
+import { truncateHtml } from "@ui/components/organisms/vc-data-table/utils/truncateHtml";
 import * as DOMPurify from "dompurify";
 
 const props = defineProps<{
@@ -79,7 +79,7 @@ const sanitizedHtml = computed(() => {
   return getSanitizedHtml(String(props.value));
 });
 
-const truncatedHtml = computed(() => htmlTruncate(sanitizedHtml.value, props.maxLength || 30));
+const truncatedHtml = computed(() => truncateHtml(sanitizedHtml.value, props.maxLength || 30));
 </script>
 
 <style lang="scss">

@@ -169,7 +169,6 @@
     "sortablejs": "^1.15.7",
     "swiper": "^12.1.2",
     "tiptap-markdown": "^0.9.0",
-    "truncate-html": "^1.1.1",
     "vue-currency-input": "^3.0.5",
     "vue-i18n": "^11.4.22",
     "vue3-application-insights": "^1.1.0",

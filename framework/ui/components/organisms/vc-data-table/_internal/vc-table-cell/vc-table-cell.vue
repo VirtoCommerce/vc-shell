@@ -282,7 +282,7 @@ import { computed } from "vue";
 import { useResponsive } from "@framework/core/composables/useResponsive";
 import { formatDateRelative, formatDateWithPattern } from "@core/utilities/date";
 import * as _ from "lodash-es";
-import htmlTruncate from "truncate-html";
+import { truncateHtml } from "@ui/components/organisms/vc-data-table/utils/truncateHtml";
 import * as DOMPurify from "dompurify";
 import VcInputCurrency from "@ui/components/molecules/vc-input-currency/vc-input-currency.vue";
 import VcInput from "@ui/components/molecules/vc-input/vc-input.vue";
@@ -385,7 +385,7 @@ const sanitizedHtml = computed(() => {
 });
 
 const truncatedHtml = computed(() =>
-  htmlTruncate(sanitizedHtml.value, +(typeof props.width !== "undefined" ? Math.floor(props.width / 5) : 30)),
+  truncateHtml(sanitizedHtml.value, +(typeof props.width !== "undefined" ? Math.floor(props.width / 5) : 30)),
 );
 
 function intlMoney(value: number) {

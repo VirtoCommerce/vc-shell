@@ -1,5 +1,9 @@
 # Changelog
 
+# [2.19.0](https://github.com/VirtoCommerce/vc-shell/compare/v2.18.1...v2.19.0) (2026-12-23)
+
+**Note:** Version bump only for package @vc-shell/mf-config
+
 ## [2.18.1](https://github.com/VirtoCommerce/vc-shell/compare/v2.18.0...v2.18.1) (2026-12-08)
 
 **Note:** Version bump only for package @vc-shell/mf-config

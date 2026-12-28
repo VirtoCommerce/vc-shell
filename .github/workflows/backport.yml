@@ -1,0 +1,91 @@
+# Opens a pull request with a merged change against a support branch, one per `backport <minor>` label:
+# `backport 2.16` → support/2.16.x. The label works before the merge and after it.
+#
+# On a conflict it comments the commands to do it by hand. Nothing is merged or released here.
+#
+# pull_request_target, because a Dependabot or fork PR gets no secrets on pull_request. It is safe only while this job
+# handles merged commits as data: don't install dependencies or run anything from the checkout here.
+
+name: Backport
+
+on:
+  pull_request_target:
+    types: [closed, labeled]
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  backport:
+    if: >-
+      github.event.pull_request.merged &&
+      (github.event.action == 'closed' || startsWith(github.event.label.name, 'backport '))
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: backport-${{ github.event.pull_request.number }}
+      cancel-in-progress: false
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v7
+        with:
+          ref: main
+          token: ${{ secrets.REPO_TOKEN }}
+          fetch-depth: 0
+
+      - name: Open backport pull requests
+        env:
+          # Not github.token: CI doesn't start on a pull request it opens
+          GH_TOKEN: ${{ secrets.REPO_TOKEN }}
+          PR: ${{ github.event.pull_request.number }}
+          TITLE: ${{ github.event.pull_request.title }}
+          SHA: ${{ github.event.pull_request.merge_commit_sha }}
+          LABELS: ${{ toJSON(github.event.pull_request.labels.*.name) }}
+        run: |
+          git config user.name "vc-ci"
+          git config user.email "ci@virtocommerce.com"
+
+          jq -r '.[] | select(test("^backport [0-9]+\\.[0-9]+$")) | ltrimstr("backport ")' <<< "$LABELS" > minors.txt
+          failed=0
+          while read -r minor <&3; do
+            base="support/$minor.x"
+            head="backport/$PR-$minor"
+
+            if ! git rev-parse -q --verify "refs/remotes/origin/$base" > /dev/null; then
+              gh pr comment "$PR" --body "No backport to \`$base\`: the branch does not exist."
+              failed=1
+              continue
+            fi
+            if [ -n "$(gh pr list --head "$head" --state all --json number --jq '.[].number')" ]; then
+              echo "$head already has a pull request"
+              continue
+            fi
+
+            git switch --quiet --force-create "$head" "origin/$base"
+            if git cherry-pick -x "$SHA"; then
+              git push --force origin "$head"
+              gh pr create --base "$base" --head "$head" --title "$TITLE ($minor)" --body "Backport of #$PR to \`$base\`."
+            elif [ -z "$(git status --porcelain --untracked-files=no)" ]; then
+              git cherry-pick --skip
+              gh pr comment "$PR" --body "No backport to \`$base\`: the branch already has this change."
+            else
+              conflicts=$(git diff --name-only --diff-filter=U)
+              git cherry-pick --abort
+              {
+                echo "The backport to \`$base\` has conflicts:"
+                echo '```'
+                echo "$conflicts"
+                echo '```'
+                echo "By hand (for \`yarn.lock\`, resolve the manifests and run \`yarn install\`):"
+                echo '```bash'
+                echo "git fetch origin"
+                echo "git switch -c $head origin/$base"
+                echo "git cherry-pick -x $SHA"
+                echo '```'
+              } > comment.md
+              gh pr comment "$PR" --body-file comment.md
+              failed=1
+            fi
+          done 3< minors.txt
+          exit "$failed"

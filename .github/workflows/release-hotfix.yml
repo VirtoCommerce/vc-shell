@@ -1,0 +1,101 @@
+# Releases a patch of an older minor from its support branch: enter 2.16, get the next 2.16.x.
+#
+# Publishes nothing itself. npm Trusted Publishing accepts publish.yml only, so this checks the branch, starts
+# publish.yml on it and waits for the result. Run it from main: the workflow need not exist on the support branch.
+#
+# See RELEASING.md, "Support releases".
+
+name: Release hotfix
+
+on:
+  workflow_dispatch:
+    inputs:
+      minor:
+        description: "Minor to patch, e.g. 2.16"
+        type: string
+        required: true
+      dry-run:
+        description: "Dry-run only (no commit / push / publish)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  actions: write # start publish.yml
+
+concurrency:
+  group: release-hotfix-${{ inputs.minor }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      GH_TOKEN: ${{ github.token }}
+      MINOR: ${{ inputs.minor }}
+      DRY_RUN: ${{ inputs.dry-run }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Check the support branch
+        run: |
+          if ! [[ "$MINOR" =~ ^[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Enter a minor like 2.16, not '$MINOR'"
+            exit 1
+          fi
+          branch="support/$MINOR.x"
+          if ! git rev-parse -q --verify "refs/remotes/origin/$branch" > /dev/null; then
+            echo "::error::$branch does not exist. Is $MINOR still the current minor? Then release the patch from main."
+            exit 1
+          fi
+          last=$(git tag --merged "origin/$branch" --list "v$MINOR.*" --sort=-v:refname | head -n 1)
+          if [ -z "$last" ]; then
+            echo "::error::$branch has no v$MINOR.* tag: it was cut from the wrong commit"
+            exit 1
+          fi
+          commits=$(git log --format='- %s' "$last..origin/$branch")
+          if [ -z "$commits" ]; then
+            echo "::error::Nothing to release: $branch has no commits after $last"
+            exit 1
+          fi
+          {
+            echo "### $branch: changes since $last"
+            echo "$commits"
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "BRANCH=$branch" >> "$GITHUB_ENV"
+
+      - name: Run Publish on the support branch
+        run: |
+          runs() {
+            gh run list --workflow publish.yml --branch "$BRANCH" --event workflow_dispatch --limit 20 --json databaseId --jq '.[].databaseId'
+          }
+          runs | sort > before.txt
+          gh workflow run publish.yml --ref "$BRANCH" -f release-type=patch -f prerelease=none -f dry-run="$DRY_RUN"
+
+          id=""
+          for _ in $(seq 24); do
+            sleep 5
+            id=$(runs | sort | comm -13 before.txt - | tail -n 1)
+            [ -n "$id" ] && break
+          done
+          if [ -z "$id" ]; then
+            echo "::error::Publish did not start on $BRANCH within two minutes"
+            exit 1
+          fi
+          echo "Publish run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$id" | tee -a "$GITHUB_STEP_SUMMARY"
+          gh run watch "$id" --exit-status --interval 20 > /dev/null
+
+      - name: Show the released version
+        if: ${{ !inputs.dry-run }}
+        run: |
+          git fetch --quiet --tags origin "+refs/heads/$BRANCH:refs/remotes/origin/$BRANCH"
+          tag=$(git tag --merged "origin/$BRANCH" --list "v$MINOR.*" --sort=-v:refname | head -n 1)
+          {
+            echo "### Released $tag"
+            echo "Next: update \`@vc-shell/*\` to \`${tag#v}\` on the consumer's support branch and release its hotfix."
+          } >> "$GITHUB_STEP_SUMMARY"

@@ -1,0 +1,76 @@
+# Creates the support branch of a minor once it is needed: the minor ships in one of the platform's two newest stable
+# bundles (vc-modules bundles/v<N>, through the Admin Shell version there) and main has moved on to the next minor.
+# Also keeps a `backport <minor>` label for each supported branch; backport.yml acts on it.
+#
+# Idempotent: an existing branch is never touched, and no branch is deleted. Rules: scripts/support-branches.ts.
+# See RELEASING.md, "Support releases".
+
+name: Support branches
+
+on:
+  schedule:
+    - cron: "0 3 * * *"
+  workflow_dispatch:
+    inputs:
+      dry-run:
+        description: "Only print the branches it would create"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  issues: write # labels
+
+concurrency:
+  group: support-branches
+  cancel-in-progress: false
+
+jobs:
+  create:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          token: ${{ secrets.REPO_TOKEN }} # pushes the branch past the ruleset
+          fetch-depth: 0
+
+      - name: Setup Node 22
+        uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+
+      - name: Create missing branches
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          DRY_RUN: ${{ inputs.dry-run }}
+        run: |
+          node scripts/support-branches.ts plan > plan.txt
+          [ -s plan.txt ] || echo "No branch to create."
+          failed=0
+          while read -r branch tag <&3; do
+            # A branch without the release rules would publish its patch as npm latest
+            if ! git cat-file -e "$tag:scripts/release-branch.ts" 2>/dev/null; then
+              echo "::error::$branch: $tag predates support releases, create the branch by hand (RELEASING.md)"
+              failed=1
+            elif [ "$DRY_RUN" = "true" ]; then
+              echo "Would create $branch from $tag"
+            else
+              git push origin "$tag^{commit}:refs/heads/$branch"
+              echo "Created \`$branch\` from \`$tag\`" >> "$GITHUB_STEP_SUMMARY"
+            fi
+          done 3< plan.txt
+          exit "$failed"
+
+      - name: Create backport labels
+        if: ${{ !cancelled() && !inputs.dry-run }}
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          git fetch --quiet origin
+          node scripts/support-branches.ts labels > labels.txt
+          while read -r label <&3; do
+            gh label create "$label" --force --color c5def5 \
+              --description "After the merge, open a PR with this change against support/${label#backport }.x"
+          done 3< labels.txt

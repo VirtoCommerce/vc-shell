@@ -105,11 +105,26 @@ A fix for an app that can't move to the current minor ships as a patch of its mi
 
 Releases run only from `main` and from `support/<major>.<minor>.x`, e.g. `support/2.16.x`, the same convention as semantic-release maintenance branches and Angular's `17.3.x`. The name is a contract: the branch releases `2.16.x` and nothing else. Any other branch name stops the release.
 
+### Which minors are supported
+
+The platform hotfixes its two newest stable releases, and vc-shell follows it: the minor inside the Admin Shell of those two [stable bundles](https://github.com/VirtoCommerce/vc-modules/tree/master/bundles) is supported. A minor needed by another consumer is listed in `EXTRA_MINORS` in `scripts/support-branches.ts` (2.16 for Vendor Portal).
+
+The **Support branches** workflow checks this every night and creates a missing branch from the last tag of its minor, along with the `backport <minor>` label. It waits while `main` is still on that minor: until the next one is out, patches are released from `main`.
+
+A branch whose stable is no longer among the two newest is kept, but not audited.
+
+To create a branch by hand: `git push origin v2.19.0:refs/heads/support/2.19.x`. If the tag predates support releases (2.17 and older), cherry-pick the commit that added them first (#445).
+
 ### Releasing a patch
 
-1. Create the branch from the minor's last tag, once: `git push origin v2.16.0:refs/heads/support/2.16.x`. If the tag predates support releases, cherry-pick the commit that added them first.
-2. Open pull requests against `support/2.16.x`. Cherry-pick fixes from `main` where they apply; `yarn check:audit` runs on release, so the branch needs the dependency fixes `main` got too.
-3. Actions → Publish → **Use workflow from** `support/2.16.x`, `release-type: auto` or `patch`, `prerelease: none`.
+1. Fix it on `main` and put the label `backport 2.16` on the pull request, before or after the merge. The **Backport** workflow opens the same change against `support/2.16.x`. On a conflict it comments the commands to do it by hand.
+2. Review and merge the backport.
+3. Actions → **Release hotfix** → minor `2.16`. It runs Publish on the support branch and waits for it.
+4. Update `@vc-shell/*` on the consumer's support branch and release its hotfix. For Admin Shell, the new version then goes into the stable bundle in vc-modules.
+
+A fix only the old minor needs goes straight to a pull request against `support/2.16.x`.
+
+The **Nightly dependency audit** opens an issue per branch when a supported branch has a high or critical advisory. Dependabot reads only `main`, so nothing else reports these. If `main` already has the fix, label its merged pull request.
 
 ### What the release checks
 

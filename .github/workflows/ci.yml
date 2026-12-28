@@ -118,6 +118,9 @@ jobs:
       - name: Story argTypes check
         run: yarn check:story-argtypes
 
+      - name: Release script tests
+        run: yarn test:scripts
+
   # Framework unit tests in three parallel shards. A single run took ~6 min and
   # was the longest job; the suite is bound by module import, not by the tests,
   # so it splits evenly. ci-plan.sh looks these jobs up by name, shard count included.

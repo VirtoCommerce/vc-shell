@@ -195,7 +195,6 @@ import { TextStyle } from "@tiptap/extension-text-style";
 import { Markdown } from "tiptap-markdown";
 import type { Extension } from "@tiptap/core";
 import { FontSize } from "@ui/components/molecules/vc-editor/_internal/extensions/font-size";
-import beautify from "js-beautify";
 import DOMPurify from "dompurify";
 import { VcLabel } from "@ui/components/atoms/vc-label";
 import { VcHint } from "@ui/components/atoms/vc-hint";
@@ -203,6 +202,7 @@ import { useFormField } from "@ui/composables/useFormField";
 import VcEditorToolbar from "@ui/components/molecules/vc-editor/_internal/vc-editor-toolbar.vue";
 import VcEditorButton from "@ui/components/molecules/vc-editor/_internal/vc-editor-button.vue";
 import type { CustomToolbarItem } from "@ui/components/molecules/vc-editor/_internal/toolbar-types";
+import { formatHtml } from "@ui/components/molecules/vc-editor/_internal/format-html";
 import type { IFormFieldProps } from "@ui/types/form-field";
 
 // Export types for external use
@@ -397,16 +397,7 @@ watch(
     detectedType.value = props.contentType ?? detectContentType(value || "");
 
     if (detectedType.value === "html") {
-      try {
-        formattedSource.value = beautify.html(value || "", {
-          indent_size: 2,
-          wrap_line_length: 0,
-          preserve_newlines: true,
-          max_preserve_newlines: 1,
-        });
-      } catch (_e) {
-        formattedSource.value = value || "";
-      }
+      formattedSource.value = formatHtml(value || "");
     } else {
       formattedSource.value = value || "";
     }

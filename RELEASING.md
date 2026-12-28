@@ -117,7 +117,7 @@ To create a branch by hand: `git push origin v2.19.0:refs/heads/support/2.19.x`.
 
 ### Releasing a patch
 
-1. Fix it on `main` and put the label `backport 2.16` on the pull request, before or after the merge. The **Backport** workflow opens the same change against `support/2.16.x`. On a conflict it comments the commands to do it by hand.
+1. Fix it on `main` and put the label `backport 2.16` on the pull request before the merge. The **Backport** workflow opens the same change against `support/2.16.x`. If the pull request is already merged, run **Backport** by hand with its number and `2.16`. On a conflict it comments the commands to do it by hand.
 2. Review and merge the backport.
 3. Actions → **Release hotfix** → minor `2.16`. It runs Publish on the support branch and waits for it.
 4. Update `@vc-shell/*` on the consumer's support branch and release its hotfix. For Admin Shell, the new version then goes into the stable bundle in vc-modules.

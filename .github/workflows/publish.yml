@@ -285,7 +285,7 @@ jobs:
       - name: Preflight checks
         run: yarn check
 
-      # Fails on a high or critical advisory in the runtime dependencies of any
+      # Fails on a moderate or higher advisory in the runtime dependencies of any
       # published package. See scripts/audit-published.ts for accepting one.
       - name: Dependency audit
         run: yarn check:audit

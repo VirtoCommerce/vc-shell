@@ -80,7 +80,7 @@ Manual release with three inputs:
 The **`release`** job:
 
 1. Checkout with `secrets.REPO_TOKEN` (vc-ci bot, admin) so the release commit and tag push past the ruleset.
-2. `yarn install --immutable` → `yarn check` → `yarn check:audit` → `yarn build`. `check:audit` (`scripts/audit-published.ts`) runs `yarn npm audit` over the runtime dependencies of every published workspace and stops the release on a high or critical advisory. An advisory with no fix is accepted through `npmAuditIgnoreAdvisories` in `.yarnrc.yml`, with a comment saying why.
+2. `yarn install --immutable` → `yarn check` → `yarn check:audit` → `yarn build`. `check:audit` (`scripts/audit-published.ts`) runs `yarn npm audit` over the runtime dependencies of every published workspace and stops the release on a moderate or higher advisory. An advisory with no fix is accepted through `npmAuditIgnoreAdvisories` in `.yarnrc.yml`, with a comment saying why.
 3. Configure git user as `vc-ci`.
 4. Run `release-it` with the computed args. `PRERELEASE_CHANNEL` is exposed to `.release-it.cjs`, which conditionally enables/disables the CHANGELOG plugin and GitHub Release creation. During `after:bump`, release-it runs `yarn install` with `YARN_ENABLE_IMMUTABLE_INSTALLS=false` so the lockfile can be updated after workspace version bump.
 5. For non-dry runs: `yarn publish:packages --tag <channel>` (OIDC — no token), then verify dist-tags.

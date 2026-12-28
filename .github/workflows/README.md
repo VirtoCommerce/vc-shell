@@ -9,6 +9,10 @@ Overview of every GitHub Actions workflow in this repository. Each workflow file
 | **PR Title**          | `pr-title.yml`          | pull_request (opened, edited, synchronize, reopened)                                       | Validates the PR title is Conventional Commits format                                                                                                                                         | Yes                                               |
 | **Publish**           | `publish.yml`           | pull_request (opened, synchronize, reopened; package paths only), workflow_dispatch        | One workflow for all npm publishing: `pr-<N>` previews on PR push and manual releases (version bump, CHANGELOG, tag, publish, GitHub Release). Both publish paths use OIDC — fully token-free | No (PR preview informational); manual for release |
 | **Storybook**         | `storybook-ci.yml`      | reusable (`workflow_call`) — invoked by `ci.yml` on push to main; also `workflow_dispatch` | Builds Storybook + Docker image, pushes to ghcr.io, deploys to ArgoCD (`vc-shell-storybook.govirto.com`)                                                                                      | No                                                |
+| **Release hotfix**    | `release-hotfix.yml`    | workflow_dispatch                                                                          | Releases a patch of an older minor: checks `support/<minor>.x`, runs `publish.yml` on it and waits                                                                                            | No                                                |
+| **Backport**          | `backport.yml`          | pull_request_target (closed, labeled) on main                                              | Opens a merged PR's change against `support/<minor>.x` for each `backport <minor>` label                                                                                                      | No                                                |
+| **Support branches**  | `support-branches.yml`  | nightly, workflow_dispatch                                                                 | Creates the support branch and backport label of a minor that a platform stable ships                                                                                                         | No                                                |
+| **Nightly audit**     | `nightly-audit.yml`     | nightly, workflow_dispatch                                                                 | Runs `yarn check:audit` on `main` and the supported branches; one issue per failing branch                                                                                                    | No                                                |
 
 ## CI (`ci.yml`)
 
@@ -104,12 +108,12 @@ Two jobs:
 
 ## Common Secrets
 
-| Secret                                                  | Used by                  | Purpose                                                           |
-| ------------------------------------------------------- | ------------------------ | ----------------------------------------------------------------- |
-| `REPO_TOKEN`                                            | Publish (`release`)      | PAT for `vc-ci` bot; pushes release commits/tags past the ruleset |
-| `VCMP_PLATFORM_TOKEN`                                   | Storybook CI (`cd`)      | ArgoCD deployment via `vc-build`                                  |
-| `CLIENT_ID`, `CLIENT_SECRET`, `CLOUD_INSTANCE_BASE_URL` | Storybook CI             | Jira build info integration (optional)                            |
-| `GITHUB_TOKEN`                                          | All workflows (built-in) | Posting PR comments, creating GitHub Releases                     |
+| Secret                                                  | Used by                                         | Purpose                                                           |
+| ------------------------------------------------------- | ----------------------------------------------- | ----------------------------------------------------------------- |
+| `REPO_TOKEN`                                            | Publish (`release`), Backport, Support branches | PAT for `vc-ci` bot; pushes release commits/tags past the ruleset |
+| `VCMP_PLATFORM_TOKEN`                                   | Storybook CI (`cd`)                             | ArgoCD deployment via `vc-build`                                  |
+| `CLIENT_ID`, `CLIENT_SECRET`, `CLOUD_INSTANCE_BASE_URL` | Storybook CI                                    | Jira build info integration (optional)                            |
+| `GITHUB_TOKEN`                                          | All workflows (built-in)                        | Posting PR comments, creating GitHub Releases                     |
 
 > **No `NPM_TOKEN`.** npm publishing is entirely token-free via Trusted Publishing (OIDC); there is no automated `npm dist-tag rm` (see [Publish](#publish-publishyml)), so no npm secret exists in this repo at all. If you reintroduce automated dist-tag mutation, note that npm write tokens are capped at a 90-day lifetime and must be rotated.
 

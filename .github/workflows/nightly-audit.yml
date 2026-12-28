@@ -1,9 +1,10 @@
-# Runs the release audit gate (`yarn check:audit`) every night on main, so a new advisory on a dependency that is
-# already in the tree shows up before a release fails on it. Dependency review on PRs checks only the lockfile
-# diff and can't see those.
+# Runs the release audit gate (`yarn check:audit`) every night on main and on the supported support/*.x branches
+# (scripts/support-branches.ts), so a new advisory on a dependency that is already in the tree shows up before a
+# release fails on it. Dependency review on PRs checks only the lockfile diff and can't see those, and Dependabot
+# reads only main: for a support branch this is the only signal.
 #
-# While the audit fails, one issue stays open and its body shows the latest report (edited, not commented, so it
-# notifies once). The first clean run closes it. Nothing here blocks a merge.
+# While the audit of a branch fails, one issue for it stays open and its body shows the latest report (edited, not
+# commented, so it notifies once). The first clean run closes it. Nothing here blocks a merge.
 
 name: Nightly dependency audit
 
@@ -20,17 +21,48 @@ concurrency:
   group: nightly-audit
   cancel-in-progress: false
 
-env:
-  ISSUE_TITLE: "Nightly dependency audit: high or critical advisories in published packages"
-
 jobs:
-  audit:
-    name: Audit published packages
+  branches:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 5
+    outputs:
+      refs: ${{ steps.refs.outputs.refs }}
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node 22
+        uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+
+      - name: List branches to audit
+        id: refs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          refs=$(node scripts/support-branches.ts audit)
+          echo "refs=$refs" | tee -a "$GITHUB_OUTPUT"
+
+  audit:
+    needs: branches
+    name: Audit published packages (${{ matrix.ref }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        ref: ${{ fromJSON(needs.branches.outputs.refs) }}
+    env:
+      REF: ${{ matrix.ref }}
+      ISSUE_TITLE: "Nightly dependency audit: high or critical advisories in published packages${{ matrix.ref != 'main' && format(' ({0})', matrix.ref) || '' }}"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ matrix.ref }}
 
       - name: Setup
         uses: ./.github/actions/setup
@@ -48,7 +80,7 @@ jobs:
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           {
-            echo "\`yarn check:audit\` found high or critical advisories in the runtime dependencies of the published packages. A release fails until they are fixed."
+            echo "\`yarn check:audit\` found high or critical advisories in the runtime dependencies of the published packages on \`$REF\`. A release from it fails until they are fixed."
             echo
             echo "Latest run: $RUN_URL"
             echo

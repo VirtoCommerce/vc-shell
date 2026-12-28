@@ -24,6 +24,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:unit": "vitest --config framework/vitest.config.ts run",
+    "test:scripts": "node --test scripts/support-branches.test.ts",
     "test:storybook": "vitest --project=storybook run",
     "test:a11y": "node scripts/a11y-audit.mjs",
     "test:coverage": "vitest --config framework/vitest.config.ts run --coverage",

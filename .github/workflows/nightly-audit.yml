@@ -57,7 +57,7 @@ jobs:
         ref: ${{ fromJSON(needs.branches.outputs.refs) }}
     env:
       REF: ${{ matrix.ref }}
-      ISSUE_TITLE: "Nightly dependency audit: high or critical advisories in published packages${{ matrix.ref != 'main' && format(' ({0})', matrix.ref) || '' }}"
+      ISSUE_TITLE: "Nightly dependency audit: advisories in published packages${{ matrix.ref != 'main' && format(' ({0})', matrix.ref) || '' }}"
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -80,7 +80,7 @@ jobs:
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           {
-            echo "\`yarn check:audit\` found high or critical advisories in the runtime dependencies of the published packages on \`$REF\`. A release from it fails until they are fixed."
+            echo "\`yarn check:audit\` found advisories in the runtime dependencies of the published packages on \`$REF\`. A release from it fails until they are fixed."
             echo
             echo "Latest run: $RUN_URL"
             echo

@@ -1,31 +1,37 @@
 # Opens a pull request with a merged change against a support branch, one per `backport <minor>` label:
-# `backport 2.16` → support/2.16.x. The label works before the merge and after it.
+# `backport 2.16` → support/2.16.x. Put the label on before the merge; for a pull request that is already merged,
+# run the workflow by hand with its number and the minor.
 #
 # On a conflict it comments the commands to do it by hand. Nothing is merged or released here.
 #
-# pull_request_target, because a Dependabot or fork PR gets no secrets on pull_request. It is safe only while this job
-# handles merged commits as data: don't install dependencies or run anything from the checkout here.
+# Runs on the push the merge makes, not on pull_request_target: GitHub blocks that event on public repositories by
+# default, and pull_request gives no secrets to Dependabot and fork PRs. Merges here are squash only, so each commit on
+# main is one PR with its number at the end of the title.
 
 name: Backport
 
 on:
-  pull_request_target:
-    types: [closed, labeled]
+  push:
     branches: [main]
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: "Number of a merged pull request"
+        type: string
+        required: true
+      minor:
+        description: "Minor to backport to, for example 2.16"
+        type: string
+        required: true
 
 permissions:
   contents: read
 
 jobs:
   backport:
-    if: >-
-      github.event.pull_request.merged &&
-      (github.event.action == 'closed' || startsWith(github.event.label.name, 'backport '))
+    if: ${{ !startsWith(github.event.head_commit.message, 'release:') }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    concurrency:
-      group: backport-${{ github.event.pull_request.number }}
-      cancel-in-progress: false
     steps:
       - name: Checkout main
         uses: actions/checkout@v7
@@ -38,17 +44,40 @@ jobs:
         env:
           # Not github.token: CI doesn't start on a pull request it opens
           GH_TOKEN: ${{ secrets.REPO_TOKEN }}
-          PR: ${{ github.event.pull_request.number }}
-          TITLE: ${{ github.event.pull_request.title }}
-          SHA: ${{ github.event.pull_request.merge_commit_sha }}
-          LABELS: ${{ toJSON(github.event.pull_request.labels.*.name) }}
+          BEFORE: ${{ github.event.before }}
+          INPUT_PR: ${{ inputs.pr }}
+          INPUT_MINOR: ${{ inputs.minor }}
         run: |
+          set -o pipefail
           git config user.name "vc-ci"
           git config user.email "ci@virtocommerce.com"
 
-          jq -r '.[] | select(test("^backport [0-9]+\\.[0-9]+$")) | ltrimstr("backport ")' <<< "$LABELS" > minors.txt
+          # One "<pr> <minor>" per line
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
+            if ! [[ "$INPUT_PR" =~ ^[0-9]+$ && "$INPUT_MINOR" =~ ^[0-9]+\.[0-9]+$ ]]; then
+              echo "::error::Expected a pull request number and a minor like 2.16"
+              exit 1
+            fi
+            echo "$INPUT_PR $INPUT_MINOR" > backports.txt
+          else
+            git log --reverse --format=%s "$BEFORE..$GITHUB_SHA" | sed -nE 's/.*\(#([0-9]+)\)$/\1/p' > prs.txt
+            while read -r pr <&3; do
+              gh pr view "$pr" --json labels --jq '.labels[].name' |
+                sed -nE "s/^backport ([0-9]+\.[0-9]+)$/$pr \1/p"
+            done 3< prs.txt > backports.txt
+          fi
+          cat backports.txt
+
           failed=0
-          while read -r minor <&3; do
+          while read -r PR minor <&3; do
+            gh pr view "$PR" --json state,baseRefName,title,mergeCommit > pr.json
+            if ! jq -e '.state == "MERGED" and .baseRefName == "main"' pr.json > /dev/null; then
+              echo "::error::#$PR is not merged into main"
+              failed=1
+              continue
+            fi
+            TITLE=$(jq -r .title pr.json)
+            SHA=$(jq -r .mergeCommit.oid pr.json)
             base="support/$minor.x"
             head="backport/$PR-$minor"
 
@@ -87,5 +116,5 @@ jobs:
               gh pr comment "$PR" --body-file comment.md
               failed=1
             fi
-          done 3< minors.txt
+          done 3< backports.txt
           exit "$failed"

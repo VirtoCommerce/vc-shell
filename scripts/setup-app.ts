@@ -50,6 +50,7 @@ const PACKAGE_TO_WORKSPACE_PATH: Record<string, string> = {
   "@vc-shell/mf-config": "packages/mf-config",
   "@vc-shell/mf-host": "packages/mf-host",
   "@vc-shell/mf-module": "packages/mf-module",
+  "@vc-shell/types": "packages/types",
 };
 
 function ensureSetupBackup(appDir: string) {

@@ -1,0 +1,77 @@
+{
+  "name": "@vc-shell/types",
+  "description": "Types and export names of @vc-shell/framework, for modules that get its code from the host app",
+  "version": "2.19.0",
+  "type": "module",
+  "types": "./dist/index.d.ts",
+  "module": "./dist/framework/index.js",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/framework/index.js"
+    },
+    "./ui": {
+      "types": "./dist/ui/index.d.ts",
+      "import": "./dist/framework/ui.js"
+    },
+    "./ai-agent": {
+      "types": "./dist/core/plugins/ai-agent/public.d.ts",
+      "import": "./dist/framework/ai-agent.js"
+    },
+    "./extensions": {
+      "types": "./dist/core/plugins/extension-points/public.d.ts",
+      "import": "./dist/framework/extensions.js"
+    },
+    "./dashboard": {
+      "types": "./dist/dashboard/index.d.ts",
+      "import": "./dist/framework/dashboard.js"
+    },
+    "./charts": {
+      "types": "./dist/charts/index.d.ts",
+      "import": "./dist/framework/charts.js"
+    },
+    "./globals": {
+      "types": "./dist/globals.d.ts"
+    },
+    "./tailwind.config": "./dist/tailwind.config.ts",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsx scripts/build.mts",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@floating-ui/core": "^1.7.5",
+    "@floating-ui/vue": "^1.0.6",
+    "@microsoft/applicationinsights-web": "^3.3.11",
+    "@tiptap/core": "^3.33.0",
+    "@tiptap/vue-3": "^3.33.0",
+    "@vuepic/vue-datepicker": "^11.0.2",
+    "date-fns": "^4.1.0",
+    "gridstack": "^12.4.2",
+    "vee-validate": "^4.12.4",
+    "vue-component-type-helpers": "^3.2.5",
+    "vue-currency-input": "^3.0.5",
+    "vue-i18n": "^11.4.22",
+    "vue3-application-insights": "^1.1.0"
+  },
+  "devDependencies": {
+    "@vc-shell/framework": "workspace:*",
+    "@vc-shell/mf-config": "workspace:*",
+    "esbuild": "^0.28.2",
+    "tsx": "^4.7.1",
+    "typescript": "^5.8.3",
+    "vitest": "^4.1.11"
+  },
+  "peerDependencies": {
+    "vue": ">=3.4.0",
+    "vue-router": ">=4.2.0"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  }
+}

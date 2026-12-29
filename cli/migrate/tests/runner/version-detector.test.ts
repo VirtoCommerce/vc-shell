@@ -28,6 +28,12 @@ describe("detectFrameworkVersion", () => {
     expect(detectFrameworkVersion(dir)).toBe("2.0.0-alpha.8");
   });
 
+  it("reads the version of @vc-shell/types when the module has it instead of the framework", () => {
+    const dir = mkdtempSync(join(tmpdir(), "codemod-test-"));
+    writeFileSync(join(dir, "package.json"), JSON.stringify({ devDependencies: { "@vc-shell/types": "^2.20.0" } }));
+    expect(detectFrameworkVersion(dir)).toBe("2.20.0");
+  });
+
   it("falls back to node_modules for workspace:*", () => {
     const dir = mkdtempSync(join(tmpdir(), "codemod-test-"));
     writeFileSync(

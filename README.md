@@ -107,7 +107,8 @@ vc-shell/
 ├── packages/                   # Module Federation packages
 │   ├── mf-config/              #   @vc-shell/mf-config
 │   ├── mf-host/                #   @vc-shell/mf-host
-│   └── mf-module/              #   @vc-shell/mf-module
+│   ├── mf-module/              #   @vc-shell/mf-module
+│   └── types/                  #   @vc-shell/types — the framework's types without its code, for modules
 │
 ├── apps/                       # Apps for local framework development & debugging
 │   └── ...                     #   Place vc-shell apps here (see "Local Development via portal: Protocol")

@@ -16,7 +16,21 @@
     "useDefineForClassFields": true,
     "composite": true,
     "lib": ["ES2020", "DOM", "DOM.Iterable"],
-    "strict": true
+    "strict": true,
+    // For a module that installs @vc-shell/types instead of the framework. Where it is not installed, these
+    // paths lead nowhere and TypeScript finds the framework in node_modules, as usual.
+    "paths": {
+      "@vc-shell/framework": ["${configDir}/node_modules/@vc-shell/types/dist/index.d.ts"],
+      "@vc-shell/framework/ui": ["${configDir}/node_modules/@vc-shell/types/dist/ui/index.d.ts"],
+      "@vc-shell/framework/ai-agent": [
+        "${configDir}/node_modules/@vc-shell/types/dist/core/plugins/ai-agent/public.d.ts"
+      ],
+      "@vc-shell/framework/extensions": [
+        "${configDir}/node_modules/@vc-shell/types/dist/core/plugins/extension-points/public.d.ts"
+      ],
+      "@vc-shell/framework/dashboard": ["${configDir}/node_modules/@vc-shell/types/dist/dashboard/index.d.ts"],
+      "@vc-shell/framework/charts": ["${configDir}/node_modules/@vc-shell/types/dist/charts/index.d.ts"]
+    }
   },
   // Base excludes
   "exclude": ["node_modules", "dist"]

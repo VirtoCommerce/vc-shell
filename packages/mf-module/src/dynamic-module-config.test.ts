@@ -94,6 +94,38 @@ describe("dynamicModuleConfiguration (MF)", () => {
     expect(mfPlugin._config.exposes["./Module"]).toBeUndefined();
   });
 
+  describe("a module with @vc-shell/types", () => {
+    let root: string;
+    const typesPkg = { ...pkg, devDependencies: { "@vc-shell/types": "^2.20.0" } };
+    const sharedOf = (config: any) => config.plugins.find((p: any) => p._config)._config.shared;
+
+    beforeEach(() => {
+      root = fs.mkdtempSync(path.join(os.tmpdir(), "mf-module-"));
+      const stub = path.join(root, "node_modules/@vc-shell/types/dist/framework");
+      fs.mkdirSync(stub, { recursive: true });
+      fs.writeFileSync(path.join(stub, "package.json"), '{ "name": "@vc-shell/framework", "fromTypes": true }');
+      fs.writeFileSync(path.join(root, "node_modules/@vc-shell/types/package.json"), '{ "name": "@vc-shell/types" }');
+    });
+
+    afterEach(() => fs.rmSync(root, { recursive: true, force: true }));
+
+    it("has the export names in node_modules/@vc-shell/framework", () => {
+      dynamicModuleConfiguration(typesPkg, { root });
+      expect(fs.existsSync(path.join(root, "node_modules/@vc-shell/framework/package.json"))).toBe(true);
+    });
+
+    it("shares the same packages under the same names as a module with the framework", () => {
+      const withTypes = sharedOf(dynamicModuleConfiguration(typesPkg, { root }));
+      expect(Object.keys(withTypes)).toEqual(Object.keys(sharedOf(dynamicModuleConfiguration(pkg))));
+      expect(Object.values(withTypes).every((config: any) => config.import === false)).toBe(true);
+    });
+
+    it("leaves node_modules alone when the module has the framework", () => {
+      dynamicModuleConfiguration(pkg, { root });
+      expect(fs.existsSync(path.join(root, "node_modules/@vc-shell/framework"))).toBe(false);
+    });
+  });
+
   describe("appId / moduleRoot — outDir resolution", () => {
     it('defaults outDir to "dist/mf" when appId is absent', () => {
       const config = dynamicModuleConfiguration(pkg, {});

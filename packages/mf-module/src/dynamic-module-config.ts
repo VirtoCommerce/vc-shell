@@ -6,11 +6,12 @@ import type { UserConfig } from "vite";
 import { REMOTE_SHARED } from "@vc-shell/mf-config";
 import { stripExternalStyles } from "./strip-external-styles";
 import { moduleTailwind } from "./module-tailwind";
+import { putFrameworkStub, sharedWithTypes, usesTypesPackage, type ModulePackageJson } from "./framework-types";
 import type { DynamicModuleOptions } from "./types";
 import { viteBladePlugin } from "@vc-shell/config-generator";
 
 export default function dynamicModuleConfiguration(
-  pkg: { name: string; version: string },
+  pkg: ModulePackageJson,
   options: DynamicModuleOptions = {},
 ): UserConfig {
   const entry = options.entry ?? "./src/modules/index.ts";
@@ -20,6 +21,10 @@ export default function dynamicModuleConfiguration(
   const hasHtmlEntry = fs.existsSync(path.resolve(projectRoot, "index.html"));
   const base = process.env.APP_BASE_PATH || `/apps/${pkg.name}/`;
   const remoteName = options.remoteName ?? pkg.name;
+
+  const hasTypesPackage = usesTypesPackage(pkg);
+  // before federation(), which looks the shared packages up in node_modules
+  if (hasTypesPackage) putFrameworkStub(projectRoot);
 
   let outDir: string;
   let emptyOutDir: boolean | undefined;
@@ -36,7 +41,7 @@ export default function dynamicModuleConfiguration(
     base,
     plugins: [
       viteBladePlugin(),
-      moduleTailwind(entry, projectRoot),
+      moduleTailwind(entry, projectRoot, hasTypesPackage ? "@vc-shell/types" : "@vc-shell/framework"),
       stripExternalStyles(),
       vue(),
       federation({
@@ -48,7 +53,7 @@ export default function dynamicModuleConfiguration(
         exposes: options.exposes ?? {
           "./Module": entry,
         },
-        shared: { ...REMOTE_SHARED },
+        shared: hasTypesPackage ? sharedWithTypes(REMOTE_SHARED) : { ...REMOTE_SHARED },
         dts: false,
       }),
     ],

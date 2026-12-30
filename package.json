@@ -12,7 +12,7 @@
     "unsetup:apps": "tsx scripts/unsetup-app.ts",
     "dev:storybook": "storybook dev -p 6006 --no-open",
     "storybook-serve": "storybook dev -p 6006 --ci",
-    "build": "yarn workspaces foreach -v --worktree --topological-dev --from '{@vc-shell/mf-config,@vc-shell/config-generator,@vc-shell/api-client-generator,@vc-shell/create-vc-app,@vc-shell/migrate,@vc-shell/framework,@vc-shell/mf-host,@vc-shell/mf-module}' run build",
+    "build": "yarn workspaces foreach -v --worktree --topological-dev --from '{@vc-shell/mf-config,@vc-shell/config-generator,@vc-shell/api-client-generator,@vc-shell/create-vc-app,@vc-shell/migrate,@vc-shell/framework,@vc-shell/types,@vc-shell/mf-host,@vc-shell/mf-module}' run build",
     "build:analyze": "ANALYZE=true yarn build",
     "build:framework": "yarn workspace @vc-shell/framework run build",
     "build:framework:debug": "cross-env APP_ENV=development yarn workspace @vc-shell/framework run build",

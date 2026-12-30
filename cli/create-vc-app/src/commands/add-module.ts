@@ -20,7 +20,8 @@ export async function addModuleCommand(args: CLIArgs, templateRoot: string): Pro
   }
   const pkg = JSON.parse(fs.readFileSync(pkgPath, "utf-8"));
   const deps = { ...pkg.dependencies, ...pkg.devDependencies };
-  if (!deps["@vc-shell/framework"]) {
+  // a module can have the framework's types only: the host app gives it the code
+  if (!deps["@vc-shell/framework"] && !deps["@vc-shell/types"]) {
     console.error(pc.red("Error: Not a vc-shell project (@vc-shell/framework not found in dependencies)."));
     process.exit(1);
   }

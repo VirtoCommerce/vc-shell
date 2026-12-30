@@ -183,6 +183,7 @@ Properties:
 1. `@vc-shell/mf-config`: canonical shared dependency catalog.
 2. `@vc-shell/mf-module`: remote module Vite config generator.
 3. `@vc-shell/mf-host`: host runtime loader + readiness state.
+4. `@vc-shell/types`: the framework's types and export names without its code, for modules to install instead of the framework.
 
 Key files:
 
@@ -209,6 +210,7 @@ Current runtime flow:
 1. Exposes `./module` (or custom exposes).
 2. Output file `remoteEntry.js`.
 3. Uses `REMOTE_SHARED` with `import: false` to rely on host shared deps.
+4. When the module installs `@vc-shell/types` instead of the framework, copies the export names it ships to `node_modules/@vc-shell/framework`, where Module Federation looks for them.
 
 ## Layer Boundaries and Enforcement
 

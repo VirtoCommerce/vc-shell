@@ -16,7 +16,7 @@ const RESOLVED_UTILITIES_ID = "\0vc-module-utilities.css";
  * Uses the framework's Tailwind config (prefix, theme) over the module's sources. Only the utilities
  * layer: the host's stylesheet has the page reset and the `--tw-*` defaults already.
  */
-export function moduleTailwind(entry: string, projectRoot: string): Plugin {
+export function moduleTailwind(entry: string, projectRoot: string, frameworkPackage = "@vc-shell/framework"): Plugin {
   const entryPath = path.resolve(projectRoot, entry);
   return {
     name: "vc-module-tailwind",
@@ -24,7 +24,7 @@ export function moduleTailwind(entry: string, projectRoot: string): Plugin {
     config() {
       const require = createRequire(path.join(projectRoot, "package.json"));
       // TypeScript inside node_modules: loadConfig reads it the way the host's Tailwind does
-      const framework = loadConfig(require.resolve("@vc-shell/framework/tailwind.config"));
+      const framework = loadConfig(require.resolve(`${frameworkPackage}/tailwind.config`));
       const tailwind = tailwindcss({ ...framework, content: [path.join(projectRoot, "src/**/*.{vue,js,ts,jsx,tsx}")] });
       return { css: { postcss: { plugins: [tailwind] } } };
     },

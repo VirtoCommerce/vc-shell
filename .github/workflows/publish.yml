@@ -165,6 +165,7 @@ jobs:
             - @vc-shell/mf-host
             - @vc-shell/mf-module
             - @vc-shell/vc-app-skill
+            - @vc-shell/types
             `;
 
             const { data: comments } = await github.rest.issues.listComments({

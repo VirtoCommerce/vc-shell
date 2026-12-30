@@ -168,6 +168,7 @@ All release-managed workspace packages share the same version:
 - `packages/mf-config` (`@vc-shell/mf-config`)
 - `packages/mf-host` (`@vc-shell/mf-host`)
 - `packages/mf-module` (`@vc-shell/mf-module`)
+- `packages/types` (`@vc-shell/types`)
 
 ## Local Dry-Run
 

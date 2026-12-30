@@ -1,5 +1,16 @@
 # Changelog
 
+# [2.20.0](https://github.com/VirtoCommerce/vc-shell/compare/v2.19.0...v2.20.0) (2026-12-30)
+
+### Features
+
+- **types:** add `@vc-shell/types` so modules can build without the framework (#466) ([51766be](https://github.com/VirtoCommerce/vc-shell/commit/51766bea49d3189f1a7e17a522cc7897e656280f)), closes [#466](https://github.com/VirtoCommerce/vc-shell/issues/466)
+
+### Bug Fixes
+
+- **deps:** clear moderate advisories from published packages and fail the audit on them (#463) ([158ba4c](https://github.com/VirtoCommerce/vc-shell/commit/158ba4c37b068b1d226f507613bace5156cdac72)), closes [#463](https://github.com/VirtoCommerce/vc-shell/issues/463) [#462](https://github.com/VirtoCommerce/vc-shell/issues/462)
+- **deps:** update tar to clear new security advisories (#468) ([1244cb2](https://github.com/VirtoCommerce/vc-shell/commit/1244cb2b2f800301105c958ab3dcaf0d05426ad6)), closes [#468](https://github.com/VirtoCommerce/vc-shell/issues/468) [#467](https://github.com/VirtoCommerce/vc-shell/issues/467) [#465](https://github.com/VirtoCommerce/vc-shell/issues/465)
+
 # [2.19.0](https://github.com/VirtoCommerce/vc-shell/compare/v2.18.1...v2.19.0) (2026-12-23)
 
 ### Features

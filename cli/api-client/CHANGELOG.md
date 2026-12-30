@@ -1,5 +1,11 @@
 # Changelog
 
+# [2.20.0](https://github.com/VirtoCommerce/vc-shell/compare/v2.19.0...v2.20.0) (2026-12-30)
+
+### Bug Fixes
+
+- **deps:** clear moderate advisories from published packages and fail the audit on them (#463) ([158ba4c](https://github.com/VirtoCommerce/vc-shell/commit/158ba4c37b068b1d226f507613bace5156cdac72)), closes [#463](https://github.com/VirtoCommerce/vc-shell/issues/463) [#462](https://github.com/VirtoCommerce/vc-shell/issues/462)
+
 # [2.19.0](https://github.com/VirtoCommerce/vc-shell/compare/v2.18.1...v2.19.0) (2026-12-23)
 
 **Note:** Version bump only for package @vc-shell/api-client-generator

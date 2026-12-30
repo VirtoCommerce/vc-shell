@@ -1,7 +1,7 @@
 {
   "name": "@vc-shell/types",
   "description": "Types and export names of @vc-shell/framework, for modules that get its code from the host app",
-  "version": "2.19.0",
+  "version": "2.20.0",
   "type": "module",
   "types": "./dist/index.d.ts",
   "module": "./dist/framework/index.js",

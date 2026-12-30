@@ -164,7 +164,7 @@
   "resolutions": {
     "basic-ftp": "^6.2.6",
     "undici": "^6.24.0",
-    "node-gyp/tar": "^8.0.5",
+    "node-gyp/tar": "^8.1.9",
     "@module-federation/dts-plugin/ws": "^8.23.1"
   },
   "packageManager": "yarn@4.9.2"
